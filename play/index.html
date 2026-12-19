@@ -4929,7 +4929,7 @@ const HCAT={halberd:'pole',staff:'pole',crook:'pole',trident:'pole',bow:'bow',xb
 const HANG={sword:{bow:{0:-60,1:-60,2:-60,3:-60,4:-60,5:-60,6:-90,7:-90,8:-90,9:-90,10:-90,11:-90,12:-90,13:-70,15:-90}},archer:{blade:{0:60,1:58,2:58,3:58,4:65,5:65,6:65,7:65,8:-20,9:-22,10:-22,11:-22,12:75,13:70},pole:{0:-80,1:-80,2:-80,3:-80,4:-70,5:-70,6:-70,7:-70,8:-35,9:-35,10:-35,11:-35,12:-60,13:-50}}};
 // 무기 종류별 [잡는 위치(손잡이 끝 0 ~ 끝 1), 길이 배율, 회전 안 함]
 const HWT={axe:[.18,.72],hammer:[.18,.72],club:[.16,.68],halberd:[.38,1.2],lsword:[.12,1],bsword:[.12,1],rsword:[.12,.95],fsword:[.12,1],gsword:[.1,1.15],ssword:[.3,.9],
- staff:[.32,1.15],crook:[.32,1.15],trident:[.32,1.15],tome:[.5,.42,1],bow:[.5,1,0,.2],xbow:[.45,.8],sling:[.3,.5],dagger:[.16,.52],knife:[.16,.52],claw:[.5,.5,1],knuck:[.5,.36,1],whip:[.12,.72]};
+ staff:[.32,1.15],crook:[.32,1.15],trident:[.32,1.15],tome:[.5,.42,1],bow:[.5,1,0,.27],xbow:[.45,.8],sling:[.3,.5],dagger:[.16,.52],knife:[.16,.52],claw:[.5,.5,1],knuck:[.5,.36,1],whip:[.12,.72]};
 const HWIMG={};function hwImg(k){if(!WIMG[k])return null;if(!HWIMG[k]){const im=new Image();im.src=WIMG[k][0];HWIMG[k]=im}return HWIMG[k].complete&&HWIMG[k].naturalWidth?HWIMG[k]:null}
 for(const k in WIMG)hwImg(k);
 function heldWT(){if(!P||!P.eq)return null;const w=P.eq.weapon;if(w&&w.wt&&WIMG[w.wt])return w.wt;if(w)return P.job==='archer'?'bow':'lsword';return null}
