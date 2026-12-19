@@ -4932,7 +4932,7 @@ const HWT={axe:[.18,.72],hammer:[.18,.72],club:[.16,.68],halberd:[.38,1.2],lswor
  staff:[.32,1.15],crook:[.32,1.15],trident:[.32,1.15],tome:[.5,.42,1],bow:[.5,1,0,.27],xbow:[.66,.7],sling:[.3,.5],dagger:[.16,.52],knife:[.16,.52],claw:[.5,.5,1],knuck:[.5,.36,1],whip:[.12,.72]};
 const HWIMG={};function hwImg(k){if(!WIMG[k])return null;if(!HWIMG[k]){const im=new Image();im.src=WIMG[k][0];HWIMG[k]=im}return HWIMG[k].complete&&HWIMG[k].naturalWidth?HWIMG[k]:null}
 for(const k in WIMG)hwImg(k);
-function heldWT(){if(!P||!P.eq)return null;const w=P.eq.weapon;if(w&&w.wt&&WIMG[w.wt])return w.wt;if(w)return P.job==='archer'?'bow':'lsword';return null}
+function heldWT(){if(!P||!P.eq)return null;const w=P.eq.weapon;if(w&&w.wt&&WIMG[w.wt])return w.wt;return P.job==='archer'?'bow':'lsword'}
 const _hsDH=hsDraw;hsDraw=function(g,j,f,x,y,face,white,alpha){_hsDH.apply(this,arguments);
  try{const OK=String(HSOUT);if(HSANY||white||!P||j!==P.job||!HGRIP[j]||!HGRIP[j][OK])return;const om=BMAP[j];const fi=om&&om[f];if(fi==null)return;const gp=HGRIP[j][OK][fi];if(!gp)return;
   const k=heldWT();if(!k)return;const cat=HCAT[k]||'blade';const ov=HANG[j]&&HANG[j][cat];let ang=ov&&ov[fi]!=null?ov[fi]:gp[2];if(k==='xbow'&&ang<=-75)ang=-8;const mt=HSO[j]&&HSO[j][OK];const m=mt&&mt[fi];if(!m)return;const im=hwImg(k);if(!im)return;const T=HWT[k]||[.12,1];
