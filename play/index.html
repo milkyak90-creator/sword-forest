@@ -5208,7 +5208,7 @@ const _hurtW2=hurtHero;hurtHero=function(d,sx,sy,o){const st=hero.state,an=hero.
 
 /*vfx.js*/
 /* ===== 사용자 그림 스킬 이펙트 ===== */
-const VFXI={axe2:[188,184],axe_spin:[188,184],axe_slam:[201,147],axe_cry:[206,176],ham_wave:[205,177],ham_throw:[183,172,5],ham_skin:[181,173]};const VFXIM={};
+const VFXI={axe2:[188,184],axe_spin:[188,184],axe_slam:[201,147],axe_cry:[206,176],ham_wave:[205,177],ham_throw:[183,172,5],ham_skin:[181,173],club_rush:[189,173],club_hr:[207,195],club_quake:[199,153],club_rage:[184,178]};const VFXIM={};
 function vfxImg(k){if(!VFXIM[k]){const im=new Image();im.src='assets/vfx_'+k+'.png';VFXIM[k]=im}const im=VFXIM[k];return im.complete&&im.naturalWidth?im:null}
 /* 스킬별: 어떤 그림 · 언제 · 어디 · 크기(가로 월드 픽셀) · 시간 */
 const SKVFX={w_axe:{img:'axe2',proj:1,w:34,fps:20},
@@ -5217,7 +5217,11 @@ const SKVFX={w_axe:{img:'axe2',proj:1,w:34,fps:20},
  w4_axe:{img:'axe_cry',at:0.25,on:'hero',w:96,d:0.75,oy:4},
  w2_hammer:{img:'ham_wave',at:0.1,on:'fwd',fwd:52,w:130,d:0.95,dir:1,oy:-10},
  w3_hammer:{img:'ham_throw',proj:1,w:30,fps:18},
- w4_hammer:{img:'ham_skin',at:0.25,on:'hero',w:72,d:0.8,oy:-6}};
+ w4_hammer:{img:'ham_skin',at:0.25,on:'hero',w:72,d:0.8,oy:-6},
+ w_club:{img:'club_rush',at:0.08,on:'fwd',fwd:26,w:78,d:0.85,oy:-10},
+ w2_club:{img:'club_hr',at:0.06,on:'fwd',fwd:34,w:92,d:0.5,dir:1,oy:-8},
+ w3_club:{img:'club_quake',at:0.53,on:'fwd',fwd:0,w:130,d:0.65},
+ w4_club:{img:'club_rage',at:0.2,on:'hero',w:70,d:0.95,oy:-4}};
 let VFXP=[];
 function vfxPlay(k,x,y,w,d,o){VFXP.push(Object.assign({k,x,y,w,d,t:0},o||{}))}
 function drawVfxFrame(k,i,x,y,w,sy,rot,flip){const im=vfxImg(k);if(!im)return;const[fw,fh]=VFXI[k];const h=w*fh/fw*(sy||1);ctx.save();ctx.translate(Math.round(x),Math.round(y));if(rot)ctx.rotate(rot);if(flip)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(im,i*fw,0,fw,fh,-w/2,-h/2,w,h);ctx.restore()}
