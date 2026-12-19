@@ -1264,10 +1264,10 @@ function detail(it){if(!it)return'아이템을 누르면 자세히 볼 수 있�
   if(it.kind==='relic')return'<h4>고대 유물 조각 x'+it.n+'</h4>유적 몬스터에게서 나온 조각. 기사 프리실라가 모으고 있다.<br><div class="btnTxt" data-sellpot="1">1개 판매 (10 골드)</div>';if(it.kind==='food')return foodDetail(it);
   if(it.kind==='key')return'<h4>묘지 열쇠</h4>흡혈귀 영주의 방 문을 여는 오래된 열쇠. 팔 수 없다.';
   if(it.kind==='herb')return`<h4>약초 x${it.n}</h4>하얀 꽃이 핀 약초. 약초상 미라가 찾고 있다.<br><div class="btnTxt" data-sellpot="1">1개 판매 (3 골드)</div>`;
-  const eqd=Object.values(P.eq).includes(it);const cur=P.eq[it.slot];const own=it.slot!=='weapon'||it.job===P.job;
+  const eqd=Object.values(P.eq).includes(it);const cur=P.eq[it.slot];const own=true;
   const keys=new Set([...Object.keys(it.st),...(cur&&cur!==it?Object.keys(cur.st):[])]);
   const lines=[...keys].map(k=>{const v=it.st[k]||0;let cmp='';if(cur&&cur!==it){const dv=v-(cur.st[k]||0);if(Math.abs(dv)>0.0001)cmp=` <span class="${dv>0?'up':'dn'}">(${dv>0?'▲':'▼'}${k==='crit'?Math.round(Math.abs(dv)*1000)/10+'%':k==='critd'?Math.round(Math.abs(dv)*100)+'%':Math.round(Math.abs(dv)*10)/10})</span>`}return`${STAT_N[k]} ${v?fmtStat(k,v):'-'}${cmp}`});
-  return`<h4 style="color:${GR[it.grade].c};text-shadow:1px 1px 0 #22131c">${it.name}</h4><div style="color:#7a5a60">${GR[it.grade].n} ${SLOT_N[it.slot]} · Lv.${it.lv}${it.slot==='weapon'?' · '+JOBS[it.job].n+' 전용':''}</div>${lines.join('<br>')}${eqExtra(it)}${optHTML(it)}<br>
+  return`<h4 style="color:${GR[it.grade].c};text-shadow:1px 1px 0 #22131c">${it.name}</h4><div style="color:#7a5a60">${GR[it.grade].n} ${SLOT_N[it.slot]} · Lv.${it.lv}</div>${lines.join('<br>')}${eqExtra(it)}${optHTML(it)}<br>
    ${eqd?`<div class="btnTxt" data-unequip="${it.slot}">해제</div>`:own?`<div class="btnTxt g" data-equip="${it.id}">장착</div>`:'<div style="color:#b03030">다른 직업의 무기라 장착할 수 없다</div>'}
    ${eqd?'':`<div class="btnTxt r" data-sell="${it.id}">${sellArm===it.id?'정말 판매? ('+it.price+' 골드)':'판매 ('+it.price+' 골드)'}</div>`}`}
 function menuClick(e){const t=e.target.closest('[data-t],[data-pt],[data-inv],[data-eq],[data-equip],[data-unequip],[data-sell],[data-use],[data-eat],[data-z],[data-sellpot],[data-rcp],[data-ct],[data-cp],[data-skup],[data-skeq],[data-att],[data-dqg],[data-dqall],[data-peq],[data-pevo],[data-meq],[data-mskin],[data-ifl],[data-isort],[data-euse],[data-esell],[data-set],[data-savenow],[data-guse],[data-gsell],[data-mat],[data-msell],[data-msell10],#mClose,#mSnd,#mReset,#mJob');if(!t)return;
@@ -3680,7 +3680,7 @@ const SETS={
  guard:{n:'고대 수호자',from:'고대 수호자',c:'#8ac8ff',g:4,ic:{helm:132,armor:137,gloves:142,boots:140},b2:'방어력 +15%',b4:'받는 피해 -15%'},
  dark:{n:'어둠의 군주',from:'어둠의 군주',c:'#c07ae0',g:5,ic:{helm:131,armor:136,gloves:143,boots:141},b2:'치명타 확률 +10%',b4:'스킬 피해 +25%'}};
 const SET_SLOTS=['helm','armor','gloves','boots'];
-function jobWT(job){return Object.keys(WT).filter(k=>WT[k].job===job)}
+function jobWT(job){return Object.keys(WT)}
 function applyWT(it,k){const w=WT[k];it.wt=k;it.aic=w.ic;const st=it.st;if(w.atk&&st.atk)st.atk=Math.round(st.atk*w.atk*10)/10;if(w.crit)st.crit=Math.round(((st.crit||0)+w.crit)*1000)/1000;if(w.critd)st.critd=Math.round(((st.critd||0)+w.critd)*100)/100;if(w.spd)st.spd=(st.spd||0)+w.spd;if(w.def)st.def=(st.def||0)+w.def;if(w.mp)st.mp=Math.round((st.mp||0)+20*w.mp);
   const pre=it.name.split(' ')[0];it.name=pre+' '+w.n}
 function makeItem(slot,grade,lv,job){const it=makeItem0(slot,grade,lv,job);if(slot==='weapon'){const L=jobWT(job);if(L.length)applyWT(it,L[Math.floor(Math.random()*L.length)])}
@@ -3736,8 +3736,8 @@ const WCOMBO={
  tome:[{d:0.3,hit:0.45,mul:0.75,a0:-60,a1:0},{d:0.3,hit:0.45,mul:0.75,a0:-60,a1:0},{d:0.4,hit:0.45,mul:1.2,a0:-60,a1:0}],
  xbow:[{d:0.55,hit:0.5,mul:1.7,a0:0,a1:0}],sling:[{d:0.24,hit:0.5,mul:0.7,a0:0,a1:0}]};
 const WCOMBO_D={hammer:'한 방이 아주 강하고 넓은 내려치기',club:'빠른 3연타',halberd:'긴 찌르기 → 넓게 휘두르기',bsword:'느리고 강한 2연격',rsword:'멀리 닿는 3연속 찌르기',ssword:'아주 빠른 4연타',knife:'넓게 휘두르는 2연격',claw:'아주 빠른 4연속 할퀴기',knuck:'짧고 빠른 3연타 주먹',whip:'멀리 닿는 채찍질',crook:'약하지만 빠른 마법 탄',trident:'느리지만 강한 마법 탄',tome:'3연속 마법 탄',xbow:'느리지만 강한 화살',sling:'약하지만 아주 빠른 돌'};
-function curWT(){const w=P&&P.eq.weapon;return w&&w.sic==null&&w.wt&&WT[w.wt]&&WT[w.wt].job===P.job?w.wt:null}
-for(const j in JOBS){const J=JOBS[j];J._combo=J.combo;Object.defineProperty(J,'combo',{configurable:true,get(){if(P&&P.job===j){const k=curWT();if(k&&WCOMBO[k])return WCOMBO[k]}return J._combo}})}
+function curWT(){const w=P&&P.eq.weapon;return w&&w.sic==null&&w.wt&&WT[w.wt]?w.wt:null}
+for(const j in JOBS){const J=JOBS[j];J._combo=J.combo;Object.defineProperty(J,'combo',{configurable:true,get(){if(P&&P.job===j){const k=curWT();if(k){if(WCOMBO[k])return WCOMBO[k];const jj=WT[k].job;if(jj!==j&&JOBS[jj])return JOBS[jj]._combo}}return J._combo}})}
 /* 손에 든 모습 설정: [회전 각도, 크기, 'c'=가운데를 잡음] */
 const AICF={99:[45,19],108:[135,19],109:[135,17],110:[135,19],116:[135,19],117:[135,19],119:[135,17],122:[45,19],98:[225,17],102:[315,15,'c'],103:[315,16,'c'],114:[315,13,'c'],105:[180,12,'c'],106:[0,10,'c'],121:[0,11,'c'],111:[45,18]};
 for(const k in WT)WT[k].held=1;
@@ -4926,7 +4926,7 @@ wImgInit();
 const HGRIP={archer:{b:{0:[61.7,89,-50,60],1:[65,87.3,-55,60],2:[63.3,90.7,-55,60],3:[63.3,87.3,-55,60],4:[66,82.7,-60,60],5:[70,81.7,-60,60],6:[68.3,81.7,-60,60],7:[71.7,79,-60,60],8:[78.3,51.7,-90,60],9:[80,55,-90,60],10:[68.3,56.7,-90,60],11:[83.3,59.3,-92,60],12:[75,66.7,-76,60],13:[75,53,-60,60]}},sword:{b:{0:[43,89,-65,58],1:[46.7,89,-65,58],2:[48.7,86,154,62],3:[50,72,147,66],4:[8.7,76,-142,50],5:[32,86,-142,50],6:[49,81,-53,61],7:[50.7,74.6,-56,58],8:[47.5,79.3,-58,63],9:[25.2,64.1,-113,63],10:[23,72,17,70],11:[58.8,68.1,-51,61],12:[25.3,71.7,17,70],13:[65.3,72.7,55,50],15:[43.9,79.7,-56,61]}}};
 // 무기 분류별 칸 각도 (활 그림 여자는 근접무기를 활처럼 세우지 않게)
 const HCAT={halberd:'pole',staff:'pole',crook:'pole',trident:'pole',bow:'bow',xbow:'bow',sling:'bow'};
-const HANG={archer:{blade:{0:60,1:58,2:58,3:58,4:65,5:65,6:65,7:65,8:-20,9:-22,10:-22,11:-22,12:75,13:70},pole:{0:-80,1:-80,2:-80,3:-80,4:-70,5:-70,6:-70,7:-70,8:-35,9:-35,10:-35,11:-35,12:-60,13:-50}}};
+const HANG={sword:{bow:{0:-60,1:-60,2:-60,3:-60,4:-60,5:-60,6:-90,7:-90,8:-90,9:-90,10:-90,11:-90,12:-90,13:-70,15:-90}},archer:{blade:{0:60,1:58,2:58,3:58,4:65,5:65,6:65,7:65,8:-20,9:-22,10:-22,11:-22,12:75,13:70},pole:{0:-80,1:-80,2:-80,3:-80,4:-70,5:-70,6:-70,7:-70,8:-35,9:-35,10:-35,11:-35,12:-60,13:-50}}};
 // 무기 종류별 [잡는 위치(손잡이 끝 0 ~ 끝 1), 길이 배율, 회전 안 함]
 const HWT={axe:[.18,.72],hammer:[.18,.72],club:[.16,.68],halberd:[.38,1.2],lsword:[.12,1],bsword:[.12,1],rsword:[.12,.95],fsword:[.12,1],gsword:[.1,1.15],ssword:[.3,.9],
  staff:[.32,1.15],crook:[.32,1.15],trident:[.32,1.15],tome:[.5,.42,1],bow:[.5,1,0,.2],xbow:[.45,.8],sling:[.3,.5],dagger:[.16,.52],knife:[.16,.52],claw:[.5,.5,1],knuck:[.5,.36,1],whip:[.12,.72]};
