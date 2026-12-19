@@ -338,6 +338,7 @@ body.clean #stgBar{width:150px}body.clean #stgBar .sn{font-size:11px;padding:0 1
 #authP .aspin{width:28px;height:28px;margin:8px auto;border:4px solid #7a5a3a;border-top-color:#ffb030;animation:asp 0.8s linear infinite}@keyframes asp{to{transform:rotate(360deg)}}
 body.inBld #bDeco{display:none!important}
 #tbHud{position:absolute;left:96px;top:30px;display:none;flex-direction:row;gap:8px;font-size:11px;background:rgba(34,19,28,.75);border:2px solid #22131c;padding:2px 6px;pointer-events:none;z-index:5}
+#skPanel .sp .mp{display:none!important}
 #townP{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(20,10,18,.72)}
 #townP .tt{width:min(560px,95vw);box-sizing:border-box;display:flex;align-items:center;gap:10px;background:#3a2230;color:#ffd66b;font-size:18px;padding:8px 12px;border:3px solid #22131c;border-bottom:none}
 #townP .tt span:first-child{flex:1}#townP .tg{font-size:13px;color:#ffe9a8}
@@ -4983,6 +4984,23 @@ const HGRIP_O={"1":{"0":[71.7,85,-55,60],"1":[71.7,85,-55,60],"2":[78.3,83.3,-55
 for(const k in HGRIP_O)HGRIP.archer[k]=HGRIP_O[k];
 for(const t of [1,2,3,4]){const key='m'+t;HSO.sword[key]=HSO.sword.b;HGRIP.sword[key]=HGRIP.sword.b;const im=new Image();im.onload=()=>{const fl=document.createElement('canvas');fl.width=im.width;fl.height=im.height;const g=fl.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#fff';g.fillRect(0,0,fl.width,fl.height);(HSIO.sword=HSIO.sword||{})[key]={im,fl}};im.src='assets/hero_sword_om'+t+'.png'}
 /*outfit-end*/
+
+/*rangedw*/
+/* ===== 무기 따라 원거리/근접 · 마을에서도 자동 스킬 · 관통 화살 아이콘 ===== */
+const RANGED_W=new Set(['bow','xbow','sling','staff','crook','trident','tome']);
+for(const j in JOBS){const J=JOBS[j];const d=Object.getOwnPropertyDescriptor(J,'ranged');const base=d&&'value' in d?d.value:J.ranged;
+ Object.defineProperty(J,'ranged',{configurable:true,get(){if(P&&P.job===j){const k=heldWT();if(k)return RANGED_W.has(k)}return base}})}
+let zSkT=0;
+const _autoSK=autoTick;autoTick=function(dt){_autoSK(dt);try{
+  if(!P||!stD().auto||hero.state==='dead'||dlgOpen||menuOpen||shopOpen||decoMode||scene==='gate')return;
+  const inV=scene==='field'&&inVillage(hero.x,hero.y);if(!(manualT>0||inV))return;zSkT-=dt;if(zSkT>0)return;zSkT=0.15;
+  const ranged=JOBS[P.job].ranged;let b=null,bd=1e9;for(const m of mons){if(m.dead||m.born<0.5)continue;const d=Math.hypot(m.x-hero.x,m.y-hero.y);if(d<bd){bd=d;b=m}}
+  if(!b||bd>(ranged?150:70))return;if(!(canAct()||(hero.state==='attack'&&hero.anim&&hero.anim.t/hero.anim.d>0.5)))return;
+  for(const id of skPanel()){if(!skAutoOn(id))continue;const sk=skDef(id);if(!sk||(SKCD[id]||0)>0)continue;const dx=b.x-hero.x,dy=b.y-hero.y,d=Math.hypot(dx,dy)||1;hero.ax=dx/d;hero.ay=dy/d;if(Math.abs(dx)>2)hero.face=dx>0?1:-1;useSkill(0,id);break}
+ }catch(e){}};
+(function(){const c=document.createElement('canvas');c.width=c.height=24;const g=c.getContext('2d');g.fillStyle='#22131c';g.fillRect(0,0,24,24);g.fillStyle='#2a5a8a';g.fillRect(1,1,22,22);g.fillStyle='rgba(255,255,255,0.25)';g.fillRect(1,1,22,3);
+ g.fillStyle='#e8e0c8';g.fillRect(3,11,15,2);g.fillStyle='#d8d8e8';g.beginPath();g.moveTo(22,12);g.lineTo(16,8);g.lineTo(16,16);g.fill();g.fillStyle='#c84a3a';g.fillRect(2,9,3,2);g.fillRect(2,13,3,2);
+ g.fillStyle='#ffd66b';for(const x of [8,13]){g.fillRect(x,6,2,2);g.fillRect(x,16,2,2)}try{SKURL.aPierce=c.toDataURL()}catch(e){}})();
 
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
