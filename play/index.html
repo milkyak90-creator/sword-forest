@@ -4442,13 +4442,13 @@ let zClrFor=null;
 function zClearPre(){zClrFor=mons;for(const m of mons)if(!m.stg){m.dead=1;m.state='dead'}if(scene==='ruins')for(const s of rspawn){s.m=null;s.deadAt=1e9}if(scene==='dungeon')dboss=null;if(scene==='ruins')rboss=null}
 /* 스테이지 몬스터: 지역 몬스터로 */
 stTick=function(dt){if(!P)return;const D=stD();zSync();
-  if(sboss){sbossT-=dt;if(sboss.dead){stClear();sboss=null}else if(sbossT<=0||hero.state==='dead'||scene!==sboss.zsc){sboss.dead=1;sboss.state='dead';sboss=null;D.bHold=60;toast('보스 처치 실패... 1분 사냥한 뒤 다시 도전한다','#ff9a8a')}}
+  if(sboss){sbossT-=dt;if(sboss.dead){stClear();sboss=null}else if(sbossT<=0||hero.state==='dead'||scene!==sboss.zsc){sboss.dead=1;sboss.state='dead';sboss=null;D.bHold=60;toast('보스 처치 실패 · 1분 후 자동 재도전','#ff9a8a')}}
   if(!stActive())return;if(scene!=='field'&&zClrFor!==mons)zClearPre();stSpawnT-=dt;
   if(stSpawnT<=0){stSpawnT=0.7;const alive=stMons();for(const m of alive)if(!m.sboss&&zIn(m.x,m.y)>1.35){m.dead=1;m.state='dead'}
     const zi=zSel(),z=ZONES[zi],lv=zFarm()?stLv(zi*ZS+ZS):stLv(D.s),fld=scene==='field';
     if(alive.length<7){for(let k=0;k<30;k++){const a=Math.random()*6.28,r=fld?rand(110,180):rand(55,130);const A=zA(),q=Math.sqrt(Math.random());const x=A.x+Math.cos(a)*ZR.rx*q,y=A.y+Math.sin(a)*ZR.ry*q;if(Math.hypot(x-hero.x,y-hero.y)<(fld?70:45))continue;if(!zOk(x,y))continue;const m=zAdd(z.t[Math.floor(Math.random()*z.t.length)],lv,x,y);m.stg=1;m.tame=0;m.state='chase';break}}}
   if(D.bHold>0)D.bHold=Math.max(0,D.bHold-dt);if(D.bossAuto&&D.k>=ST_NEED&&!sboss&&!zFarm()&&!(D.bHold>0))stBoss()};
-const _stBossO=stBoss;stBoss=function(){stD().bHold=0;if(zFarm()){toast('보스는 지금 진행 중인 지역('+ZONES[zCur()].n+')에서만 부를 수 있다');return}const D=stD();if(sboss||D.k<ST_NEED){if(!sboss)toast('몬스터를 더 잡아야 한다 ('+D.k+'/'+ST_NEED+')');return}if(!stActive()){toast(scene==='field'?'마을 밖 사냥터에서만 부를 수 있다':'진행 중인 지역에서만 부를 수 있다');return}
+const _stBossO=stBoss;stBoss=function(){stD().bHold=0;if(zFarm()){toast('보스는 진행 중인 지역('+ZONES[zCur()].n+')에서만 소환 가능');return}const D=stD();if(sboss||D.k<ST_NEED){if(!sboss)toast('몬스터 처치 부족 ('+D.k+'/'+ST_NEED+')');return}if(!stActive()){toast(scene==='field'?'마을 밖 사냥터에서만 소환 가능':'진행 중인 지역에서만 소환 가능');return}
   const z=ZONES[zCur()],last=D.s%ZS===0;let bx=hero.x+50,by=hero.y;for(let k=0;k<30;k++){const a=Math.random()*6.28,r=rand(45,80);const x=hero.x+Math.cos(a)*r,y=hero.y+Math.sin(a)*r*0.8;if(zOk(x,y)){bx=x;by=y;break}}
   const t=last?z.b:z.t[z.t.length-1],m=zAdd(t,stLv(D.s)+3,bx,by);const big=!!MT[t];
   m.stg=1;m.sboss=1;m.zb=last?1:0;m.zsc=scene;m.elite=0;m.tame=0;m.sc=(m.sc||1)*(big?(last?2.8:2.2):(last?1.25:1.6));m.hp=m.max=m.hp*(last?24:14);m.atk*=last?2:1.7;m.def+=last?9:6;m.xp*=last?20:10;m.gold*=last?20:10;m.state='chase';sboss=m;sbossT=last?60:45;
@@ -4467,10 +4467,10 @@ const _mkZ=makeItem;makeItem=function(slot,grade,lv,job){const it=_mkZ.apply(thi
 function zLabel(){const D=stD();return zFarm()?ZONES[zSel()].n+' · 파밍':ZONES[zCur()].n+' '+stName(D.s)}
 /* 월드맵 창 */
 let zUI=false;
-function openZones(){zUI=true;let el=$('zoneP');if(!el){el=document.createElement('div');el.id='zoneP';document.body.appendChild(el);onTap(el,e=>{const c=e.target.closest('[data-zi]');if(c){const i=+c.dataset.zi;if(i<=zUnlocked()){zTravel(i);closeZones()}else err('앞 지역 보스를 먼저 잡아야 한다')}else if(e.target.closest('[data-pl]'))zPlace(e.target.closest('[data-pl]').dataset.pl);else if(e.target.closest('[data-zx]'))closeZones()})}
+function openZones(){zUI=true;let el=$('zoneP');if(!el){el=document.createElement('div');el.id='zoneP';document.body.appendChild(el);onTap(el,e=>{const c=e.target.closest('[data-zi]');if(c){const i=+c.dataset.zi;if(i<=zUnlocked()){zTravel(i);closeZones()}else err('앞 지역 보스 처치 필요')}else if(e.target.closest('[data-pl]'))zPlace(e.target.closest('[data-pl]').dataset.pl);else if(e.target.closest('[data-zx]'))closeZones()})}
   const U=zUnlocked(),C=zCur(),S=zSel();
   el.innerHTML=`<div class="zt"><span>월드맵</span><div class="zx" data-zx="1">X</div></div><div class="zl">`+ZONES.map((z,i)=>{const lk=i>U;const st=i<C?'클리어':i===C?'진행 중 '+stName(stD().s):'잠김';
-    return`<div class="zc ${lk?'lk':''} ${i===S?'on':''}" data-zi="${i}"><img class="zi" src="assets/zone_${i}.png"><div class="zx2"><div class="zn">${i+1}. ${z.n}</div><div class="zs">${st}</div><div class="zb">보스 · ${z.bn}</div><div class="zd">${z.drop}</div></div></div>`}).join('')+`<div class="zsec">다른 장소</div>`+ZPL.map(q=>`<div class="zc" data-pl="${q.k}"><img class="zi" src="assets/place_${q.k}.png"><div class="zx2"><div class="zn">${q.n}</div><div class="zs">${q.s}</div><div class="zd">${q.d}</div></div></div>`).join('')+`</div><div class="zh">진행 중인 지역에서 스테이지를 올리고, 클리어한 지역은 언제든 돌아가서 파밍할 수 있다. 지역은 앞 지역 마지막 보스를 잡으면 열린다. 마을 · 집 · 차원 전장도 여기서 바로 갈 수 있다.</div>`;
+    return`<div class="zc ${lk?'lk':''} ${i===S?'on':''}" data-zi="${i}"><img class="zi" src="assets/zone_${i}.png"><div class="zx2"><div class="zn">${i+1}. ${z.n}</div><div class="zs">${st}</div><div class="zb">보스 · ${z.bn}</div><div class="zd">${z.drop}</div></div></div>`}).join('')+`<div class="zsec">다른 장소</div>`+ZPL.map(q=>`<div class="zc" data-pl="${q.k}"><img class="zi" src="assets/place_${q.k}.png"><div class="zx2"><div class="zn">${q.n}</div><div class="zs">${q.s}</div><div class="zd">${q.d}</div></div></div>`).join('')+`</div><div class="zh">진행 중인 지역에서 스테이지를 올리고, 클리어한 지역은 언제든 돌아가서 파밍할 수 있다. 앞 지역 마지막 보스 처치 시 다음 지역 개방 · 마을 · 집 · 차원 전장도 바로 이동 가능</div>`;
   el.style.display='flex';ui('open')}
 function closeZones(){zUI=false;const el=$('zoneP');if(el)el.style.display='none';ui('close')}
 function zSetup(){if($('bZone')||!$('stgBar'))return;const b=document.createElement('div');b.className='sb zbtn';b.id='bZone';b.textContent='월드맵';$('stgBar').appendChild(b);onTap(b,()=>openZones())}
@@ -4507,18 +4507,18 @@ const _talkH=talk;talk=function(n){if(n.id!=='hans')return _talkH(n);const D=hD(
 const _kmH=killMon;killMon=function(m){const wasB=m&&m===sboss;_kmH.apply(this,arguments);try{if(!P||!P.hans||!P.hans.a)return;const q=hQ();
  if(q.k==='kill'&&!m.sboss&&m.stg)P.hans.c++;
  else if(q.k==='boss'&&wasB&&m.zb&&m.zsc==='dungeon')P.hans.c++;
- if(P.hans.c===q.n)toast('한스의 의뢰 완료! 숲의 한스에게 가자','#ffe060')}catch(e){}};
+ if(P.hans.c===q.n)toast('한스의 의뢰 완료 · 숲의 한스에게 보고','#ffe060')}catch(e){}};
 /* 묘지·유적에서 쓰러지면 제대로 마을로 돌아오게 */
 const _rvZ=revive;revive=function(){if(scene==='dungeon'||scene==='ruins'){try{if(sboss){sboss.dead=1;sboss=null}leaveSpecial()}catch(e){}}return _rvZ.apply(this,arguments)};
 
 /* 월드맵: 다른 장소 (마을 · 집 · 차원 전장) */
-const ZPL=[{k:'town',n:'마을',s:'NPC · 상점 · 대장간',d:'퀘스트를 받고 장비를 정리한다'},
- {k:'house',n:'집 안',s:'쉬기 · 꾸미기',d:'침대에서 쉬면 HP·MP가 모두 찬다'},
- {k:'gate',n:'차원 전장 (어둠의 성문)',s:'탑 방어 · 동료와 함께',d:'웨이브를 막고 보상을 받는다'}];
+const ZPL=[{k:'town',n:'마을',s:'NPC · 상점 · 대장간',d:'퀘스트 · 장비 정리'},
+ {k:'house',n:'집 안',s:'쉬기 · 꾸미기',d:'침대에서 쉬면 HP·MP 회복'},
+ {k:'gate',n:'차원 전장 (어둠의 성문)',s:'탑 방어 · 동료와 함께',d:'웨이브 방어 · 보상 획득'}];
 function zToField(){if(sboss){sboss.dead=1;sboss.state='dead';sboss=null}if(scene==='house')exitHouse();else if(scene!=='field')leaveSpecial()}
 function zPlace(k){closeZones();zToField();if(scene!=='field')return;
   if(k==='gate'){openGateSelect();return}
-  if(stD().auto){stD().auto=0;toast('자동사냥을 껐다 · 사냥터는 월드맵에서 고르자','#ffd66b')}
+  if(stD().auto){stD().auto=0;toast('자동사냥 꺼짐 · 사냥터는 월드맵에서 선택','#ffd66b')}
   hero.x=DOOR.x;hero.y=DOOR.y+14;hero.state='idle';hero.anim=null;hero.ax=0;hero.ay=1;autoTgt=null;camX=clamp(hero.x-W/2,0,WW-W);camY=clamp(hero.y-H/2,0,WH-H);curRegion=regionAt(hero.x,hero.y);
   if(k==='house')enterHouse();else banner('마을');save()}
 
@@ -4532,7 +4532,7 @@ function zLeash(dt){if(!stActive()||!stD().auto||hero.state==='dead'){zOutT=0;re
 const _p6TL=p6Tick;p6Tick=function(dt){_p6TL(dt);try{zLeash(dt||1/60)}catch(e){}};
 
 /* ================= 프로필 눌러서 외형 바꾸기 ================= */
-const LOOKS=[{t:0,n:'기본 옷',g:'처음부터'},{t:1,n:'고급 갑옷',g:'고급 갑옷을 얻으면'},{t:2,n:'희귀 갑옷',g:'희귀 갑옷을 얻으면'},{t:3,n:'영웅 갑옷',g:'영웅 갑옷을 얻으면'},{t:4,n:'전설 갑옷',g:'전설 갑옷을 얻으면'}];
+const LOOKS=[{t:0,n:'기본 옷',g:'처음부터'},{t:1,n:'고급 갑옷',g:'고급 갑옷 획득 시'},{t:2,n:'희귀 갑옷',g:'희귀 갑옷 획득 시'},{t:3,n:'영웅 갑옷',g:'영웅 갑옷 획득 시'},{t:4,n:'전설 갑옷',g:'전설 갑옷 획득 시'}];
 const _oTL=outfitTier;
 function lookAuto(){return _oTL()}
 function lookKey(t){if(!P)return 0;if(P.gender){const k=P.gender==='m'?'m'+t:t;return t>0&&HSO[P.job]&&HSO[P.job][k]?k:'b'}return t}
@@ -4542,12 +4542,12 @@ outfitTier=function(){const a=_oTL();if(!P)return a;if(a>(P.lookOwn|0))P.lookOwn
 function lookCanvas(t){const c=document.createElement('canvas');const S=4;c.width=40*S;c.height=48*S;const g=c.getContext('2d');g.scale(S,S);const prev=HSOUT;HSOUT=lookKey(t);try{hsDraw(g,P.job,HFM[P.job].idle,20,44,1)}catch(e){}finally{HSOUT=prev}return c}
 let lookUI=false;
 function openLook(){if(!P)return;lookUI=true;let el=$('lookP');if(!el){el=document.createElement('div');el.id='lookP';document.body.appendChild(el);
-  onTap(el,e=>{const c=e.target.closest('[data-lk]');if(c){const v=c.dataset.lk;if(v==='auto'){P.look='auto';ui('select');save();openLook();return}const t=+v;if(!lookArt(t)){err('이 외형 그림은 아직 준비 중이다');return}if(!lookOwn(t)){err(LOOKS[t].g+' 입을 수 있다');return}P.look=t;ui('select');save();openLook()}else if(e.target.closest('[data-lx]'))closeLook()})}
+  onTap(el,e=>{const c=e.target.closest('[data-lk]');if(c){const v=c.dataset.lk;if(v==='auto'){P.look='auto';ui('select');save();openLook();return}const t=+v;if(!lookArt(t)){err('외형 그림 준비 중');return}if(!lookOwn(t)){err(LOOKS[t].g+' 개방');return}P.look=t;ui('select');save();openLook()}else if(e.target.closest('[data-lx]'))closeLook()})}
   const cur=P.look==null?'auto':String(P.look);
   el.innerHTML=`<div class="lt"><span>외형 바꾸기</span><div class="lx" data-lx="1">X</div></div><div class="ll">`+
    `<div class="lc ${cur==='auto'?'on':''}" data-lk="auto"><div class="lp lpa"><canvas data-lc="a"></canvas></div><div class="ln">장비에 맞춤</div><div class="ls">${cur==='auto'?'사용 중':'입은 갑옷 따라가기'}</div></div>`+
    LOOKS.map(o=>{const art=lookArt(o.t),own=lookOwn(o.t);const st=!art?'그림 준비 중':!own?'잠김':cur===String(o.t)?'사용 중':'선택';return`<div class="lc ${cur===String(o.t)?'on':''} ${!art||!own?'lk':''}" data-lk="${o.t}"><div class="lp"><canvas data-lc="${o.t}"></canvas></div><div class="ln">${o.n}</div><div class="ls">${st}</div></div>`}).join('')+
-   `</div><div class="lh">갑옷 등급을 처음 얻으면 그 외형이 열린다. 외형은 보이기만 바뀌고 능력치는 그대로다.</div>`;
+   `</div><div class="lh">갑옷 등급을 처음 얻으면 외형 개방 · 외형만 바뀌고 능력치는 그대로</div>`;
   for(const cv of el.querySelectorAll('canvas[data-lc]')){const v=cv.dataset.lc;const src=lookCanvas(v==='a'?lookAuto():+v);cv.width=src.width;cv.height=src.height;cv.getContext('2d').drawImage(src,0,0)}
   el.style.display='flex';ui('open')}
 function closeLook(){lookUI=false;const el=$('lookP');if(el)el.style.display='none';ui('close')}
@@ -4568,10 +4568,10 @@ function zKO(t){if(!P||RUN)return false;const z=ZONES[zSel()];if(scene!==z.sc||(
   hero.hp=s.hp;hero.mp=Math.max(hero.mp,s.mp*0.5);hero.state='idle';hero.t=0;hero.anim=null;hero.iframes=2.5;autoTgt=null;
   for(const m of stMons())if(!m.sboss){m.dead=1;m.state='dead'}
   const now=(window.__gt||0);
-  if(sboss){sboss.dead=1;sboss.state='dead';sboss=null;D.bHold=120;banner('보스 도전 실패','2분 동안 사냥하며 강해지자 · 보스 버튼으로 바로 재도전')}
+  if(sboss){sboss.dead=1;sboss.state='dead';sboss=null;D.bHold=120;banner('보스 도전 실패','2분 사냥 후 자동 재도전 · 보스 버튼으로 즉시 재도전')}
   else{zKOs=zKOs.filter(x=>now-x<90);zKOs.push(now);const lo=zCur()*ZS+1;
-    if(zKOs.length>=2&&!zFarm()&&D.s>lo){D.s--;D.k=0;zKOs=[];D.bHold=120;banner('한 스테이지 뒤로',stName(D.s)+'에서 강해진 뒤 다시 올라가자')}
-    else toast('쓰러졌다가 다시 일어났다 · 골드는 잃지 않는다','#ff9a8a')}
+    if(zKOs.length>=2&&!zFarm()&&D.s>lo){D.s--;D.k=0;zKOs=[];D.bHold=120;banner('한 스테이지 뒤로',stName(D.s)+'에서 성장 후 재도전')}
+    else toast('다시 일어남 · 골드 손실 없음','#ff9a8a')}
   const A=zA();hero.x=A.x;hero.y=A.y;if(scene==='field'){const q={x:hero.x,y:hero.y};resolve(q,4);hero.x=q.x;hero.y=q.y}boomFx(hero.x,hero.y,0.6,'dust');uiDirty=true;save();return true}
 const _p6TG=p6Tick;p6Tick=function(dt){_p6TG(dt);window.__gt=(window.__gt||0)+(dt||0)};
 
@@ -4596,7 +4596,7 @@ function netOffline(){NET.on=false;netGo()}
 async function netAfterLogin(u){NET.uid=u.id;NET.guest=!!u.is_anonymous;NET.email=u.email||null;authShow('load','계정 정보를 불러오는 중');
   try{const {data:pr}=await SB.from('sf_profiles').select('nickname').eq('id',u.id).maybeSingle();
     if(!pr||!pr.nickname){authShow('nick');return}NET.nick=pr.nickname;await netPullSave();NET.on=true;netGo()}
-  catch(e){authShow('fail','서버에 연결하지 못했다')}}
+  catch(e){authShow('fail','서버 연결 실패')}}
 
 /* 클라우드 저장 불러오기: 서버 저장이 더 최근이면 그걸로 */
 async function netPullSave(){const {data}=await SB.from('sf_saves').select('data,updated_at').eq('id',NET.uid).maybeSingle();
@@ -4623,15 +4623,15 @@ function authMsg(t,bad){const m=$('auMsg');if(m){m.textContent=t||'';m.className
 function authShow(mode,msg){const el=authEl();el.style.display='flex';let h='';
   const head='<div class="atitle">검의 숲</div>';
   if(mode==='load')h=`<div class="abox">${head}<div class="asub">${netEsc(msg||'서버에 연결하는 중')}</div><div class="aspin"></div></div>`;
-  else if(mode==='fail')h=`<div class="abox">${head}<div class="asub bad">${netEsc(msg||'서버에 연결하지 못했다')}</div><div class="abtn" data-au="retry">다시 연결</div><div class="abtn dim" data-au="offline">오프라인으로 하기</div><div class="anote">오프라인 기록은 이 기기에만 저장되고 순위표에 안 올라간다</div></div>`;
-  else if(mode==='main')h=`<div class="abox">${head}<div class="asub">모험을 시작하자</div><div class="abtn" data-au="guest">게스트로 바로 시작</div><div class="abtn dim" data-au="toLogin">이메일로 로그인</div><div class="abtn dim" data-au="toSignup">회원가입</div><div class="anote">게스트로 시작해도 나중에 이메일 계정으로 연결할 수 있다</div><div class="amsg" id="auMsg"></div></div>`;
+  else if(mode==='fail')h=`<div class="abox">${head}<div class="asub bad">${netEsc(msg||'서버 연결 실패')}</div><div class="abtn" data-au="retry">다시 연결</div><div class="abtn dim" data-au="offline">오프라인으로 하기</div><div class="anote">오프라인 기록은 이 기기에만 저장 · 순위표 미반영</div></div>`;
+  else if(mode==='main')h=`<div class="abox">${head}<div class="asub">모험 시작</div><div class="abtn" data-au="guest">게스트로 바로 시작</div><div class="abtn dim" data-au="toLogin">이메일로 로그인</div><div class="abtn dim" data-au="toSignup">회원가입</div><div class="anote">게스트도 나중에 이메일 계정으로 연결 가능</div><div class="amsg" id="auMsg"></div></div>`;
   else if(mode==='login'||mode==='signup'){const su=mode==='signup';h=`<div class="abox">${head}<div class="asub">${su?'회원가입':'이메일 로그인'}</div>
     <input class="ain" id="auEmail" type="email" placeholder="이메일" autocomplete="email">
     <input class="ain" id="auPw" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="${su?'new-password':'current-password'}">
     ${su?'<input class="ain" id="auPw2" type="password" placeholder="비밀번호 확인" autocomplete="new-password">':''}
     <div class="abtn" data-au="${su?'signup':'login'}" data-enter="${su?'signup':'login'}">${su?'가입하기':'로그인'}</div><div class="abtn dim" data-au="back">뒤로</div><div class="amsg" id="auMsg"></div></div>`}
-  else if(mode==='nick')h=`<div class="abox">${head}<div class="asub">닉네임을 정하자</div><input class="ain" id="auNick" maxlength="12" placeholder="2~12자 (한글·영어·숫자)" autocomplete="off"><div class="abtn" data-au="nick" data-enter="nick">이걸로 정하기</div><div class="anote">닉네임은 순위표에 나온다 · 다른 사람과 겹칠 수 없다</div><div class="amsg" id="auMsg"></div></div>`;
-  else if(mode==='link')h=`<div class="abox">${head}<div class="asub">게스트 계정을 이메일로 연결</div><input class="ain" id="auEmail" type="email" placeholder="이메일" autocomplete="email"><input class="ain" id="auPw" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="new-password"><div class="abtn" data-au="link" data-enter="link">연결하기</div><div class="abtn dim" data-au="close">닫기</div><div class="anote">연결하면 다른 기기에서도 이메일로 로그인해 이어서 할 수 있다</div><div class="amsg" id="auMsg"></div></div>`;
+  else if(mode==='nick')h=`<div class="abox">${head}<div class="asub">닉네임 설정</div><input class="ain" id="auNick" maxlength="12" placeholder="2~12자 (한글·영어·숫자)" autocomplete="off"><div class="abtn" data-au="nick" data-enter="nick">이걸로 정하기</div><div class="anote">순위표에 표시 · 중복 불가</div><div class="amsg" id="auMsg"></div></div>`;
+  else if(mode==='link')h=`<div class="abox">${head}<div class="asub">게스트 계정을 이메일로 연결</div><input class="ain" id="auEmail" type="email" placeholder="이메일" autocomplete="email"><input class="ain" id="auPw" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="new-password"><div class="abtn" data-au="link" data-enter="link">연결하기</div><div class="abtn dim" data-au="close">닫기</div><div class="anote">연결하면 다른 기기에서도 이어서 플레이 가능</div><div class="amsg" id="auMsg"></div></div>`;
   el.innerHTML=h;if(msg&&mode!=='load'&&mode!=='fail')authMsg(msg);const f=el.querySelector('input');if(f)setTimeout(()=>{try{f.focus()}catch(e){}},50)}
 function authHide(){const el=$('authP');if(el)el.style.display='none'}
 let authBusy=false;
@@ -4640,17 +4640,17 @@ async function authAct(a){if(authBusy)return;const v=id=>{const e=$(id);return e
   if(a==='toLogin'){authShow('login');return}if(a==='toSignup'){authShow('signup');return}
   authBusy=true;try{
   if(a==='guest'){authMsg('접속 중...');const {data,error}=await SB.auth.signInAnonymously();if(error)throw error;await netAfterLogin(data.user)}
-  else if(a==='login'){const em=v('auEmail'),pw=$('auPw').value;if(!em||!pw){authMsg('이메일과 비밀번호를 넣어줘',1);return}authMsg('로그인 중...');
-    const {data,error}=await SB.auth.signInWithPassword({email:em,password:pw});if(error){authMsg(error.message.includes('Invalid')?'이메일이나 비밀번호가 틀렸다':error.message.includes('confirm')?'메일함에서 가입 확인 메일을 먼저 눌러줘':'로그인 실패: '+error.message,1);return}await netAfterLogin(data.user)}
-  else if(a==='signup'){const em=v('auEmail'),pw=$('auPw').value,pw2=$('auPw2').value;if(!em||!pw){authMsg('이메일과 비밀번호를 넣어줘',1);return}if(pw.length<6){authMsg('비밀번호는 6자 이상',1);return}if(pw!==pw2){authMsg('비밀번호 확인이 다르다',1);return}authMsg('가입 중...');
-    const {data,error}=await SB.auth.signUp({email:em,password:pw});if(error){authMsg(error.message.includes('registered')?'이미 가입된 이메일이다':'가입 실패: '+error.message,1);return}
-    if(!data.session){authShow('login','가입 완료 · 메일함에서 확인 메일을 누른 뒤 로그인해줘');return}await netAfterLogin(data.user)}
+  else if(a==='login'){const em=v('auEmail'),pw=$('auPw').value;if(!em||!pw){authMsg('이메일과 비밀번호 입력',1);return}authMsg('로그인 중...');
+    const {data,error}=await SB.auth.signInWithPassword({email:em,password:pw});if(error){authMsg(error.message.includes('Invalid')?'이메일 또는 비밀번호 오류':error.message.includes('confirm')?'메일함의 가입 확인 메일 먼저 확인':'로그인 실패: '+error.message,1);return}await netAfterLogin(data.user)}
+  else if(a==='signup'){const em=v('auEmail'),pw=$('auPw').value,pw2=$('auPw2').value;if(!em||!pw){authMsg('이메일과 비밀번호 입력',1);return}if(pw.length<6){authMsg('비밀번호는 6자 이상',1);return}if(pw!==pw2){authMsg('비밀번호 확인 불일치',1);return}authMsg('가입 중...');
+    const {data,error}=await SB.auth.signUp({email:em,password:pw});if(error){authMsg(error.message.includes('registered')?'이미 가입된 이메일':'가입 실패: '+error.message,1);return}
+    if(!data.session){authShow('login','가입 완료 · 메일 확인 후 로그인');return}await netAfterLogin(data.user)}
   else if(a==='nick'){const n=v('auNick');if(!/^[가-힣a-zA-Z0-9]{2,12}$/.test(n)){authMsg('2~12자, 한글·영어·숫자만',1);return}authMsg('확인 중...');
-    const {error}=await SB.from('sf_profiles').insert({id:NET.uid,nickname:n});if(error){authMsg(error.code==='23505'?'이미 있는 닉네임이다':'저장 실패: '+error.message,1);return}
+    const {error}=await SB.from('sf_profiles').insert({id:NET.uid,nickname:n});if(error){authMsg(error.code==='23505'?'이미 사용 중인 닉네임':'저장 실패: '+error.message,1);return}
     NET.nick=n;await netPullSave();NET.on=true;netGo()}
-  else if(a==='link'){const em=v('auEmail'),pw=$('auPw').value;if(!em||pw.length<6){authMsg('이메일과 6자 이상 비밀번호를 넣어줘',1);return}authMsg('연결 중...');
-    const {error}=await SB.auth.updateUser({email:em,password:pw});if(error){authMsg(error.message.includes('registered')?'이미 가입된 이메일이다':'연결 실패: '+error.message,1);return}
-    NET.email=em;authMsg('연결 요청 완료 · 메일함 확인 메일을 누르면 끝난다');setTimeout(()=>{NET.guest=false},0)}
+  else if(a==='link'){const em=v('auEmail'),pw=$('auPw').value;if(!em||pw.length<6){authMsg('이메일과 6자 이상 비밀번호 입력',1);return}authMsg('연결 중...');
+    const {error}=await SB.auth.updateUser({email:em,password:pw});if(error){authMsg(error.message.includes('registered')?'이미 가입된 이메일':'연결 실패: '+error.message,1);return}
+    NET.email=em;authMsg('연결 요청 완료 · 메일 확인 시 완료');setTimeout(()=>{NET.guest=false},0)}
   }catch(e){authMsg('오류: '+(e&&e.message||e),1)}finally{authBusy=false}}
 
 /* ---------- 순위표 ---------- */
@@ -4661,7 +4661,7 @@ async function openRank(){let el=$('rankP');if(!el){el=document.createElement('d
       if(k==='x'){el.style.display='none';try{ui('close')}catch(x){}}else if(k==='link'){el.style.display='none';authShow('link')}else if(k==='out'){netLogout()}else{rankTab=k;openRank()}})}
   el.style.display='flex';try{ui('open')}catch(x){}
   const top=`<div class="rt"><span>순위표</span><div class="rx" data-rk="x">X</div></div><div class="rtabs"><div class="rtab ${rankTab==='stage'?'on':''}" data-rk="stage">스테이지 순위</div><div class="rtab ${rankTab==='lv'?'on':''}" data-rk="lv">레벨 순위</div></div>`;
-  if(!NET.on){el.innerHTML=top+`<div class="rl"><div class="rempty">${netWanted()?'오프라인으로 하는 중이라 순위표를 볼 수 없다.<br>게임을 다시 켜서 로그인하자.':'순위표는 온라인 버전에서 열린다.'}</div></div>`;return}
+  if(!NET.on){el.innerHTML=top+`<div class="rl"><div class="rempty">${netWanted()?'오프라인 플레이 중에는 순위표 이용 불가<br>게임을 다시 켜서 로그인':'순위표는 온라인 버전 전용'}</div></div>`;return}
   el.innerHTML=top+`<div class="rl"><div class="rempty">불러오는 중...</div></div>`;
   await netPushRank();
   const col=rankTab==='lv'?'lv':'stage',col2=col==='lv'?'stage':'lv';
@@ -4670,15 +4670,15 @@ async function openRank(){let el=$('rankP');if(!el){el=document.createElement('d
     const {data,error}=await q.limit(100);if(error)throw error;rows=data||[];
     const {data:me}=await SB.from('sf_rank').select('job,gender,look,stage,lv,power').eq('id',NET.uid).maybeSingle();mine=me;
     if(me){const {count:c1}=await SB.from('sf_rank').select('id',{count:'exact',head:true}).gt(col,me[col]);const {count:c2}=await SB.from('sf_rank').select('id',{count:'exact',head:true}).eq(col,me[col]).gt(col2,me[col2]);myRank=(c1||0)+(c2||0)+1}}
-  catch(e){el.querySelector('.rl').innerHTML=`<div class="rempty">순위를 불러오지 못했다</div>`;return}
+  catch(e){el.querySelector('.rl').innerHTML=`<div class="rempty">순위 불러오기 실패</div>`;return}
   if(!el||el.style.display==='none')return;
   const val=r=>col==='stage'?stName(r.stage):'Lv.'+r.lv;const sub=r=>col==='stage'?'Lv.'+(r.lv|0):'스테이지 '+stName(r.stage|0);
-  const list=rows.map((r,i)=>`<div class="rr ${r.id===NET.uid?'me':''}"><div class="rn ${i<3?'r'+(i+1):''}">${i+1}</div><canvas class="rav" data-ri="${i}"></canvas><div class="rnm">${netEsc(r.nickname)}<span>${netEsc(sub(r))}</span></div><div class="rv">${netEsc(val(r))}</div></div>`).join('')||'<div class="rempty">아직 아무도 없다</div>';
+  const list=rows.map((r,i)=>`<div class="rr ${r.id===NET.uid?'me':''}"><div class="rn ${i<3?'r'+(i+1):''}">${i+1}</div><canvas class="rav" data-ri="${i}"></canvas><div class="rnm">${netEsc(r.nickname)}<span>${netEsc(sub(r))}</span></div><div class="rv">${netEsc(val(r))}</div></div>`).join('')||'<div class="rempty">아직 기록 없음</div>';
   const myLine=mine?`<div class="rr me mybar"><div class="rn">${myRank}</div><canvas class="rav" data-ri="me"></canvas><div class="rnm">${netEsc(NET.nick)}<span>내 순위</span></div><div class="rv">${netEsc(val(mine))}</div></div>`:'';
   const acc=`<div class="racc"><span>${NET.guest?'게스트 계정':netEsc(NET.email||'')}</span>${NET.guest?'<div class="rab" data-rk="link">이메일 연결</div>':''}<div class="rab dim" data-rk="out">로그아웃</div></div>`;
   el.innerHTML=top+`<div class="rl">${list}</div>`+myLine+acc;
   for(const c of el.querySelectorAll('canvas.rav')){const k=c.dataset.ri;const r=k==='me'?Object.assign({},mine,{job:P.job,gender:P.gender,look:outfitTier()|0}):rows[+k];if(r)rankAvatar(c,r)}}
-async function netLogout(){if(NET.guest&&!confirm('게스트 계정은 로그아웃하면 다시 들어올 수 없다. 그래도 로그아웃할까?'))return;
+async function netLogout(){if(NET.guest&&!confirm('게스트 계정은 로그아웃하면 다시 접속 불가. 로그아웃할까?'))return;
   try{save()}catch(e){}await netPushSave(true);await netPushRank();try{await SB.auth.signOut()}catch(e){}try{localStorage.removeItem(SAVE_KEY)}catch(e){}wiped=true;location.reload()}
 const _p6TN=p6Tick;p6Tick=function(dt){_p6TN(dt);try{rankSetup()}catch(e){}};
 
@@ -4698,15 +4698,15 @@ function openFb(){let el=$('fbP');if(!el){el=document.createElement('div');el.id
     el.addEventListener('pointerdown',async e=>{const b=e.target.closest('[data-fb]');if(!b)return;if(b.tagName!=='TEXTAREA'){e.preventDefault();e.stopPropagation()}const k=b.dataset.fb;
       if(k==='x'){el.style.display='none';try{ui('close')}catch(x){}return}
       if(k.startsWith('k:')){fbKind=k.slice(2);for(const t of el.querySelectorAll('[data-fb^="k:"]'))t.classList.toggle('on',t.dataset.fb===k);return}
-      if(k==='send'){const ta=$('fbTxt'),m=$('fbMsg');const v=ta.value.trim();if(v.length<2){m.textContent='내용을 써줘';m.className='fmsg bad';return}
+      if(k==='send'){const ta=$('fbTxt'),m=$('fbMsg');const v=ta.value.trim();if(v.length<2){m.textContent='내용 입력';m.className='fmsg bad';return}
         m.textContent='보내는 중...';m.className='fmsg';b.style.pointerEvents='none';const ok=await fbSend(fbKind,v);b.style.pointerEvents='';
-        if(ok){ta.value='';m.textContent='';el.style.display='none';try{ui('close')}catch(x){}toast('의견을 보냈다 · 고마워!','#7aff9a')}else{m.textContent='보내지 못했다 · 잠시 뒤 다시 해줘';m.className='fmsg bad'}}})}
+        if(ok){ta.value='';m.textContent='';el.style.display='none';try{ui('close')}catch(x){}toast('의견 전송 완료 · 고마워!','#7aff9a')}else{m.textContent='전송 실패 · 잠시 후 다시 시도';m.className='fmsg bad'}}})}
   el.style.display='flex';try{ui('open')}catch(x){}
-  if(!NET.on){el.innerHTML=`<div class="ft"><span>의견 보내기</span><div class="fx" data-fb="x">X</div></div><div class="fbox"><div class="fnote">${netWanted()?'오프라인으로 하는 중이라 보낼 수 없다. 게임을 다시 켜서 로그인하자.':'의견 보내기는 온라인 버전에서 열린다.'}</div></div>`;return}
+  if(!NET.on){el.innerHTML=`<div class="ft"><span>의견 보내기</span><div class="fx" data-fb="x">X</div></div><div class="fbox"><div class="fnote">${netWanted()?'오프라인 플레이 중에는 전송 불가 · 게임을 다시 켜서 로그인':'의견 보내기는 온라인 버전 전용'}</div></div>`;return}
   el.innerHTML=`<div class="ft"><span>의견 보내기</span><div class="fx" data-fb="x">X</div></div><div class="fbox">
     <div class="fkinds">${FB_KINDS.map(([k,n])=>`<div class="fk ${k===fbKind?'on':''}" data-fb="k:${k}">${n}</div>`).join('')}</div>
     <textarea id="fbTxt" data-fb="ta" maxlength="1000" placeholder="불편한 점, 버그, 이랬으면 좋겠다 싶은 것 아무거나"></textarea>
-    <div class="fnote">닉네임 · 스테이지 · 레벨 · 기기 정보가 같이 보내진다</div>
+    <div class="fnote">닉네임 · 스테이지 · 레벨 · 기기 정보 함께 전송</div>
     <div class="fsend" data-fb="send">보내기</div><div class="fmsg" id="fbMsg"></div></div>`}
 /* 게임 오류는 자동으로 기록 (한 번 켤 때 최대 5개, 같은 오류는 한 번만) */
 const errQ=[],errSeen=new Set();let errSent=0;
