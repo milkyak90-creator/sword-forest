@@ -4934,8 +4934,8 @@ const HWIMG={};function hwImg(k){if(!WIMG[k])return null;if(!HWIMG[k]){const im=
 for(const k in WIMG)hwImg(k);
 function heldWT(){if(!P||!P.eq)return null;const w=P.eq.weapon;if(w&&w.wt&&WIMG[w.wt])return w.wt;if(w)return P.job==='archer'?'bow':'lsword';return null}
 const _hsDH=hsDraw;hsDraw=function(g,j,f,x,y,face,white,alpha){_hsDH.apply(this,arguments);
- try{if(HSANY||white||!P||j!==P.job||HSOUT!=='b'||!HGRIP[j])return;const om=BMAP[j];const fi=om&&om[f];if(fi==null)return;const gp=HGRIP[j].b[fi];if(!gp)return;
-  const k=heldWT();if(!k)return;const cat=HCAT[k]||'blade';const ov=HANG[j]&&HANG[j][cat];let ang=ov&&ov[fi]!=null?ov[fi]:gp[2];if(k==='xbow'&&ang<=-75)ang=-8;const mt=HSO[j]&&HSO[j].b;const m=mt&&mt[fi];if(!m)return;const im=hwImg(k);if(!im)return;const T=HWT[k]||[.12,1];
+ try{const OK=String(HSOUT);if(HSANY||white||!P||j!==P.job||!HGRIP[j]||!HGRIP[j][OK])return;const om=BMAP[j];const fi=om&&om[f];if(fi==null)return;const gp=HGRIP[j][OK][fi];if(!gp)return;
+  const k=heldWT();if(!k)return;const cat=HCAT[k]||'blade';const ov=HANG[j]&&HANG[j][cat];let ang=ov&&ov[fi]!=null?ov[fi]:gp[2];if(k==='xbow'&&ang<=-75)ang=-8;const mt=HSO[j]&&HSO[j][OK];const m=mt&&mt[fi];if(!m)return;const im=hwImg(k);if(!im)return;const T=HWT[k]||[.12,1];
   const S=HSZ/HSK;const lx=(gp[0]-m[3])*S,ly=y-m[2]*S+1+gp[1]*S;
   g.save();g.translate(x,0);g.scale(face,1);if(alpha!=null)g.globalAlpha*=alpha;g.translate(lx,ly);
   const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
@@ -4981,6 +4981,13 @@ const _applyBTG=applyBT;applyBT=function(it,i){_applyBTG(it,i);gFix(it)};
 let _gfixP=null,_gfixT=0;
 const _p6GF=p6Tick;p6Tick=function(dt){_p6GF(dt);try{_gfixT-=dt;if(P&&(P!==_gfixP||_gfixT<=0)){_gfixP=P;_gfixT=3;(P.inv||[]).forEach(gFix);for(const k in (P.eq||{}))gFix(P.eq[k])}}catch(e){}};
 /*gimg-end*/
+
+/*outfit.js*/
+/* ===== 외형 1~4 (여자 무기 뺀 그림 · 남자 새 갑옷) ===== */
+const HGRIP_O={"1":{"0":[71.7,85,-55,60],"1":[71.7,85,-55,60],"2":[78.3,83.3,-55,60],"3":[76.7,81.7,-55,60],"4":[73.3,83.3,-55,60],"5":[73.3,83.3,-55,60],"6":[86.7,66.7,-60,60],"7":[86.7,63.3,-60,60],"8":[76.7,56.7,-90,60],"9":[80.0,55,-90,60],"10":[81.7,71.7,-90,60],"11":[76.7,43.3,-90,60],"12":[78.3,70,-76,60],"13":[81.7,41.7,-60,60],"14":[88.3,53.3,-60,60],"15":[73.3,45,-60,60]},"2":{"0":[71.7,85,-55,60],"1":[71.7,85,-55,60],"2":[78.3,83.3,-55,60],"3":[76.7,81.7,-55,60],"4":[73.3,83.3,-55,60],"5":[73.3,83.3,-55,60],"6":[87.2,66.7,-60,60],"7":[86.7,63.3,-60,60],"8":[76.7,56.7,-90,60],"9":[80.0,55,-90,60],"10":[81.7,72.7,-90,60],"11":[76.7,43.3,-90,60],"12":[78.3,70,-76,60],"13":[81.7,41.7,-60,60],"14":[88.3,53.3,-60,60],"15":[73.3,45,-60,60]},"3":{"0":[71.7,85,-55,60],"1":[71.7,85,-55,60],"2":[78.3,83.3,-55,60],"3":[76.7,81.7,-55,60],"4":[73.3,83.3,-55,60],"5":[73.3,83.3,-55,60],"6":[87.2,67.7,-60,60],"7":[86.7,63.3,-60,60],"8":[76.7,56.7,-90,60],"9":[80.0,55,-90,60],"10":[81.7,72.7,-90,60],"11":[76.7,43.3,-90,60],"12":[78.3,70,-76,60],"13":[81.7,42.7,-60,60],"14":[87.8,53.3,-60,60],"15":[73.3,45,-60,60]},"4":{"0":[78.7,85,-55,60],"1":[78.7,85,-55,60],"2":[83.3,83.3,-55,60],"3":[80.7,81.7,-55,60],"4":[79.3,83.3,-55,60],"5":[76.3,83.3,-55,60],"6":[87.2,67.7,-60,60],"7":[86.7,62.3,-60,60],"8":[82.7,56.7,-90,60],"9":[84.0,55,-90,60],"10":[81.7,72.7,-90,60],"11":[79.2,43.3,-90,60],"12":[79.3,70,-76,60],"13":[86.7,42.7,-60,60],"14":[87.8,53.3,-60,60],"15":[77.3,45,-60,60]}};
+for(const k in HGRIP_O)HGRIP.archer[k]=HGRIP_O[k];
+for(const t of [1,2,3,4]){const key='m'+t;HSO.sword[key]=HSO.sword.b;HGRIP.sword[key]=HGRIP.sword.b;const im=new Image();im.onload=()=>{const fl=document.createElement('canvas');fl.width=im.width;fl.height=im.height;const g=fl.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#fff';g.fillRect(0,0,fl.width,fl.height);(HSIO.sword=HSIO.sword||{})[key]={im,fl}};im.src='assets/hero_sword_om'+t+'.png'}
+/*outfit-end*/
 
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
