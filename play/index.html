@@ -254,8 +254,9 @@ body.gatemode #quest{display:none!important}
 #stgBar{left:50%;transform:translateX(-50%);top:6px;width:230px;display:none;flex-direction:column;align-items:center;gap:2px;z-index:3}
 #stgBar .sn{background:#3a6a2a;border:2px solid #22131c;box-shadow:inset 0 2px 0 #6fa84a;color:#fff3dc;font-size:13px;padding:1px 14px;text-shadow:1px 1px 0 #22131c}
 #stgBar .sg{width:100%;height:7px;background:#22131c;border:2px solid #22131c}#stgBar .sg i{display:block;height:100%;width:0;background:#6fd16a}
-#game>.ui,#game>.btn,#game>#envI{zoom:.8}
-@media (orientation:portrait){#game>.ui,#game>.btn,#game>#envI{zoom:.86}}
+#game>.ui:not(#joy):not(#joyHint),#game>.btn,#game>#envI{zoom:.8}
+@media (orientation:portrait){#game>.ui:not(#joy):not(#joyHint),#game>.btn,#game>#envI{zoom:.86}}
+#joyHint{display:none!important}
 #sideBtns{position:absolute;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 64px);display:none;flex-direction:column;gap:4px;z-index:3}
 #sideBtns .sdb{width:50px;text-align:center;background:#3d2433;border:2px solid #22131c;box-shadow:inset 0 2px 0 #6a4058,0 2px 0 #22131c;color:#fff3dc;font-size:11px;padding:4px 0;cursor:pointer;text-shadow:1px 1px 0 #22131c}
 #sideBtns .sdb:active{transform:translateY(1px)}
@@ -4529,12 +4530,16 @@ function zPlace(k){closeZones();zToField();if(scene!=='field')return;
   if(k==='house')enterHouse();else banner('마을');save()}
 
 /* 스테이지 사냥 구역 (화면 2칸 정도) */
-const ZR={rx:150,ry:95};let zOutT=0;
+const ZR={rx:150,ry:95};let zOutT=0,zLx=0,zLy=0;
 function zA(){const z=ZONES[zSel()];return z.sc==='field'?{x:z.x,y:z.y}:{x:z.ax,y:z.ay}}
 function zIn(x,y){const A=zA();return Math.hypot((x-A.x)/ZR.rx,(y-A.y)/ZR.ry)}
 function zLeash(dt){if(!stActive()||!stD().auto||hero.state==='dead'||sboss){zOutT=0;return}
   if(autoTgt&&!autoTgt.dead&&zIn(autoTgt.x,autoTgt.y)>1.15&&!autoTgt.sboss)autoTgt=null;
-  const d=zIn(hero.x,hero.y);if(d>1.25){zOutT+=dt;const lim=scene==='field'?8:2.5;if(zOutT>lim){zOutT=0;const A=zA();boomFx(hero.x,hero.y,0.5,'dust');hero.x=A.x;hero.y=A.y;if(scene==='field'){const t={x:hero.x,y:hero.y};resolve(t,4);hero.x=t.x;hero.y=t.y}hero.anim=null;if(hero.state!=='hurt')hero.state='idle';autoTgt=null;boomFx(hero.x,hero.y,0.5,'dust')}}else zOutT=0}
+  /* 숲은 걸어서 돌아옴 (순간이동 없음). 묘지·유적은 벽에 막혀 4초 동안 전혀 못 움직일 때만 가운데로 */
+  if(scene==='field'){zOutT=0;return}
+  const d=zIn(hero.x,hero.y);if(d<=1.3){zOutT=0;zLx=hero.x;zLy=hero.y;return}
+  zOutT+=dt;if(zOutT>4){const mv=Math.hypot(hero.x-zLx,hero.y-zLy);zOutT=0;zLx=hero.x;zLy=hero.y;
+    if(mv<12){const A=zA();boomFx(hero.x,hero.y,0.5,'dust');hero.x=A.x;hero.y=A.y;hero.anim=null;if(hero.state!=='hurt')hero.state='idle';autoTgt=null;boomFx(hero.x,hero.y,0.5,'dust')}}}
 const _p6TL=p6Tick;p6Tick=function(dt){_p6TL(dt);try{zLeash(dt||1/60)}catch(e){}};
 
 /* ================= 프로필 눌러서 외형 바꾸기 ================= */
