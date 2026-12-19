@@ -4964,6 +4964,10 @@ PSET2.sword['m1']={use:c=>c==='bow',img:'assets/hero_sword_om1bow.png',F:{1:1,2:
 PSET2.sword['m2']={use:c=>c==='bow',img:'assets/hero_sword_om2bow.png',F:{1:1,2:2,3:1,4:2,5:2,6:3},M:[[0, 78, 123, 25.5], [80, 80, 122, 27.5], [162, 83, 121, 30.4], [247, 54, 126, 22.8]],G:[[70.7, 53.3, -90, 60], [74, 51.7, -90, 60], [75.3, 50.7, -90, 60], [43, 86.7, -60, 60]]};
 PSET2.sword['m3']={use:c=>c==='bow',img:'assets/hero_sword_om3bow.png',F:{1:1,2:2,3:1,4:2,5:2,6:3},M:[[0, 82, 123, 30.3], [84, 85, 122, 33.0], [171, 93, 123, 41.4], [266, 59, 125, 28.1]],G:[[76, 54, -90, 60], [78.7, 55, -90, 60], [85.7, 54, -90, 60], [50.7, 87.3, -60, 60]]};
 PSET2.sword['m4']={use:c=>c==='bow',img:'assets/hero_sword_om4bow.png',F:{1:1,2:2,3:1,4:2,5:2,6:3},M:[[0, 84, 124, 33.7], [86, 85, 122, 35.6], [173, 95, 123, 40.9], [270, 63, 125, 32.3]],G:[[77.3, 55.7, -90, 60], [79, 55.7, -90, 60], [88.7, 56.7, -90, 60], [50, 89, -60, 60]]};
+PSET2.sword['b#2']={use:c=>c!=='bow',img:'assets/hero_sword_mel.png',F:{1:0,2:1,3:2,4:3,5:3},M:[[0,67,125,32.8],[69,69,124,35.1],[140,70,123,36.0],[212,86,121,44.8]],G:[[8.3,43.3,-110,60],[21,75,20,60],[60,80,60,60],[79.7,56.7,0,60]],pole:[-110,0,40,-10]};
+PSET2.archer['b#2']={use:c=>c==='bow',img:'assets/hero_archer_bow.png',F:{1:1,2:2,3:1,4:2,5:2,6:3},M:[[0,83,124,38.0],[85,85,124,39.6],[172,87,124,41.4],[261,60,125,35.0]],G:[[75,46.7,-90,60],[78.3,50,-90,60],[81.3,50,-90,60],[54,86.7,-60,60]]};
+// 남녀 같은 동작: 기본 옷 근접은 4칸 휘두르기, 활은 4칸 쏘기 (원래 16칸 공격 동작 대신)
+PSET.archer.F={1:0,2:1,3:2,4:3,5:3};PSET.sword.F={1:1,2:2,3:1,4:2,5:2,6:3};
 const PSI={};for(const j in PSET2)for(const k in PSET2[j]){const im=new Image();im.onload=()=>{const fl=document.createElement('canvas');fl.width=im.width;fl.height=im.height;const g=fl.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#fff';g.fillRect(0,0,fl.width,fl.height);(PSI[j]=PSI[j]||{})[k]={im,fl}};im.src=PSET2[j][k].img}
 function drawHeldW(g,x,y,face,alpha,m,gp,ang,k){const im=hwImg(k);if(!im)return;const T=HWT[k]||[.12,1];const S=HSZ/HSK;const lx=(gp[0]-m[3])*S,ly=y-m[2]*S+1+gp[1]*S;
  g.save();g.translate(x,0);g.scale(face,1);if(alpha!=null)g.globalAlpha*=alpha;g.translate(lx,ly);const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
@@ -4971,12 +4975,18 @@ function drawHeldW(g,x,y,face,alpha,m,gp,ang,k){const im=hwImg(k);if(!im)return;
  if(T[2]){const sz=gp[3]*T[1]*S;g.drawImage(im,-sz/2,-sz/2,sz,sz)}else{const L=gp[3]*T[1]*S,sc=L/dl/(1-T[0]*0.6);g.rotate((ang+45)*Math.PI/180);g.scale(sc,sc);const po=(T[3]||0)*N*0.7071,GX=H0[0]+(T0[0]-H0[0])*T[0]+po,GY=H0[1]+(T0[1]-H0[1])*T[0]+po;g.drawImage(im,-GX,-GY)}
  g.imageSmoothingEnabled=sm;g.restore()}
 const _hsDM=hsDraw;hsDraw=function(g,j,f,x,y,face,white,alpha){
- try{const OK=String(HSOUT);const PS=PSET2[j]&&PSET2[j][OK];if(PS&&!HSANY&&P&&j===P.job&&PSI[j]&&PSI[j][OK]&&PS.F[f]!=null){const k=heldWT();const cat=k?(HCAT[k]||'blade'):null;
-  if(k&&PS.use(cat)){const i=PS.F[f],m=PS.M[i],src=white?PSI[j][OK].fl:PSI[j][OK].im;const S=HSZ/HSK;
+ try{const O0=String(HSOUT);const k=heldWT();const cat=k?(HCAT[k]||'blade'):null;let OK=null,PS=null;if(k)for(const q of [O0,O0+'#2']){const s=PSET2[j]&&PSET2[j][q];if(s&&s.use(cat)&&PSI[j]&&PSI[j][q]){OK=q;PS=s;break}}
+  if(PS&&!HSANY&&P&&j===P.job&&PS.F[f]!=null){const i=PS.F[f],m=PS.M[i],src=white?PSI[j][OK].fl:PSI[j][OK].im;const S=HSZ/HSK;
    g.save();g.translate(x,0);g.scale(face,1);if(alpha!=null)g.globalAlpha*=alpha;const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
    g.drawImage(src,m[0],0,m[1],m[2],-m[3]*S,y-m[2]*S+1,m[1]*S,m[2]*S);g.imageSmoothingEnabled=sm;g.restore();
-   if(!white){const gp=PS.G[i];let ang=cat==='pole'&&PS.pole?PS.pole[i]:gp[2];if(k==='xbow'&&ang<=-75)ang=-8;drawHeldW(g,x,y,face,alpha,m,gp,ang,k)}return}}}catch(e){}
+   if(!white){const gp=PS.G[i];let ang=cat==='pole'&&PS.pole?PS.pole[i]:gp[2];if(k==='xbow'&&ang<=-75)ang=-8;drawHeldW(g,x,y,face,alpha,m,gp,ang,k)}return}}catch(e){}
  return _hsDM.apply(this,arguments)};
+
+/* 남녀 같은 공격 동작: 공격 칸 순서를 직업이 아니라 무기 종류로 */
+const HFM_MEL={atk:[[1,3],[2,4],[1,4]],sk:{}},HFM_BOW={atk:[[1,2]],sk:{}};
+for(const j of ['sword','archer']){const H=HFM[j];const a0=H.atk,s0=H.sk;
+ Object.defineProperty(H,'atk',{configurable:true,get(){if(P&&P.job===j){const k=heldWT();if(k)return (HCAT[k]==='bow'?HFM_BOW:HFM_MEL).atk}return a0}});
+ Object.defineProperty(H,'sk',{configurable:true,get(){if(P&&P.job===j){const k=heldWT();if(k)return (HCAT[k]==='bow'?HFM_BOW:HFM_MEL).sk}return s0}})}
 
 /*outfit.js*/
 /* ===== 외형 1~4 (여자 무기 뺀 그림 · 남자 새 갑옷) ===== */
