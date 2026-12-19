@@ -5208,7 +5208,7 @@ const _hurtW2=hurtHero;hurtHero=function(d,sx,sy,o){const st=hero.state,an=hero.
 
 /*vfx.js*/
 /* ===== 사용자 그림 스킬 이펙트 ===== */
-const VFXI={axe2:[188,184],axe_spin:[188,184],axe_slam:[201,147],axe_cry:[206,176],ham_wave:[205,177],ham_throw:[183,172,5],ham_skin:[181,173],club_rush:[189,173],club_hr:[207,195],club_quake:[199,153],club_rage:[184,178],hal_swirl:[191,189],hal_dash:[200,123],hal_disc:[183,185],hal_thrust:[203,182],ls_flash:[213,122],ls_cross:[192,192],ls_wave:[163,168],ls_dance:[211,187],bs_split:[209,136],bs_spin:[193,191],bs_giant:[213,214],axe3:[336,324]};const VFXIM={};
+const VFXI={axe2:[188,184],axe_spin:[188,184],axe_slam:[201,147],axe_cry:[206,176],ham_wave:[205,177],ham_throw:[183,172,5],ham_skin:[181,173],club_rush:[189,173],club_hr:[207,195],club_quake:[199,153],club_rage:[184,178],hal_swirl:[191,189],hal_dash:[200,123],hal_disc:[183,185],hal_thrust:[203,182],ls_flash:[213,122],ls_cross:[192,192],ls_wave:[163,168],ls_dance:[211,187],bs_split:[209,136],bs_spin:[193,191],bs_giant:[213,214],axe3:[336,324],rs_stab:[356,312],rs_drain:[375,347],rs_burst:[391,392],rs_storm:[384,354]};const VFXIM={};
 function vfxImg(k){if(!VFXIM[k]){const im=new Image();im.src='assets/vfx_'+k+'.png';VFXIM[k]=im}const im=VFXIM[k];return im.complete&&im.naturalWidth?im:null}
 /* 스킬별: 어떤 그림 · 언제 · 어디 · 크기(가로 월드 픽셀) · 시간 */
 const SKVFX={w_axe:{img:'axe3',proj:1,w:36,fps:18},
@@ -5232,7 +5232,11 @@ const SKVFX={w_axe:{img:'axe3',proj:1,w:36,fps:18},
  w4_lsword:{img:'ls_dance',at:0.08,on:'hero',w:116,d:0.92,sy:0.85,oy:-6,dirF:1},
  w_bsword:{img:'bs_split',at:0.56,on:'fwd',fwd:40,w:140,d:0.8,dir:1,oy:-4},
  w2_bsword:{img:'bs_spin',at:0.08,on:'hero',w:136,d:0.85,sy:0.8,oy:-6},
- w3_bsword:{img:'bs_giant',at:0.3,on:'fwd',fwd:34,w:120,d:1.0,oy:-18}};
+ w3_bsword:{img:'bs_giant',at:0.3,on:'fwd',fwd:34,w:120,d:1.0,oy:-18},
+ w_rsword:{img:'rs_stab',at:0.05,on:'fwd',fwd:40,w:112,d:0.75,dir:1,oy:-8},
+ w2_rsword:{img:'rs_drain',at:0.06,on:'fwd',fwd:20,w:96,d:0.8,dirF:1,oy:-8},
+ w3_rsword:{img:'rs_burst',at:0.5,on:'fwd',fwd:0,w:120,d:0.6,sy:0.8,oy:-6},
+ w4_rsword:{img:'rs_storm',at:0.06,on:'hero',w:104,d:0.9,oy:-34}};
 let VFXP=[];
 function vfxPlay(k,x,y,w,d,o){VFXP.push(Object.assign({k,x,y,w,d,t:0},o||{}))}
 function drawVfxFrame(k,i,x,y,w,sy,rot,flip){const im=vfxImg(k);if(!im)return;const[fw,fh]=VFXI[k];const h=w*fh/fw*(sy||1);ctx.save();ctx.translate(Math.round(x),Math.round(y));if(rot)ctx.rotate(rot);if(flip)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(im,i*fw,0,fw,fh,-w/2,-h/2,w,h);ctx.restore()}
