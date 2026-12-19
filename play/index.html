@@ -336,6 +336,20 @@ body.clean #stgBar{width:150px}body.clean #stgBar .sn{font-size:11px;padding:0 1
 #authP .anote{font-size:11px;color:#7a5a50;text-align:center}#authP .amsg{min-height:16px;font-size:13px;color:#2f6f3a;text-align:center}#authP .amsg.bad{color:#b03030}
 @media (max-height:440px){#authP .abox{gap:5px;padding:10px 14px 8px}#authP .atitle{font-size:20px;padding:5px 0;margin:-10px -14px 2px}#authP .ain{padding:6px 8px;font-size:14px}#authP .abtn{padding:6px;font-size:14px}#authP .asub{font-size:13px}}
 #authP .aspin{width:28px;height:28px;margin:8px auto;border:4px solid #7a5a3a;border-top-color:#ffb030;animation:asp 0.8s linear infinite}@keyframes asp{to{transform:rotate(360deg)}}
+#townP{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(20,10,18,.72)}
+#townP .tt{width:min(560px,95vw);box-sizing:border-box;display:flex;align-items:center;gap:10px;background:#3a2230;color:#ffd66b;font-size:18px;padding:8px 12px;border:3px solid #22131c;border-bottom:none}
+#townP .tt span:first-child{flex:1}#townP .tg{font-size:13px;color:#ffe9a8}
+#townP .tx2{background:#7a3030;color:#fff;padding:2px 10px;border:2px solid #22131c;cursor:pointer}
+#townP .tl{width:min(560px,95vw);box-sizing:border-box;max-height:68vh;overflow:auto;background:#f2e3c4;border:3px solid #22131c;padding:6px}
+#townP .tr{display:flex;align-items:center;gap:8px;padding:6px;border-bottom:2px dashed #d2bc94}
+#townP .tr.t0 .tic img{filter:grayscale(1) brightness(.75)}
+#townP .tic{width:40px;height:40px;flex:none;background:#5a3a24;border:2px solid #22131c;display:flex;align-items:center;justify-content:center}#townP .tic img{width:32px;height:32px;image-rendering:pixelated}
+#townP .tx{flex:1;min-width:0}#townP .tn{font-size:14px;color:#7a2a2a}#townP .tn span{color:#22131c;font-size:12px}
+#townP .te{font-size:12px;color:#3a2230}#townP .te b{color:#2f8f4a;font-weight:normal}#townP .td{font-size:11px;color:#7a5a60}
+#townP .tb{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:2px;width:92px}
+#townP .tbt{text-align:center;background:#3f8a3a;color:#fff;border:2px solid #22131c;box-shadow:0 2px 0 #22131c;padding:5px 0;font-size:13px;cursor:pointer}#townP .tbt.off{background:#9a8a80;color:#e8dcc8;pointer-events:none}
+#townP .tc{font-size:10px;text-align:center;color:#7a5a00}#townP .tc.bad{color:#b03030}
+#townP .th{width:min(560px,95vw);box-sizing:border-box;background:#3a2230;color:#e8d8c0;font-size:11px;padding:6px 10px;border:3px solid #22131c;border-top:none}
 #fbP{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(20,10,18,.7)}
 #fbP .ft{width:min(420px,94vw);box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;background:#3a2230;color:#ffd66b;font-size:18px;padding:8px 12px;border:3px solid #22131c;border-bottom:none}
 #fbP .fx{background:#7a3030;color:#fff;padding:2px 10px;border:2px solid #22131c;cursor:pointer}
@@ -4631,6 +4645,51 @@ skTabHTML=function(){const L=sksD(),pan=skPanel().slice(0,4);
 const _skClkG=skClick;skClick=function(d){if(d.skup&&String(d.skup).startsWith('slot:')){const i=+String(d.skup).slice(5),L=sksD(),lv=L[i];if(lv>=SKS_MAX)return true;const c=skGoldCost(lv+1);if(P.gold<c){err('골드 부족 ('+fmt(c)+' 필요)');return true}
     P.gold-=c;L[i]=lv+1;SFXp('lv');const id=skPanel()[i];toast((skDef(id)?skDef(id).n:'스킬')+' Lv.'+(lv+1),'#9aff6a');uiDirty=true;save();renderMenu();return true}return _skClkG(d)};
 skCdMul=function(id){return Math.max(0.6,1-0.03*(skLv(id)-1))};
+
+/* ================= 마을 키우기 (이블헌터 타이쿤 느낌) ================= */
+const TOWN=[
+ {k:'hall',n:'마을 회관',ic:128,npc:'chief',d:'다른 건물의 최대 레벨 = 회관 레벨 × 2',fx:l=>'건물 최대 Lv.'+Math.min(20,l*2),base:2000,mult:1.9},
+ {k:'forge',n:'대장간',ic:223,npc:'smith',d:'공격력 증가',fx:l=>'공격력 +'+(l*3)+'%',base:500,mult:1.55},
+ {k:'train',n:'훈련장',ic:84,npc:'argen',d:'최대 HP 증가',fx:l=>'HP +'+(l*4)+'%',base:450,mult:1.55},
+ {k:'inn',n:'여관',ic:226,npc:'inn',d:'오프라인 보상 증가',fx:l=>'오프라인 보상 +'+(l*10)+'%',base:600,mult:1.55},
+ {k:'market',n:'시장',ic:208,npc:'merchant',d:'사냥 골드 증가',fx:l=>'골드 획득 +'+(l*4)+'%',base:700,mult:1.55},
+ {k:'library',n:'도서관',ic:189,npc:'gordon',d:'사냥 경험치 증가',fx:l=>'경험치 +'+(l*4)+'%',base:650,mult:1.55},
+ {k:'temple',n:'신전',ic:78,npc:'lumi',d:'치명타 피해 증가',fx:l=>'치명타 피해 +'+(l*3)+'%',base:800,mult:1.55}];
+const TOWN_MAX=20;
+function tD(){if(!P)return{};if(!P.town)P.town={};return P.town}
+function tLv(k){return tD()[k]|0}
+function tMax(k){return k==='hall'?TOWN_MAX:Math.min(TOWN_MAX,tLv('hall')*2)}
+function tCost(b,lv){return Math.round(b.base*Math.pow(b.mult,lv)/10)*10}
+function tNeedStage(b,lv){return b.k==='hall'?Math.max(1,(lv-1)*5):0}
+/* 효과 연결 */
+const _eqPT=eqPassive;eqPassive=function(s){_eqPT(s);if(!P||!P.town)return;s.atk*=1+tLv('forge')*0.03;s.hp*=1+tLv('train')*0.04;s.critd+=tLv('temple')*0.03};
+const _gmT=goldMul;goldMul=function(){return _gmT()*(1+tLv('market')*0.04)};
+const _offRwT=offRw;offRw=function(){const r=_offRwT();const m=1+tLv('inn')*0.10;return{gold:Math.floor(r.gold*m),xp:Math.floor(r.xp*m)}};
+const _kmT=killMon;killMon=function(m){try{if(m&&!m._tx&&tLv('library')){m.xp=Math.floor(m.xp*(1+tLv('library')*0.04));m._tx=1}}catch(e){}return _kmT.apply(this,arguments)};
+/* 마을 창 */
+let townUI=false;
+function openTown(){if(!P)return;townUI=true;let el=$('townP');if(!el){el=document.createElement('div');el.id='townP';document.body.appendChild(el);
+  el.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-tw]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.tw;if(k==='x'){closeTown();return}townUp(k)})}
+  const D=stD();const rows=TOWN.map(b=>{const lv=tLv(b.k),mx=tMax(b.k),cost=tCost(b,lv),need=tNeedStage(b,lv+1),stOK=(D.best|0)>=need;const full=lv>=TOWN_MAX,capped=!full&&lv>=mx;const can=!full&&!capped&&stOK&&P.gold>=cost;
+    const why=full?'최고 레벨':capped?'마을 회관 Lv.'+Math.ceil((lv+1)/2)+' 필요':!stOK?'스테이지 '+stName(need)+' 필요':'';
+    return`<div class="tr ${lv?'':'t0'}"><div class="tic"><img class="px" src="${ICNU(b.ic)}"></div><div class="tx"><div class="tn">${b.n} <span>Lv.${lv}</span></div><div class="te">${lv?b.fx(lv):'아직 없음'}${full?'':` → <b>${b.fx(lv+1)}</b>`}</div><div class="td">${b.d}</div></div>
+      <div class="tb">${full?'<div class="tbt off">최고</div>':`<div class="tbt ${can?'':'off'}" data-tw="${b.k}">${lv?'업그레이드':'건설'}</div><div class="tc ${P.gold<cost?'bad':''}">${why||'골드 '+fmt(cost)}</div>`}</div></div>`}).join('');
+  el.innerHTML=`<div class="tt"><span>마을 키우기</span><span class="tg">골드 ${fmt(P.gold)}</span><div class="tx2" data-tw="x">X</div></div><div class="tl">${rows}</div><div class="th">사냥으로 번 골드로 건물을 짓고 올리면 영구 보너스 · 마을에 건물 레벨 팻말이 생긴다</div>`;
+  el.style.display='flex';try{ui('open')}catch(e){}}
+function closeTown(){townUI=false;const el=$('townP');if(el)el.style.display='none';try{ui('close')}catch(e){}}
+function townUp(k){const b=TOWN.find(t=>t.k===k);if(!b)return;const lv=tLv(k);if(lv>=TOWN_MAX)return;if(lv>=tMax(k)){err('마을 회관 레벨 부족');return}
+  const need=tNeedStage(b,lv+1);if((stD().best|0)<need){err('스테이지 '+stName(need)+' 필요');return}const c=tCost(b,lv);if(P.gold<c){err('골드 부족 ('+fmt(c)+' 필요)');return}
+  P.gold-=c;tD()[k]=lv+1;dirty();SFXp('lv');toast(b.n+(lv?' Lv.'+(lv+1)+' 업그레이드':' 건설 완료')+' · '+b.fx(lv+1),'#ffd66b');
+  const n=npcList&&npcList.find(q=>q.id===b.npc);if(n&&scene==='field'){boomFx(n.x,n.y-20,0.7,'dust')}
+  save();openTown()}
+/* 마을 지도 위 팻말 (지은 건물만) */
+const _dhT=drawHero;drawHero=function(ox,oy){_dhT.apply(this,arguments);try{if(scene!=='field'||!P||!P.town||!npcList)return;ctx.save();ctx.font='7px Galmuri9, monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const b of TOWN){const lv=tLv(b.k);if(!lv)continue;const n=npcList.find(q=>q.id===b.npc);if(!n)continue;const x=Math.round(n.x-ox),y=Math.round(n.y-oy-34);if(x<-40||x>W+40||y<-20||y>H+20)continue;
+    const t=b.n+' Lv.'+lv;const w=ctx.measureText(t).width+8;ctx.fillStyle='#22131c';ctx.fillRect(x-w/2-1,y-6,w+2,12);ctx.fillStyle=lv>=10?'#7a4a18':'#5a3a24';ctx.fillRect(x-w/2,y-5,w,10);ctx.fillStyle='#4a2a14';ctx.fillRect(x-1,y+5,2,5);ctx.fillStyle=lv>=10?'#ffd66b':'#f2e3c4';ctx.fillText(t,x,y+0.5)}ctx.restore()}catch(e){}};
+/* 메뉴 줄·왼쪽 버튼에 '마을' 추가 */
+function townBtnSetup(){const M=$('idleM');if(M&&!$('imTown')){const d=document.createElement('div');d.className='im';d.id='imTown';const im=document.createElement('img');im.className='px';try{im.src=ICNU(128)}catch(e){}const s=document.createElement('span');s.textContent='마을';d.appendChild(im);d.appendChild(s);M.insertBefore(d,$('imZone')||null);onTap(d,()=>openTown())}
+  const S=$('sideBtns');if(S&&!$('bTown')){const b=document.createElement('div');b.className='sdb';b.id='bTown';b.textContent='마을';S.insertBefore(b,S.firstChild);onTap(b,()=>openTown())}}
+const _p6TTW=p6Tick;p6Tick=function(dt){_p6TTW(dt);try{townBtnSetup();if(townUI){const g=$('townP')&&$('townP').querySelector('.tg');if(g&&g.textContent!=='골드 '+fmt(P.gold))openTown()}}catch(e){}};
 
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
