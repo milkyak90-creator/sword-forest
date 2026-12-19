@@ -5208,7 +5208,7 @@ const _hurtW2=hurtHero;hurtHero=function(d,sx,sy,o){const st=hero.state,an=hero.
 
 /*vfx.js*/
 /* ===== 사용자 그림 스킬 이펙트 ===== */
-const VFXI={axe2:[188,184],axe_spin:[188,184],axe_slam:[201,147],axe_cry:[206,176],ham_wave:[205,177],ham_throw:[183,172,5],ham_skin:[181,173],club_rush:[189,173],club_hr:[207,195],club_quake:[199,153],club_rage:[184,178]};const VFXIM={};
+const VFXI={axe2:[188,184],axe_spin:[188,184],axe_slam:[201,147],axe_cry:[206,176],ham_wave:[205,177],ham_throw:[183,172,5],ham_skin:[181,173],club_rush:[189,173],club_hr:[207,195],club_quake:[199,153],club_rage:[184,178],hal_swirl:[191,189],hal_dash:[200,123],hal_disc:[183,185],hal_thrust:[203,182]};const VFXIM={};
 function vfxImg(k){if(!VFXIM[k]){const im=new Image();im.src='assets/vfx_'+k+'.png';VFXIM[k]=im}const im=VFXIM[k];return im.complete&&im.naturalWidth?im:null}
 /* 스킬별: 어떤 그림 · 언제 · 어디 · 크기(가로 월드 픽셀) · 시간 */
 const SKVFX={w_axe:{img:'axe2',proj:1,w:34,fps:20},
@@ -5221,19 +5221,23 @@ const SKVFX={w_axe:{img:'axe2',proj:1,w:34,fps:20},
  w_club:{img:'club_rush',at:0.08,on:'fwd',fwd:26,w:78,d:0.85,oy:-10},
  w2_club:{img:'club_hr',at:0.06,on:'fwd',fwd:34,w:92,d:0.5,dir:1,oy:-8},
  w3_club:{img:'club_quake',at:0.53,on:'fwd',fwd:0,w:130,d:0.65},
- w4_club:{img:'club_rage',at:0.2,on:'hero',w:70,d:0.95,oy:-4}};
+ w4_club:{img:'club_rage',at:0.2,on:'hero',w:70,d:0.95,oy:-4},
+ w_halberd:{img:'hal_swirl',at:0.2,on:'hero',w:124,d:0.75,sy:0.8,oy:-6},
+ w2_halberd:{img:'hal_dash',at:0.01,on:'hero',ffwd:-14,w:96,d:0.45,dir:1,oy:-9},
+ w3_halberd:{img:'hal_disc',proj:1,w:46,fps:14,fr:[1,3]},
+ w4_halberd:{img:'hal_thrust',at:0.1,on:'fwd',fwd:50,w:100,d:0.7,dir:1,oy:-8}};
 let VFXP=[];
 function vfxPlay(k,x,y,w,d,o){VFXP.push(Object.assign({k,x,y,w,d,t:0},o||{}))}
 function drawVfxFrame(k,i,x,y,w,sy,rot,flip){const im=vfxImg(k);if(!im)return;const[fw,fh]=VFXI[k];const h=w*fh/fw*(sy||1);ctx.save();ctx.translate(Math.round(x),Math.round(y));if(rot)ctx.rotate(rot);if(flip)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(im,i*fw,0,fw,fh,-w/2,-h/2,w,h);ctx.restore()}
 const _nSkVfx=nSkill;nSkill=function(a,p,dt){const c=SKVFX[a.k];const n0=fx.length;_nSkVfx(a,p,dt);if(!c)return;
  if(!c.proj){for(let i=fx.length-1;i>=n0;i--){const k=fx[i].k;if(k==='ring'||k==='slash'||k==='quake'||k==='zap')fx.splice(i,1)}
-  if(p>=c.at&&!a.vfx){a.vfx=1;const x=c.on==='fwd'?hero.x+hero.ax*(c.fwd||0):hero.x,y=(c.on==='fwd'?hero.y+hero.ay*(c.fwd||0)*0.8:hero.y)+(c.oy||0);vfxPlay(c.img,x,y,c.w,c.d,{follow:c.on==='hero',sy:c.sy,oy:c.oy||0,flip:c.dir&&hero.ax<0,rot:c.dir&&Math.abs(hero.ay)>Math.abs(hero.ax)*1.2?(hero.ax<0?-1:1)*Math.atan2(hero.ay,Math.abs(hero.ax)):0})}}};
-const _wpjVfx=wpjTick;wpjTick=function(dt){_wpjVfx(dt);for(const v of VFXP){v.t+=dt;if(v.follow){v.x=hero.x;v.y=hero.y+v.oy}}VFXP=VFXP.filter(v=>v.t<v.d)};
+  if(p>=c.at&&!a.vfx){a.vfx=1;const x=c.on==='fwd'?hero.x+hero.ax*(c.fwd||0):hero.x,y=(c.on==='fwd'?hero.y+hero.ay*(c.fwd||0)*0.8:hero.y)+(c.oy||0);vfxPlay(c.img,c.on==='hero'?x+hero.ax*(c.ffwd||0):x,y,c.w,c.d,{follow:c.on==='hero',ff:c.ffwd||0,fax:hero.ax,sy:c.sy,oy:c.oy||0,flip:c.dir&&hero.ax<0,rot:c.dir&&Math.abs(hero.ay)>Math.abs(hero.ax)*1.2?(hero.ax<0?-1:1)*Math.atan2(hero.ay,Math.abs(hero.ax)):0})}}};
+const _wpjVfx=wpjTick;wpjTick=function(dt){_wpjVfx(dt);for(const v of VFXP){v.t+=dt;if(v.follow){v.x=hero.x+v.fax*v.ff;v.y=hero.y+v.oy}}VFXP=VFXP.filter(v=>v.t<v.d)};
 const _dWPJv=drawWPJ;drawWPJ=function(ox,oy){const all=WPJ;const isV=p=>SKVFX[p.sk]&&SKVFX[p.sk].proj;WPJ=all.filter(p=>!isV(p));try{_dWPJv(ox,oy)}finally{WPJ=all}
- for(const p of all)if(isV(p)){const c=SKVFX[p.sk];const n=VFXI[c.img][2]||6;const i=Math.floor(p.t*c.fps)%n;drawVfxFrame(c.img,i,p.x-ox,p.y-oy,c.w,1,0,p.vx<0)}
+ for(const p of all)if(isV(p)){const c=SKVFX[p.sk];const n=VFXI[c.img][2]||6;const i=c.fr?c.fr[0]+Math.floor(p.t*c.fps)%(c.fr[1]-c.fr[0]+1):Math.floor(p.t*c.fps)%n;drawVfxFrame(c.img,i,p.x-ox,p.y-oy,c.w,1,0,p.vx<0)}
  for(const v of VFXP){const n=VFXI[v.k][2]||6;const i=Math.min(n-1,Math.floor(v.t/v.d*n));drawVfxFrame(v.k,i,v.x-ox,v.y-oy,v.w,v.sy,v.rot,v.flip)}};
 const _dWP2v=drawWP2;drawWP2=function(ox,oy){const all=WP2;const isV=p=>SKVFX[p.sk]&&SKVFX[p.sk].proj;WP2=all.filter(p=>!isV(p));try{_dWP2v(ox,oy)}finally{WP2=all}
- for(const p of all)if(isV(p)){const c=SKVFX[p.sk];const n=VFXI[c.img][2]||6;const i=Math.floor(p.t*c.fps)%n;drawVfxFrame(c.img,i,p.x-ox,p.y-oy,c.w,1,0,p.vx<0)}};
+ for(const p of all)if(isV(p)){const c=SKVFX[p.sk];const n=VFXI[c.img][2]||6;const i=c.fr?c.fr[0]+Math.floor(p.t*c.fps)%(c.fr[1]-c.fr[0]+1):Math.floor(p.t*c.fps)%n;drawVfxFrame(c.img,i,p.x-ox,p.y-oy,c.w,1,0,p.vx<0)}};
 /*vfx-end*/
 
 
