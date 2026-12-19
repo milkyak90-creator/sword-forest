@@ -254,6 +254,8 @@ body.gatemode #quest{display:none!important}
 #stgBar{left:50%;transform:translateX(-50%);top:6px;width:230px;display:none;flex-direction:column;align-items:center;gap:2px;z-index:3}
 #stgBar .sn{background:#3a6a2a;border:2px solid #22131c;box-shadow:inset 0 2px 0 #6fa84a;color:#fff3dc;font-size:13px;padding:1px 14px;text-shadow:1px 1px 0 #22131c}
 #stgBar .sg{width:100%;height:7px;background:#22131c;border:2px solid #22131c}#stgBar .sg i{display:block;height:100%;width:0;background:#6fd16a}
+#game>.ui,#game>.btn,#game>#envI{zoom:.8}
+@media (orientation:portrait){#game>.ui,#game>.btn,#game>#envI{zoom:.86}}
 #sideBtns{position:absolute;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 64px);display:none;flex-direction:column;gap:4px;z-index:3}
 #sideBtns .sdb{width:50px;text-align:center;background:#3d2433;border:2px solid #22131c;box-shadow:inset 0 2px 0 #6a4058,0 2px 0 #22131c;color:#fff3dc;font-size:11px;padding:4px 0;cursor:pointer;text-shadow:1px 1px 0 #22131c}
 #sideBtns .sdb:active{transform:translateY(1px)}
@@ -4046,7 +4048,7 @@ let idleBuilt=false;
 function buildIdleUI(){if(idleBuilt||!$('bHp'))return;idleBuilt=true;const root=$('bHp').parentElement;const mk=(id,cls,html)=>{const e=document.createElement('div');e.id=id;if(cls)e.className=cls;e.innerHTML=html||'';root.appendChild(e);return e};
   mk('stgBar','ui','<div class="sn" id="stgN">1-1 · 사냥</div><div class="sg"><i id="stgF"></i></div><div class="sbtns"><div class="sb" id="stgBoss">보스 소환</div><div class="sb sm" id="stgAuto">자동소환</div></div>');
   mk('idleL','ui','<div class="ic2" id="msCard"></div><div class="ic2" id="offCard"></div><div class="fev" id="fevB"><img class="px" id="fevI"><span id="fevN">2/2</span><b>피버</b></div>');
-  mk('idleM','ui',[['grow','성장',283],['eq','장비',139],['skill','스킬',121],['sum','소환',307]].map(([k,n,ic])=>`<div class="im" data-im="${k}"><img class="px" data-ic="${ic}"><span>${n}</span></div>`).join(''));
+  mk('idleM','ui',[['grow','성장',237],['eq','장비',139],['skill','스킬',121],['sum','소환',307]].map(([k,n,ic])=>`<div class="im" data-im="${k}"><img class="px" data-ic="${ic}"><span>${n}</span></div>`).join(''));
   mk('skPanel','ui','');mk('autoB','ui','<b>자동</b><span id="autoT">ON</span>');
   const gp=document.createElement('div');gp.className='plate';gp.id='gemP';gp.innerHTML='<img class="px" id="gemI"><span id="gemT">0</span>';$('goldP').parentElement.insertBefore(gp,$('goldP'));
   const tap=(el,fn)=>{el.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();audioOn&&audioOn();fn(e)})};
