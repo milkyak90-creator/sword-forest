@@ -5034,6 +5034,178 @@ weaponImpact=function(m,d){const w=curWT()||(P?heldWT():null);const f=w&&S[w];if
  const hx=m.x,hy=m.y-(m.sp?m.sp.h*m.sc/2:8),big=d>ST().atk*1.6,dir=Math.atan2(m.y-hero.y,m.x-hero.x);f(m,hx,hy,big,dir)};
 })();
 
+/*wsk2.js*/
+/* ===== 무기마다 스킬 4개 전부 다르게 ===== */
+WSK.knife=['칼날 회오리',18,7,'나이프를 쥐고 세 바퀴 돌며 주변을 벤다'];NSK.w_knife.n='칼날 회오리';NSK.w_knife.d='나이프를 쥐고 세 바퀴 돌며 주변을 벤다 (나이프 전용 스킬)';
+/* [이름, MP, 재사용, 시간, 종류, 설명, 값] */
+const WSK2={
+axe:[['광폭 회전',18,8,0.9,'spin','도끼를 들고 세 바퀴 돌며 주변을 찍는다',{n:3,r:50,mul:1.1,c:'#ffb060',kb:4}],
+ ['내려찍기',22,9,0.8,'slam','높이 뛰어 앞쪽 땅을 도끼로 찍는다',{r:40,fwd:28,mul:3.6,stun:0.8,jump:20,c:'#ffb060',crack:1}],
+ ['전사의 함성',20,20,0.5,'buff','함성으로 주변을 밀쳐내고 10초 동안 공격력 +30%',{atk:0.3,t:10,c:'#ff8040',push:48}]],
+hammer:[['대지 파동',24,9,1.0,'wave','망치로 세 번 내리쳐 앞으로 땅이 갈라지며 나아간다',{n:3,step:30,r:30,mul:2.2,stun:0.6,c:'#9af0ff'}],
+ ['망치 투척',18,7,0.45,'shot','큰 망치를 던져 꿰뚫고 다시 돌아온다',{n:1,spd:200,l:1.2,mul:2.6,ic:'hammer',size:20,pierce:1,ret:1,r:11,kb:6}],
+ ['강철 피부',20,22,0.5,'buff','8초 동안 방어력 +60%, 밀려나지 않는다',{def:0.6,t:8,c:'#c8d0e0'}]],
+club:[['날려치기',16,6,0.55,'combo','한 번 크게 휘둘러 적을 멀리 날려 보낸다',{n:1,reach:40,arc:120,mul:3.2,kb:14,stun:0.6,c:'#ffd0a0',big:1}],
+ ['지진 발구르기',20,9,0.7,'slam','몽둥이로 바닥을 쳐 주변 적을 기절시킨다',{r:58,fwd:0,mul:1.8,stun:1.2,jump:10,c:'#e8d2a8'}],
+ ['분노',18,20,0.4,'buff','10초 동안 공격 속도와 치명타 확률이 오른다',{crit:0.15,atk:0.15,t:10,c:'#ff5040'}]],
+halberd:[['꿰뚫는 돌진',18,7,0.45,'dash','창을 앞세워 돌진하며 닿는 적을 모두 꿰뚫는다',{spd:300,mul:2.4,c:'#c8d0ff',kb:6}],
+ ['창날 회오리',20,8,0.45,'shot','할버드를 회전시켜 던진다. 지나가는 길을 계속 벤다',{n:1,spd:150,l:1.3,mul:1.0,ic:'halberd',size:22,pierce:1,r:14,tick:0.15}],
+ ['삼연 찌르기',16,6,0.8,'beam','긴 창으로 앞을 세 번 깊게 찌른다',{n:3,len:84,w:14,mul:1.5,c:'#e8e0ff'}]],
+lsword:[['십자 베기',16,6,0.55,'combo','두 번 엇갈려 베어 십자 자국을 남긴다',{n:2,reach:44,arc:140,mul:1.9,c:'#7ae8ff',cross:1}],
+ ['검기 날리기',18,7,0.45,'shot','초승달 검기를 날려 앞의 적을 모두 벤다',{n:1,spd:260,l:0.6,mul:2.4,c:'#7ae8ff',crescent:1,pierce:1,r:14}],
+ ['검의 춤',22,9,0.9,'spin','검을 휘두르며 두 바퀴 돌고 마지막에 크게 벤다',{n:2,r:46,mul:1.4,c:'#bfe8ff',fin:2.4}]],
+bsword:[['대회전',22,9,0.9,'spin','대검을 크게 두 바퀴 돌려 주변을 날려 보낸다',{n:2,r:58,mul:2.0,c:'#ff9070',kb:8}],
+ ['거인의 일격',26,11,1.1,'charge','힘을 모았다가 앞쪽을 아주 강하게 내리친다',{reach:64,arc:110,mul:5.2,stun:1,c:'#ff7050'}],
+ ['파쇄 검기',22,8,0.5,'shot','느리지만 거대한 검기를 날려 모두 꿰뚫는다',{n:1,spd:130,l:1.2,mul:2.8,c:'#ff9070',crescent:1,pierce:1,r:20,big:1,kb:7}]],
+rsword:[['흡혈 베기',16,7,0.5,'combo','넓게 베고 맞은 적 하나마다 HP 4% 회복',{n:1,reach:44,arc:150,mul:2.0,c:'#ff4a6a',heal:0.04}],
+ ['피의 폭발',22,10,0.6,'slam','주변에 피를 터뜨려 4초 동안 계속 피를 흘리게 한다',{r:52,fwd:0,mul:1.6,bleed:4,c:'#c0203a',jump:0}],
+ ['혈풍',20,8,0.9,'spin','붉은 바람처럼 세 바퀴 돌며 베고 출혈을 남긴다',{n:3,r:44,mul:0.9,c:'#ff4a6a',bleed:3}]],
+fsword:[['불꽃 회전',20,8,0.8,'spin','불붙은 검으로 두 바퀴 돌며 주변을 태운다',{n:2,r:48,mul:1.4,c:'#ffb040',burn:3}],
+ ['화염 검기',20,8,0.45,'shot','불타는 검기를 날리고 지나간 자리에 불길을 남긴다',{n:1,spd:200,l:0.7,mul:2.2,c:'#ff6a20',crescent:1,pierce:1,r:13,trail:'fire'}],
+ ['화산 폭발',28,12,0.8,'slam','땅을 찔러 주변에 불기둥을 터뜨리고 불바다를 만든다',{r:56,fwd:0,mul:2.6,c:'#ff6a20',jump:12,fireField:1}]],
+gsword:[['황금 검기',18,7,0.45,'shot','황금빛 검기를 날린다. 맞은 적에게서 골드가 튄다',{n:1,spd:240,l:0.6,mul:2.2,c:'#ffd040',crescent:1,pierce:1,r:14,gold:1}],
+ ['돈벼락',24,10,1.0,'rain','가까운 적 다섯에게 하늘에서 황금 검이 떨어진다',{n:5,mul:1.9,kind:'gold',c:'#ffd040'}],
+ ['황금 갑옷',20,22,0.5,'buff','10초 동안 방어력 +40%, 골드 획득 +50%',{def:0.4,goldUp:0.5,t:10,c:'#ffd040'}]],
+ssword:[['순보 베기',16,6,0.6,'blink','세 번 순간이동하며 가까운 적을 벤다',{n:3,mul:1.5,c:'#ffffff'}],
+ ['검풍',16,6,0.45,'shot','가는 검풍 다섯 줄기를 부채꼴로 날린다',{n:5,spread:0.18,spd:300,l:0.4,mul:1.0,c:'#d0f4ff',thin:1,pierce:1,r:6}],
+ ['반격 자세',14,14,0.5,'buff','1.5초 동안 무적, 6초 동안 치명타 확률 +25%',{crit:0.25,t:6,iframes:1.5,c:'#ffffff'}]],
+staff:[['마력 폭발',20,8,0.6,'slam','지팡이를 내리꽂아 주변에 마력을 터뜨린다',{r:60,fwd:0,mul:2.2,c:'#9a6ae0',magic:1,jump:0}],
+ ['마력 광선',22,9,0.9,'beam','지팡이 끝에서 긴 광선을 쏘아 일렬로 꿰뚫는다',{n:4,len:150,w:12,mul:0.9,c:'#c0a8ff',ray:1}],
+ ['얼음 장판',22,12,0.5,'zone','앞에 얼음 장판을 깔아 4초 동안 적을 얼린다',{r:40,fwd:40,l:4,tick:0.5,mul:0.5,stun:0.3,c:'#9af0ff'}]],
+crook:[['가시 덩굴',20,10,0.5,'zone','앞쪽 땅에서 가시 덩굴이 솟아 4초 동안 찌르고 묶는다',{r:38,fwd:36,l:4,tick:0.4,mul:0.6,stun:0.35,c:'#4aa84a'}],
+ ['꽃잎 폭풍',20,10,0.4,'orbit','꽃잎 여섯 장이 4초 동안 몸 주위를 돌며 벤다',{n:6,l:4,mul:0.6,c:'#ff9ad0'}],
+ ['독 포자',16,7,0.45,'shot','적을 따라가는 독 포자 네 개를 날린다',{n:4,spread:0.35,spd:120,l:1.8,mul:1.0,c:'#9aff6a',home:1,r:6,poison:3}]],
+trident:[['해일',24,10,0.5,'shot','커다란 물결을 일으켜 앞의 적을 모두 밀어낸다',{n:1,spd:170,l:0.8,mul:1.8,c:'#60c8ff',wave:1,pierce:1,r:22,kb:12}],
+ ['물살 찌르기',18,7,0.8,'beam','삼지창으로 세 번 찌르며 물줄기를 뿜는다',{n:3,len:76,w:16,mul:1.4,c:'#60c8ff',water:1}],
+ ['소용돌이',22,11,0.5,'zone','앞에 소용돌이를 만들어 3초 동안 적을 빨아들인다',{r:46,fwd:44,l:3,tick:0.3,mul:0.45,pull:1,c:'#3a8ae0'}]],
+tome:[['룬 폭발',24,10,0.9,'rain','가까운 적 넷의 발밑에 룬이 새겨졌다 터진다',{n:4,mul:2.2,kind:'rune',c:'#ffd040'}],
+ ['룬 탄환',18,7,0.45,'shot','적을 따라가는 룬 탄환 다섯 발을 쏜다',{n:5,spread:0.25,spd:160,l:1.5,mul:0.9,c:'#ffd040',home:1,r:6,rune:1}],
+ ['마력 보호막',22,20,0.5,'buff','8초 동안 방어력 +80%, MP 25% 회복',{def:0.8,mp:0.25,t:8,c:'#fff3a0'}]],
+bow:[['다중 사격',16,6,0.5,'arrow','화살 다섯 발을 부채꼴로 쏜다',{n:5,spread:0.16,mul:1.3}],
+ ['화살비',24,10,1.0,'rain','하늘로 쏘아 올린 화살이 적 여섯 곳에 쏟아진다',{n:6,mul:1.6,kind:'arrow',c:'#e8d2a8'}],
+ ['후퇴 사격',14,6,0.6,'back','뒤로 크게 뛰면서 화살 세 발을 쏜다',{n:3,mul:1.5}]],
+xbow:[['폭발 볼트',20,8,0.5,'shot','맞으면 터지는 볼트를 쏜다',{n:1,spd:320,l:0.7,mul:2.4,c:'#ffb040',bolt:1,boom:40,r:6}],
+ ['관통 볼트',18,7,0.6,'arrow','무거운 볼트 하나가 일렬로 모두 꿰뚫는다',{n:1,mul:3.6,pierce:1,spd:520,big:1}],
+ ['그물 볼트',16,9,0.5,'shot','그물이 달린 볼트로 맞은 적과 주변을 묶는다',{n:1,spd:300,l:0.7,mul:1.2,c:'#e8e0c8',bolt:1,net:36,r:6}]],
+sling:[['거대 돌',18,8,0.6,'shot','큰 돌을 던져 맞은 적을 멀리 날리고 기절시킨다',{n:1,spd:180,l:0.8,mul:3.0,ic:304,size:16,r:10,kb:14,stun:1}],
+ ['튕기는 돌',16,7,0.45,'bounce','적 사이를 다섯 번 튕겨 다니는 돌을 던진다',{n:5,mul:1.3}],
+ ['돌비',22,10,0.9,'rain','적 여섯에게 하늘에서 돌이 쏟아진다',{n:6,mul:1.5,kind:'rock',c:'#c8c8d4',stun:0.4}]],
+dagger:[['그림자 찌르기',16,7,0.5,'blink','가장 가까운 적 뒤로 순간이동해 급소를 찌른다',{n:1,mul:3.4,c:'#ff70d0',crit:1}],
+ ['독칼 난무',18,7,0.9,'combo','여섯 번 빠르게 찌르고 독을 남긴다',{n:6,reach:30,arc:60,mul:0.6,c:'#9aff6a',thrust:1,poison:4}],
+ ['회전 칼날',20,10,0.4,'orbit','단검 네 자루가 4초 동안 몸 주위를 돈다',{n:4,l:4,mul:0.7,ic:'dagger'}]],
+knife:[['빠른 찌르기',14,5,0.8,'combo','나이프로 여덟 번 빠르게 찌른다',{n:8,reach:28,arc:50,mul:0.5,c:'#ffffff',thrust:1}],
+ ['나이프 던지기',14,5,0.5,'shot','나이프 세 자루를 일렬로 빠르게 던진다',{n:3,seq:0.1,spd:360,l:0.5,mul:1.4,ic:'knife',size:12,noSpin:1,r:6}],
+ ['급소 찌르기',18,9,0.7,'charge','잠깐 노렸다가 아주 깊게 한 번 찌른다',{reach:36,arc:40,mul:4.6,c:'#ffffff',thrust:1}]],
+claw:[['맹수의 난도질',18,7,0.9,'combo','여섯 번 미친 듯이 할퀸다',{n:6,reach:32,arc:120,mul:0.7,c:'#ff4a6a',claw:1}],
+ ['찢기 회오리',20,8,0.8,'spin','몸을 돌며 주변을 세 번 찢는다',{n:3,r:42,mul:0.9,c:'#ff4a6a',bleed:2}],
+ ['야수 포효',18,20,0.5,'buff','포효로 주변을 기절시키고 8초 동안 공격력 +25%',{atk:0.25,t:8,c:'#ff4a6a',push:44,stunR:0.8}]],
+knuck:[['어퍼컷',16,6,0.55,'combo','올려쳐서 적을 높이 띄우고 기절시킨다',{n:1,reach:30,arc:70,mul:3.0,c:'#ffd0a0',stun:1.2,launch:1,big:1}],
+ ['충격파 주먹',18,7,0.45,'shot','주먹을 내질러 충격파를 날린다',{n:1,spd:220,l:0.5,mul:2.2,c:'#ffffff',wave:1,pierce:1,r:16,kb:9}],
+ ['철권 연타',18,7,1.0,'combo','열 번 빠르게 때린다',{n:10,reach:26,arc:60,mul:0.45,c:'#ffd0a0',thrust:1}]],
+whip:[['채찍 회전',18,8,0.8,'spin','채찍을 머리 위로 돌려 넓게 휩쓴다',{n:3,r:62,mul:0.8,c:'#c0a8ff'}],
+ ['번개 채찍',20,8,0.5,'chain','채찍 끝에서 번개가 적 다섯을 연달아 타고 흐른다',{n:5,mul:1.4,c:'#c0a8ff'}],
+ ['연속 채찍',16,6,0.8,'beam','긴 채찍을 네 번 연달아 내려친다',{n:4,len:100,w:12,mul:1.0,c:'#e0d0ff',whip:1}]]};
+for(const k in WSK2)WSK2[k].forEach((s,i)=>{NSK['w'+(i+2)+'_'+k]={n:s[0],mp:s[1],cd:s[2],dur:s[3],wt:k,ar:s[4],o:s[6],d:s[5]+' ('+WT[k].n+' 스킬)'}});
+for(const k in WSET)WSET[k]=['w_'+k,'w2_'+k,'w3_'+k,'w4_'+k];
+const WICN=k=>(WT[k]&&WT[k].ic);
+/* 아이콘: 무기 그림 + 종류별 바탕색 */
+const WSK_BG={spin:'#7a3a18',slam:'#5a3418',wave:'#5a3418',combo:'#6a1a28',dash:'#1a3a6a',blink:'#3a1a5a',charge:'#6a1a28',shot:'#1a4a6a',arrow:'#1a4a3a',back:'#1a4a3a',bounce:'#1a4a6a',beam:'#1a3a6a',rain:'#4a3a10',zone:'#1a4a2a',orbit:'#3a1a5a',chain:'#3a1a5a',buff:'#2a5a1a'};
+const _nsUrlW2=nsUrl;nsUrl=function(id){const s=NSK[id];if(!s||!s.ar)return _nsUrlW2(id);if(SKURL[id])return SKURL[id];if(!iconsReady())return'';const c=document.createElement('canvas');c.width=c.height=24;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#22131c';g.fillRect(0,0,24,24);g.fillStyle=WSK_BG[s.ar]||'#5a3448';g.fillRect(1,1,22,22);g.fillStyle='rgba(255,255,255,0.18)';g.fillRect(1,1,22,3);
+ const im=hwImg(s.wt);if(im)g.drawImage(im,3,3,18,18);else g.drawImage(ICN(WT[s.wt].ic),3,3,18,18);
+ /* 종류 표시 (모서리 작은 그림) */
+ g.fillStyle=s.o.c||'#ffffff';const P_=(x,y)=>g.fillRect(x,y,1,1);
+ if(s.ar==='buff'){g.fillRect(18,16,1,5);P_(17,17);P_(19,17)}else if(s.ar==='spin'){g.fillRect(16,16,4,1);g.fillRect(16,20,4,1);P_(15,17);P_(15,18);P_(15,19);P_(20,17);P_(20,18);P_(20,19)}else if(s.ar==='rain'){for(let i=0;i<3;i++)g.fillRect(16+i*2,16+(i%2),1,3)}else if(s.ar==='zone'||s.ar==='slam'||s.ar==='wave'){g.fillRect(15,20,7,1);g.fillRect(16,19,5,1)}else if(s.ar==='shot'||s.ar==='arrow'||s.ar==='bounce'||s.ar==='back'){g.fillRect(15,18,5,1);P_(19,17);P_(19,19);P_(20,18)}else{P_(17,17);P_(18,18);P_(19,19);P_(20,20)}
+ g.strokeStyle='#e0b060';g.strokeRect(1.5,1.5,21,21);SKURL[id]=url(c,2);return SKURL[id]};
+/* 버프 */
+let WBF={};const wbfOn=(k)=>WBF[k]&&WBF[k].t>0;
+const _eqPW2=eqPassive;eqPassive=function(s){_eqPW2(s);if(!P)return;for(const k in WBF){const b=WBF[k];if(b.t<=0)continue;if(b.atk)s.atk*=1+b.atk;if(b.def)s.def*=1+b.def;if(b.crit)s.crit=(s.crit||0)+b.crit}};
+/* 투사체 · 장판 */
+let WP2=[],WZN=[];
+const mcy=m=>m.y-(m.sp?m.sp.h*m.sc/2:8);
+function wHit(m,mul,o,sk){const ok=SKCTX;SKCTX=sk||ok;hitMon(m,mul,o||{kb:3});SKCTX=ok;const S=NSK[SKCTX]&&NSK[SKCTX].o;if(S){if(S.bleed||S.poison){m.poison=Math.max(m.poison||0,S.bleed||S.poison);m.poisonT=0.5;m.poisonD=ST().atk*0.2}if(S.burn){m.poison=Math.max(m.poison||0,S.burn);m.poisonT=0.5;m.poisonD=ST().atk*0.3;if(typeof wifMon==='function')wifMon(m,'burn',S.burn)}if(S.gold&&!m.dead)coins.push({x:m.x,y:m.y-4,vx:rand(-30,30),vy:rand(-60,-30),t:0,fy:m.y+2,st:0,v:Math.max(1,Math.round(P.lv*1.2))})}}
+function wp2(o){WP2.push(Object.assign({t:0,spin:0,hs:new Set(),sk:SKCTX,r:7,kb:2},o))}
+function wp2Boom(p){const r=p.boom||p.net;for(const m of mons)if(!m.dead&&Math.hypot(m.x-p.x,(mcy(m)-p.y)*1.2)<r)wHit(m,p.boom?p.mul*0.8:0.4,p.net?{kb:0,stun:1.6}:{kb:5},p.sk);if(p.boom){boomFx(p.x,p.y+6,0.7,'fire');shake=Math.max(shake,1.6)}else{fx.push({k:'ring',x:p.x,y:p.y,r:r,t:0,l:0.4,c:'#e8e0c8'});wif({k:'hex',x:p.x,y:p.y,s:r*0.6,c:'#e8e0c8',rot:0,l:0.6})}SFXp('boom')}
+function wp2Tick(dt){for(const p of WP2){p.t+=dt;p.spin+=dt*18;
+  if(p.home){const m=nearest(p.x,p.y,160);if(m){const a=Math.atan2(mcy(m)-p.y,m.x-p.x),sp=Math.hypot(p.vx,p.vy),ca=Math.atan2(p.vy,p.vx);let da=a-ca;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;const na=ca+Math.max(-dt*7,Math.min(dt*7,da));p.vx=Math.cos(na)*sp;p.vy=Math.sin(na)*sp}}
+  if(p.ret&&p.t>p.l*0.45){if(!p.back){p.back=1;p.hs.clear()}const a=Math.atan2(hero.y-8-p.y,hero.x-p.x),sp=Math.hypot(p.vx,p.vy);p.vx=Math.cos(a)*sp;p.vy=Math.sin(a)*sp;if(Math.hypot(hero.x-p.x,hero.y-8-p.y)<10)p.dead=1}
+  if(p.tick){p.tk=(p.tk||0)-dt;if(p.tk<=0){p.tk=p.tick;p.hs.clear()}}
+  p.x+=p.vx*dt;p.y+=p.vy*dt;
+  if(p.trail==='fire'){p.tr=(p.tr||0)-dt;if(p.tr<=0){p.tr=0.12;P2D.push({k:'firez',x:p.x,y:p.y+8,r:14,t:0,l:2.2,c:'#ff6a20'})}}
+  if(Math.random()<dt*30)fx.push({k:'p',x:p.x+rand(-3,3),y:p.y+rand(-3,3),vx:-p.vx*0.1,vy:-p.vy*0.1,t:0,l:0.25,c:p.c||'#ffffff'});
+  for(const m of mons){if(m.dead||p.dead||p.hs.has(m))continue;if(Math.hypot(m.x-p.x,mcy(m)-p.y)<p.r+(bodyR?bodyR(m):6)){p.hs.add(m);wHit(m,p.mul,{kb:p.kb,stun:p.stun,fx:p.x-p.vx*0.05,fy:p.y-p.vy*0.05},p.sk);if(p.boom||p.net){wp2Boom(p);p.dead=1}else if(!p.pierce)p.dead=1}}
+  if(!p.dead&&!p.ret&&!p.wave&&projBlocked(p.x,p.y+4)){if(p.boom||p.net)wp2Boom(p);p.dead=1}if(p.t>=p.l){if(!p.dead&&(p.boom||p.net))wp2Boom(p);p.dead=1}}WP2=WP2.filter(p=>!p.dead);
+ for(const z of WZN){z.t+=dt;z.tk-=dt;if(z.tk<=0){z.tk=z.tick;for(const m of mons){if(m.dead)continue;const d=Math.hypot(m.x-z.x,(m.y-z.y)*1.3);if(d<z.r){wHit(m,z.mul,{kb:0,stun:z.stun},z.sk)}if(z.pull&&d<z.r*1.6&&!m.boss&&!m.fb){m.kbx=(z.x-m.x)*3;m.kby=(z.y-m.y)*3}}}
+  if(Math.random()<dt*20)fx.push({k:'p',x:z.x+rand(-z.r,z.r)*0.8,y:z.y+rand(-z.r,z.r)*0.4,vx:0,vy:rand(-30,-10),t:0,l:0.5,c:z.c})}WZN=WZN.filter(z=>z.t<z.l);
+ for(const k in WBF){const b=WBF[k];if(b.t>0){b.t-=dt;if(b.t<=0){dirty();uiDirty=true}else if(Math.random()<dt*6)fx.push({k:'p',x:hero.x+rand(-7,7),y:hero.y-rand(0,18),vx:0,vy:-25,t:0,l:0.5,c:b.c})}}}
+const _wpjT2=wpjTick;wpjTick=function(dt){_wpjT2(dt);try{wp2Tick(dt)}catch(e){}};
+function drawWP2(ox,oy){
+ for(const z of WZN){const x=z.x-ox,y=z.y-oy,k=Math.min(1,z.t*4,(z.l-z.t)*3);ctx.save();ctx.globalAlpha=0.35*k;ctx.fillStyle=z.c;ctx.beginPath();ctx.ellipse(x,y,z.r,z.r*0.5,0,0,7);ctx.fill();ctx.globalAlpha=0.8*k;ctx.strokeStyle=z.c;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,y,z.r*(0.6+0.4*Math.abs(Math.sin(z.t*3))),z.r*0.5*(0.6+0.4*Math.abs(Math.sin(z.t*3))),z.pull?z.t*4:0,0,7);ctx.stroke();ctx.restore()}
+ for(const p of WP2){const x=Math.round(p.x-ox),y=Math.round(p.y-oy),a=Math.atan2(p.vy,p.vx);ctx.save();ctx.translate(x,y);
+  if(p.ic){const im=typeof p.ic==='string'?hwImg(p.ic):null;ctx.rotate(p.noSpin?a+Math.PI/4:p.spin);const s=p.size||14;if(im)ctx.drawImage(im,-s/2,-s/2,s,s);else if(iconsReady())ctx.drawImage(ICN(typeof p.ic==='string'?WT[p.ic].ic:p.ic),-s/2,-s/2,s,s)}
+  else if(p.crescent||p.wave){ctx.rotate(a);ctx.strokeStyle=p.c;ctx.globalAlpha=0.9;for(let i=0;i<3;i++){ctx.lineWidth=(p.big?4:3)-i;ctx.beginPath();ctx.arc(-i*3-(p.wave?4:0),0,p.r*(p.wave?1:0.9),-1.1,1.1);ctx.stroke()}ctx.fillStyle='#ffffff';ctx.globalAlpha=0.7;ctx.fillRect(p.r*0.6,-1,2,2)}
+  else if(p.thin){ctx.rotate(a);ctx.fillStyle=p.c;ctx.fillRect(-8,-1,16,2);ctx.fillStyle='#ffffff';ctx.fillRect(4,-1,4,2)}
+  else if(p.bolt){ctx.rotate(a);ctx.fillStyle='#5a3a20';ctx.fillRect(-7,-1,12,2);ctx.fillStyle=p.c;ctx.fillRect(4,-2,4,4);if(p.net){ctx.strokeStyle='#e8e0c8';ctx.strokeRect(-10,-4,5,8)}}
+  else if(p.rune){ctx.rotate(p.spin*0.5);ctx.strokeStyle=p.c;ctx.lineWidth=1;ctx.strokeRect(-4,-4,8,8);ctx.rotate(0.785);ctx.strokeRect(-4,-4,8,8);ctx.fillStyle='#fff3a0';ctx.fillRect(-1,-1,2,2)}
+  else{ctx.fillStyle=p.c||'#9af0ff';ctx.globalAlpha=0.5;ctx.beginPath();ctx.arc(0,0,p.r*0.9,0,7);ctx.fill();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(0,0,p.r*0.5,0,7);ctx.fill();ctx.fillStyle='#ffffff';ctx.fillRect(-1,-1,2,2)}
+  ctx.restore()}}
+const _dWPJ2=drawWPJ;drawWPJ=function(ox,oy){_dWPJ2(ox,oy);try{drawWP2(ox,oy)}catch(e){}};
+/* 스킬 실행 */
+function wSkill2(a,p,dt){const S=NSK[a.k],o=S.o;const at=(th,fn)=>{a.done=a.done||{};if(p>=th&&!a.done[th]){a.done[th]=1;fn()}};const hx=hero.x,hy=hero.y,ax=hero.ax,ay=hero.ay,b=Math.atan2(ay,ax);
+ const H=(m,mul,op)=>wHit(m,mul,op,a.k);
+ const ring=(x,y,r,mul,op)=>{let n=0;for(const m of mons)if(!m.dead&&Math.hypot(m.x-x,(m.y-y)*1.2)<r){H(m,mul,op||{kb:o.kb||3,stun:o.stun});n++}return n};
+ const arc=(reach,ar,mul,op)=>{let n=0;for(const m of mons)if(!m.dead&&inArc(m,reach,ar,hero.x,hero.y-4,ax,ay)){H(m,mul,op);n++}return n};
+ const sl=(r,ar,c,th)=>fx.push({k:'slash',x:hero.x+ax*12,y:hero.y-7+ay*8,ax,ay,t:0,l:0.16,r,arc:ar,c:c||'#ffffff',thrust:th?1:0});
+ const heal=n=>{if(n&&o.heal){const s=ST();hero.hp=Math.min(s.hp,hero.hp+s.hp*o.heal*n);nums.push&&fx.push({k:'ring',x:hero.x,y:hero.y-6,r:12,t:0,l:0.3,c:'#ff4a6a'})}};
+ switch(S.ar){
+ case 'spin':for(let i=0;i<o.n;i++)at(0.1+i*(0.75/o.n),()=>{heal(ring(hero.x,hero.y,o.r,o.mul,{kb:o.kb||3}));fx.push({k:'ring',x:hero.x,y:hero.y-6,r:o.r*0.85,t:0,l:0.25,c:o.c});for(let k=0;k<4;k++)fx.push({k:'slash',x:hero.x+Math.cos(k*1.57+i)*10,y:hero.y-7+Math.sin(k*1.57+i)*6,ax:Math.cos(k*1.57+i),ay:Math.sin(k*1.57+i),t:0,l:0.14,r:o.r*0.45,arc:80,c:o.c});if(o.burn)boomFx(hero.x,hero.y,0.4,'fire');SFXp('swing')});
+  hero.face=Math.floor(p*o.n*4)%2?1:-1;if(o.fin)at(0.9,()=>{arc(o.r+12,160,o.fin,{kb:6});sl(30,160,o.c);shake=Math.max(shake,1.6);SFXp('heavy')});break;
+ case 'slam':{const j=o.jump||0;hero.z=j&&p<0.55?Math.sin(p/0.55*Math.PI/2)*j:0;at(0.55,()=>{const x=hero.x+ax*(o.fwd||0),y=hero.y+ay*(o.fwd||0)*0.8;ring(x,y,o.r,o.mul,{kb:o.kb||5,stun:o.stun});fx.push({k:'ring',x,y:y-4,r:o.r,t:0,l:0.4,c:o.c});
+   if(o.crack)P2D.push({k:'crack',x,y,r:o.r*0.8,t:0,l:1.2,c:'#3a2414'});if(o.magic){wif({k:'rune',x,y,s:o.r*0.7,c:o.c,rot:0,l:0.6});wif({k:'blast',x,y:y-8,s:o.r*0.4,c:o.c,c2:'#ffffff',l:0.35})}else if(o.bleed){wif({k:'splat',x,y,s:o.r*0.5,rot:0,l:2});for(let i=0;i<14;i++)fx.push({k:'p',x,y:y-6,vx:rand(-90,90),vy:rand(-110,-30),t:0,l:0.6,c:'#c0203a',g:1})}else boomFx(x,y,o.fireField?1:0.8,o.fireField?'fire':'dust');
+   if(o.fireField)for(let i=0;i<6;i++){const t=i/6*6.283;P2D.push({k:'firez',x:x+Math.cos(t)*o.r*0.6,y:y+Math.sin(t)*o.r*0.35,r:16,t:0,l:3,c:'#ff6a20'});wif({k:'pillar',x:x+Math.cos(t)*o.r*0.6,y:y+Math.sin(t)*o.r*0.35,s:4,c:'#ff8030',l:0.4})}
+   shake=Math.max(shake,2.6);hitstop=Math.max(hitstop,0.08);SFXp('boom')});break}
+ case 'wave':for(let i=0;i<o.n;i++)at(0.15+i*0.25,()=>{const d=18+i*o.step,x=hx+ax*d,y=hy+ay*d*0.8;ring(x,y,o.r,o.mul,{kb:5,stun:o.stun});fx.push({k:'quake',x,y,t:0,l:0.4});boomFx(x,y,0.6,'dust');for(let k=0;k<3;k++)fx.push({k:'zap',x,y:y-4,a:k*2.1+i,len:24,t:0,l:0.2,seed:k*7+i,c:o.c});shake=Math.max(shake,2);SFXp('boom')});hero.z=Math.max(0,Math.sin(p*Math.PI*o.n))*8;break;
+ case 'combo':for(let i=0;i<o.n;i++)at(0.08+i*(0.8/o.n),()=>{const last=i===o.n-1;const n=arc(o.reach,o.arc,o.mul,{kb:o.kb||(o.thrust?1:2),stun:last?o.stun:0});heal(n);
+   if(o.cross){fx.push({k:'slash',x:hero.x+ax*12,y:hero.y-7,ax:ax*0.7-ay*0.7,ay:ay*0.7+ax*0.7,t:0,l:0.2,r:26,arc:150,c:o.c});fx.push({k:'slash',x:hero.x+ax*12,y:hero.y-7,ax:ax*0.7+ay*0.7,ay:ay*0.7-ax*0.7,t:0,l:0.2,r:26,arc:150,c:'#ffffff'})}
+   else if(o.claw){for(let k=-1;k<=1;k++)fx.push({k:'slash',x:hero.x+ax*14,y:hero.y-7+k*4,ax,ay,t:0,l:0.12,r:16,arc:70,c:o.c})}
+   else sl(o.big?28:o.reach*0.6,o.thrust?24:o.arc,i%2&&!o.big?'#ffffff':o.c,o.thrust);
+   if(o.launch)for(const m of mons)if(!m.dead&&inArc(m,o.reach,o.arc,hero.x,hero.y-4,ax,ay)&&!m.boss&&!m.fb){m.wlT=m.wlt=0.6;m.wlh=26}
+   if(o.big){shake=Math.max(shake,2);hitstop=Math.max(hitstop,0.09);SFXp('heavy')}else SFXp(o.thrust?'hit':'swing')});
+  hero.lunge=o.thrust?Math.sin(p*Math.PI*o.n*2)*3+3:o.big?Math.sin(Math.min(1,p*1.6)*Math.PI)*6:hero.lunge;break;
+ case 'charge':if(p<0.55){if(Math.random()<dt*40){const t=Math.random()*6.283;fx.push({k:'p',x:hero.x+Math.cos(t)*18,y:hero.y-8+Math.sin(t)*12,vx:-Math.cos(t)*40,vy:-Math.sin(t)*30,t:0,l:0.4,c:o.c})}hero.lunge=-2}
+  at(0.6,()=>{arc(o.reach,o.arc,o.mul,{kb:8,stun:o.stun});sl(o.thrust?30:34,o.thrust?24:o.arc,o.c,o.thrust);if(!o.thrust){P2D.push({k:'crack',x:hero.x+ax*30,y:hero.y+ay*20,r:30,t:0,l:1.2,c:'#3a2414'});boomFx(hero.x+ax*28,hero.y+ay*18,0.8,'dust')}else wif({k:'cone',x:hero.x+ax*30,y:hero.y-8,a:b,s:24,c:'#ffffff',l:0.25});shake=Math.max(shake,3);hitstop=Math.max(hitstop,0.12);SFXp('boom')});if(p>0.6)hero.lunge=Math.max(0,6-(p-0.6)*20);break;
+ case 'dash':{hero.iframes=Math.max(hero.iframes,0.1);a.hs=a.hs||new Set();if(p<0.8){hero.x+=ax*o.spd*dt;hero.y+=ay*o.spd*dt;collide&&collide(hero,6)}for(const m of mons)if(!m.dead&&!a.hs.has(m)&&Math.hypot(m.x-hero.x,m.y-hero.y)<22){a.hs.add(m);H(m,o.mul,{kb:o.kb})}if(Math.random()<dt*60)fx.push({k:'p',x:hero.x-ax*6,y:hero.y-8+rand(-4,4),vx:-ax*60,vy:0,t:0,l:0.25,c:o.c});at(0.01,()=>SFXp('swing'));break}
+ case 'blink':{a.hs=a.hs||new Set();for(let i=0;i<o.n;i++)at(0.1+i*(0.75/o.n),()=>{const m=nearest(hero.x,hero.y,130,o.n>1?a.hs:null);if(!m)return;a.hs.add(m);fx.push({k:'ring',x:hero.x,y:hero.y-8,r:10,t:0,l:0.2,c:'#3a1a5a'});const d=m.x>=hero.x?1:-1;hero.x=m.x+d*(o.n>1?-14:14);hero.y=m.y;hero.face=-d*(o.n>1?-1:1);hero.ax=m.x>hero.x?1:-1;hero.ay=0;hero.iframes=Math.max(hero.iframes,0.25);
+   H(m,o.mul,{kb:3});fx.push({k:'slash',x:m.x,y:mcy(m),ax:hero.ax,ay:0,t:0,l:0.15,r:20,arc:o.crit?24:140,c:o.c,thrust:o.crit?1:0});if(o.crit){wif({k:'star',x:m.x,y:mcy(m),s:14,n:4,rot:0,c:'#ff70d0',l:0.2,ol:1});hitstop=Math.max(hitstop,0.1)}SFXp('swing')});break}
+ case 'shot':for(let i=0;i<o.n;i++)at(0.4+(o.seq?i*o.seq:0),()=>{const sp=o.seq?0:(i-(o.n-1)/2)*(o.spread||0);const bb=b+sp;wp2({x:hero.x+ax*8,y:hero.y-9,vx:Math.cos(bb)*o.spd,vy:Math.sin(bb)*o.spd,l:o.l,mul:o.mul,c:o.c,ic:o.ic,size:o.size,noSpin:o.noSpin,pierce:o.pierce,ret:o.ret,home:o.home,r:o.r,kb:o.kb||2,stun:o.stun,crescent:o.crescent,wave:o.wave,thin:o.thin,bolt:o.bolt,boom:o.boom,net:o.net,rune:o.rune,big:o.big,trail:o.trail,tick:o.tick});
+   if(i===0){fx.push({k:'ring',x:hero.x+ax*10,y:hero.y-9,r:o.big||o.wave?16:9,t:0,l:0.2,c:o.c||'#ffffff'});SFXp(o.bolt?'arrow':o.home||o.rune?'magic':'swing')}});break;
+ case 'arrow':for(let i=0;i<o.n;i++)at(0.45,()=>{const bb=b+(i-(o.n-1)/2)*(o.spread||0);projs.push({k:'arrow',x:hero.x+ax*8,y:hero.y-8,vx:Math.cos(bb)*(o.spd||380),vy:Math.sin(bb)*(o.spd||380),l:0.7,t:0,mul:o.mul,r:o.big?7:5,pierce:o.pierce?1:0,sk:a.k});if(i===0){fx.push({k:'ring',x:hero.x+ax*10,y:hero.y-8,r:o.big?14:9,t:0,l:0.2,c:'#ffffff'});if(o.big){shake=Math.max(shake,1.4)}SFXp('arrow')}});break;
+ case 'back':if(p<0.5){hero.x-=ax*170*dt;hero.y-=ay*170*dt;hero.z=Math.sin(p/0.5*Math.PI)*10;collide&&collide(hero,6)}else hero.z=0;for(let i=0;i<o.n;i++)at(0.2+i*0.12,()=>{const m=nearest(hero.x,hero.y,200);const bb=m?Math.atan2(m.y-hero.y,m.x-hero.x):b;projs.push({k:'arrow',x:hero.x+Math.cos(bb)*8,y:hero.y-8,vx:Math.cos(bb)*400,vy:Math.sin(bb)*400,l:0.7,t:0,mul:o.mul,r:5,sk:a.k});SFXp('arrow')});break;
+ case 'bounce':at(0.4,()=>{let x=hero.x,y=hero.y-9;const hs=new Set();let n=0;const hop=()=>{const m=nearest(x,y+9,150,hs);if(!m||n>=o.n)return;hs.add(m);n++;const tx=m.x,ty=mcy(m);for(let k=0;k<6;k++){const f=k/6;fx.push({k:'p',x:x+(tx-x)*f,y:y+(ty-y)*f-Math.sin(f*Math.PI)*14,vx:0,vy:0,t:0,l:0.25,c:'#c8c8d4'})}x=tx;y=ty;setTimeout(()=>{if(!m.dead){wHit(m,o.mul,{kb:3},a.k);wif({k:'star',x:tx,y:ty,s:8,n:5,rot:0,c:'#c8c8d4',l:0.14,ol:1});SFXp('hit')}hop()},90)};hop();SFXp('swing')});break;
+ case 'beam':for(let i=0;i<o.n;i++)at(0.12+i*(0.75/o.n),()=>{for(const m of mons)if(!m.dead&&inLine(m,o.len,o.w))H(m,o.mul,{kb:o.water?4:1});const x0=hero.x+ax*8,y0=hero.y-8;
+   if(o.ray){wif({k:'cone',x:x0+ax*o.len*0.5,y:y0,a:b,s:o.len*0.5,c:o.c,l:0.18});for(let k=0;k<2;k++)fx.push({k:'zap',x:x0,y:y0,a:b,len:o.len,t:0,l:0.15,seed:k*5+i,c:k?'#ffffff':o.c})}
+   else if(o.whip){for(let k=0;k<2;k++)fx.push({k:'zap',x:x0,y:y0,a:b+rand(-0.05,0.05),len:o.len,t:0,l:0.18,seed:k*3+i*7,c:k?'#ffffff':o.c});wif({k:'star',x:x0+ax*o.len,y:y0,s:8,n:4,rot:0,c:'#ffffff',l:0.12,ol:1})}
+   else{fx.push({k:'slash',x:x0+ax*10,y:y0,ax,ay,t:0,l:0.14,r:o.len*0.7,arc:14,thrust:1,c:o.c});if(o.water)for(let k=0;k<8;k++)fx.push({k:'p',x:x0+ax*o.len*Math.random(),y:y0+rand(-4,4),vx:ax*80+rand(-30,30),vy:rand(-60,-10),t:0,l:0.4,c:k%2?'#60c8ff':'#ffffff',g:1})}
+   hero.lunge=4;SFXp(o.ray?'magic':'swing')});break;
+ case 'rain':{a.hs=a.hs||new Set();for(let i=0;i<o.n;i++)at(0.15+i*(0.7/o.n),()=>{const m=nearest(hero.x,hero.y,170,a.hs);let tx,ty;if(m){a.hs.add(m);tx=m.x;ty=m.y}else{tx=hero.x+ax*40+rand(-30,30);ty=hero.y+rand(-20,20)}
+   const fall=()=>{ring(tx,ty,18,o.mul,{kb:2,stun:o.stun});if(o.kind==='rune'){wif({k:'pillar',x:tx,y:ty,s:5,c:o.c,l:0.35});wif({k:'blast',x:tx,y:ty-8,s:14,c:o.c,c2:'#ffffff',l:0.3})}else if(o.kind==='gold'){fx.push({k:'zap',x:tx,y:ty-90,a:Math.PI/2,len:86,t:0,l:0.2,seed:i,c:'#ffd040'});wif({k:'star',x:tx,y:ty-6,s:14,n:5,rot:-1.57,c:'#ffd040',l:0.25,ol:1});if(m&&!m.dead)coins.push({x:tx,y:ty-4,vx:rand(-30,30),vy:rand(-60,-30),t:0,fy:ty+2,st:0,v:Math.max(1,Math.round(P.lv))})}
+     else if(o.kind==='arrow'){for(let k=0;k<3;k++)fx.push({k:'zap',x:tx+rand(-6,6),y:ty-70,a:Math.PI/2+0.15,len:64,t:0,l:0.12,seed:k,c:'#e8d2a8'})}else{for(let k=0;k<4;k++)wif({k:'rock',x:tx,y:ty,vx:rand(-60,60),vy:rand(-120,-50),s:2,c:'#a8a8b4',l:0.6})}
+     shake=Math.max(shake,0.8);SFXp(o.kind==='rune'?'magic':'hit')};
+   if(o.kind==='rune'){wif({k:'rune',x:tx,y:ty,s:14,c:o.c,rot:0,l:0.5});setTimeout(fall,350)}else{fx.push({k:'ring',x:tx,y:ty,r:12,t:0,l:0.3,c:o.c});setTimeout(fall,150)}});break}
+ case 'zone':at(0.4,()=>{const x=hero.x+ax*o.fwd,y=hero.y+ay*o.fwd*0.8;WZN.push({x,y,r:o.r,l:o.l,t:0,tk:0,tick:o.tick,mul:o.mul,stun:o.stun,pull:o.pull,c:o.c,sk:a.k});fx.push({k:'ring',x,y,r:o.r,t:0,l:0.4,c:o.c});SFXp('magic')});break;
+ case 'orbit':at(0.3,()=>{for(let i=0;i<o.n;i++)wpj({x:hero.x,y:hero.y,a:i*6.283/o.n,orbit:1,l:o.l,mul:o.mul,c:o.c,r:7,kb:2,ic:o.ic?WT[o.ic].ic:null,size:12});SFXp('magic')});break;
+ case 'chain':at(0.35,()=>{const hs=new Set();let x=hero.x,y=hero.y-8;for(let i=0;i<o.n;i++){const m=nearest(x,y+8,i?90:120,hs);if(!m)break;hs.add(m);const tx=m.x,ty=mcy(m);fx.push({k:'zap',x,y,a:Math.atan2(ty-y,tx-x),len:Math.hypot(tx-x,ty-y),t:0,l:0.25,seed:i*3,c:i%2?'#ffffff':o.c});H(m,o.mul,{kb:0,stun:0.4});x=tx;y=ty}SFXp('magic')});break;
+ case 'buff':at(0.3,()=>{WBF[a.k]={t:o.t,atk:o.atk,def:o.def,crit:o.crit,c:o.c};if(o.iframes)hero.iframes=Math.max(hero.iframes,o.iframes);if(o.mp){const s=ST();hero.mp=Math.min(s.mp,hero.mp+s.mp*o.mp)}dirty();uiDirty=true;
+   fx.push({k:'ring',x:hero.x,y:hero.y-6,r:26,t:0,l:0.5,c:o.c});for(let i=0;i<16;i++)fx.push({k:'p',x:hero.x+rand(-10,10),y:hero.y-rand(0,18),vx:0,vy:rand(-60,-25),t:0,l:0.7,c:i%2?o.c:'#ffffff'});
+   if(o.push){ring(hero.x,hero.y,o.push,0.6,{kb:8,stun:o.stunR});fx.push({k:'ring',x:hero.x,y:hero.y-6,r:o.push,t:0,l:0.35,c:'#ffffff'});shake=Math.max(shake,1.2)}SFXp('lv')});break}}
+const _nSkillW2=nSkill;nSkill=function(a,p,dt){if(/^w[234]_/.test(a.k))wSkill2(a,p,dt);else _nSkillW2(a,p,dt)};
+/* 골드 버프 */
+const _gmW2=goldMul;goldMul=function(){let v=_gmW2();for(const k in WBF)if(WBF[k].t>0&&NSK[k]&&NSK[k].o.goldUp)v*=1+NSK[k].o.goldUp;return v};
+wImpactHook=function(m,d){if(!P||m.dead&&m.dead>0.01)return;const fromW=HITW||(hero.state==='attack'&&!SKCTX)||(SKCTX&&/^w\d?_/.test(String(SKCTX)));if(fromW)weaponImpact(m,d)};
+wImpSkip=function(){if(!P)return false;const fromW=HITW||(hero.state==='attack'&&!SKCTX)||(SKCTX&&/^w\d?_/.test(String(SKCTX)));return!!(fromW&&wImpKind())};
+/* 강철 피부: 안 밀려남 */
+const _hurtW2=hurtHero;hurtHero=function(d,sx,sy,o){const st=hero.state,an=hero.anim;const keep=st==='skill'&&an&&/^w\d?_/.test(an.k);const r=_hurtW2(d,sx,sy,o);if(r&&keep&&hero.state!=='dead'){hero.state=st;hero.anim=an}if(r&&(keep||wbfOn('w4_hammer'))){hero.kbx=0;hero.kby=0}return r};
+/*wsk2-end*/
+
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
 const SF_SUPA={url:'https://wfecglfvvspderspcmzp.supabase.co',key:'sb_publishable__E0lhOpWQFtWWDtG6b_b7A_w-9kPHpy'};
