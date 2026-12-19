@@ -4999,7 +4999,7 @@ for(const t of [1,2,3,4]){const key='m'+t;HSO.sword[key]=HSO.sword.b;HGRIP.sword
 /* ===== 무기 따라 원거리/근접 · 마을에서도 자동 스킬 · 관통 화살 아이콘 ===== */
 const RANGED_W=new Set(['bow','xbow','sling','staff','crook','trident','tome']);
 for(const j in JOBS){const J=JOBS[j];const d=Object.getOwnPropertyDescriptor(J,'ranged');const base=d&&'value' in d?d.value:J.ranged;
- Object.defineProperty(J,'ranged',{configurable:true,get(){if(P&&P.job===j){const k=heldWT();if(k)return RANGED_W.has(k)}return base}})}
+ Object.defineProperty(J,'ranged',{configurable:true,get(){if(P&&P.job===j){const k=heldWT();if(k)return RANGED_W.has(k)?(HCAT[k]==='magic'?'bolt':'arrow'):false}return base}})}
 let zSkT=0;
 const _autoSK=autoTick;autoTick=function(dt){_autoSK(dt);try{
   if(!P||!stD().auto||hero.state==='dead'||dlgOpen||menuOpen||shopOpen||decoMode||scene==='gate')return;
@@ -5011,6 +5011,28 @@ const _autoSK=autoTick;autoTick=function(dt){_autoSK(dt);try{
 (function(){const c=document.createElement('canvas');c.width=c.height=24;const g=c.getContext('2d');g.fillStyle='#22131c';g.fillRect(0,0,24,24);g.fillStyle='#2a5a8a';g.fillRect(1,1,22,22);g.fillStyle='rgba(255,255,255,0.25)';g.fillRect(1,1,22,3);
  g.fillStyle='#e8e0c8';g.fillRect(3,11,15,2);g.fillStyle='#d8d8e8';g.beginPath();g.moveTo(22,12);g.lineTo(16,8);g.lineTo(16,16);g.fill();g.fillStyle='#c84a3a';g.fillRect(2,9,3,2);g.fillRect(2,13,3,2);
  g.fillStyle='#ffd66b';for(const x of [8,13]){g.fillRect(x,6,2,2);g.fillRect(x,16,2,2)}try{SKURL.aPierce=c.toDataURL()}catch(e){}})();
+
+/* 무기 안 꼈을 때도 기본 무기 임팩트 */
+wImpKind=function(){const k=curWT()||(P?heldWT():null);return k?WIMP[k]:null};
+
+/*wimp2.js*/
+(function(){const _base=weaponImpact;const R=Math.random;
+const C=(m,a,len,c,l,dl)=>setTimeout(()=>{if(!(m.dead>0.01))wif({k:'cut',x:m.x+rand(-2,2),y:m.y-(m.sp?m.sp.h*m.sc/2:8)+rand(-2,2),a,len,c,l})},dl||0);
+const S={
+ axe(m,hx,hy,big,dir){C(m,dir+0.8,big?40:32,'#ffb060',0.26);wif({k:'star',x:hx,y:hy,s:big?16:12,n:6,rot:R()*6,c:'#ffd0a0',l:0.18,ol:1});for(let i=0;i<5;i++)wif({k:'rock',x:m.x,y:m.y-6,vx:rand(-80,80),vy:rand(-140,-70),s:2,c:i%2?'#a0703a':'#d8b080',l:0.7});wReact(m,1.7,big?9:5,1,big?0.11:0.08,big?0.25:0.16);tone(90,0.14,'sawtooth',0.07,0.4);tone(520,0.05,'square',0.03,0.6)},
+ halberd(m,hx,hy,big,dir){C(m,dir+1.57,big?56:46,'#e8e0ff',0.24);C(m,dir+1.4,big?50:40,'#a8b8ff',0.2,30);wif({k:'shock',x:m.x,y:m.y,s:big?34:26,c:'#c8d0ff',rot:R()*6,l:0.3});wReact(m,2.4,big?8:4,1,0.08,0.14);tone(180,0.12,'sawtooth',0.05,0.6);tone(900,0.05,'triangle',0.03,1.4)},
+ bsword(m,hx,hy,big,dir){C(m,0.8,big?44:36,'#ff9070',0.24);C(m,-0.8,big?44:36,'#ff9070',0.24,50);wif({k:'shock',x:m.x,y:m.y,s:big?32:24,c:'#ffd0b0',rot:R()*6,l:0.32});wReact(m,1.8,big?8:5,1,big?0.11:0.08,big?0.22:0.14);tone(110,0.14,'sawtooth',0.07,0.45);tone(1400,0.04,'square',0.03,1.2)},
+ club(m,hx,hy,big){wif({k:'star',x:hx,y:hy,s:big?18:14,n:8,rot:R()*6,c:'#ffe0a0',l:0.2,ol:1});wif({k:'shock',x:m.x,y:m.y,s:big?30:22,c:'#e8d2a8',rot:0,l:0.3});boomFx(m.x,m.y,0.3,'dust');wReact(m,2,big?11:7,1,0.09,0.18);tone(75,0.12,'square',0.08,0.4)},
+ knife(m,hx,hy,big,dir){C(m,dir+1.57+rand(-.3,.3),big?22:16,'#ffffff',0.14);wif({k:'star',x:hx,y:hy,s:5,n:4,rot:R(),c:'#ffffff',l:0.1});wReact(m,1.05,0,0,0.025,0);tone(3200,0.025,'square',0.025,1.6)},
+ ssword(m,hx,hy,big){C(m,-0.5,big?30:24,'#ffffff',0.18);C(m,0.6,big?30:24,'#d0f4ff',0.18,45);m.flash=0.1;wReact(m,1.1,0,0,0.035,0.02);tone(2200,0.03,'square',0.03,1.6)},
+ dagger(m,hx,hy,big,dir){for(let i=0;i<3;i++)setTimeout(()=>{if(m.dead>0.01)return;const y=m.y-(m.sp?m.sp.h*m.sc/2:8);wif({k:'cone',x:m.x+rand(-4,4),y:y+rand(-4,4),a:dir+rand(-.3,.3),s:big?12:9,c:'#ff70d0',l:0.12});tone(3600,0.02,'square',0.02,1.4)},i*45);wReact(m,1,0,0,0.02,0)},
+ claw(m,hx,hy,big){for(let i=-1;i<=1;i++)C(m,-0.9,big?30:24,'#ff4a6a',0.22,(i+1)*25);m.flash=0.1;wReact(m,1.1,0,1,0.04,0.03);tone(1500,0.05,'sawtooth',0.03,0.7)},
+ trident(m,hx,hy,big,dir){for(let i=-1;i<=1;i++)wif({k:'cone',x:hx,y:hy+i*5,a:dir,s:big?18:14,c:'#60c8ff',l:0.18});wif({k:'blast',x:hx,y:hy,s:big?14:10,c:'#3a8ae0',c2:'#c8f0ff',l:0.26});for(let i=0;i<7;i++)fx.push({k:'p',x:hx,y:hy,vx:rand(-70,70),vy:rand(-120,-40),t:0,l:0.5,c:i%2?'#60c8ff':'#ffffff',g:1});wReact(m,1.5,big?6:3,1,0.06,0.06);tone(260,0.1,'sine',0.05,2.4)},
+ xbow(m,hx,hy,big,dir){wif({k:'cone',x:hx,y:hy,a:dir,s:big?28:22,c:'#ffd080',l:0.22});wif({k:'star',x:hx,y:hy,s:big?13:10,n:6,rot:dir,c:'#ffffff',l:0.14,ol:1});wifMon(m,'arrow',1.1,{a:dir,ox:rand(-3,3),oy:rand(-3,3)});wReact(m,2.2,big?5:2,1,0.07,0.1);tone(160,0.08,'square',0.06,0.5);tone(1300,0.03,'triangle',0.03,1)},
+};
+weaponImpact=function(m,d){const w=curWT()||(P?heldWT():null);const f=w&&S[w];if(!f)return _base(m,d);
+ const hx=m.x,hy=m.y-(m.sp?m.sp.h*m.sc/2:8),big=d>ST().atk*1.6,dir=Math.atan2(m.y-hero.y,m.x-hero.x);f(m,hx,hy,big,dir)};
+})();
 
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
