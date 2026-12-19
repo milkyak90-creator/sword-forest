@@ -4615,6 +4615,22 @@ const _p6TRF=p6Tick;p6Tick=function(dt){_p6TRF(dt);try{if(P&&P.pts&&P.pts.mp>0){
 skUpReq=function(){return null};
 /* 상점 장비 가격 크게 올림 (등급이 높을수록 더) */
 const _gpZ=gearPrice;gearPrice=function(a){const p=_gpZ(a);if(!a||a.kind==='nade'||a.kind==='med')return p;return Math.round(p*[10,12,20,30,50][a.g||0]/10)*10};
+/* ================= 스킬 레벨: 골드로 올림 · 1~4번 칸마다 레벨 (무기 바꿔도 유지) ================= */
+const SKS_MAX=30;
+function sksD(){if(!P)return[1,1,1,1];if(!P.sks){const pan=skPanel(),D=skD();P.sks=pan.slice(0,4).map(id=>Math.max(1,(D.lv&&D.lv[id])||1));while(P.sks.length<4)P.sks.push(1);
+    try{const left=skPts();if(left>0){const g=left*1000;P.gold+=g;setTimeout(()=>toast('스킬 포인트 '+left+'점 → 골드 '+fmt(g)+' 반환','#ffd66b'),1500)}}catch(e){}save()}return P.sks}
+function skSlotOf(id){if(!P)return-1;try{return skPanel().indexOf(id)}catch(e){return-1}}
+function skGoldCost(lv){return Math.round(300*Math.pow(1.6,lv-1)/10)*10}
+const _skLvG=skLv;skLv=function(id){const i=skSlotOf(id);if(i>=0&&i<4)return sksD()[i];return _skLvG(id)};
+function skIconOf(id){try{if(SK[id]&&SKURL[id])return SKURL[id]}catch(e){}try{if(NSK[id])return nsUrl(id)}catch(e){}try{return skUrl(id)}catch(e){}return''}
+skTabHTML=function(){const L=sksD(),pan=skPanel().slice(0,4);
+  return`<div class="card" style="margin-bottom:6px;font-size:12px">골드 <b style="color:#b07a00;font-size:15px">${fmt(P.gold)}</b> · 지금 직업: <b>${jobTitle()}</b><br><span style="color:#7a5a60">골드로 스킬 레벨업 · 레벨마다 피해 +12%, 재사용 -3% (최대 -40%) · 1~4번 칸 레벨은 무기를 바꿔도 유지</span></div>`+
+  `<div class="card">${pan.map((id,i)=>{const sk=skDef(id);if(!sk)return'';const lv=L[i],lock=skLock(id),cost=skGoldCost(lv+1),max=lv>=SKS_MAX,poor=P.gold<cost;
+    return`<div class="skc"><div class="ic"><img class="px" src="${skIconOf(id)}"></div><div style="font-size:12px;line-height:1.5;flex:1"><b style="font-weight:normal;color:#7a2a2a;font-size:13px">${i+1}번 · ${sk.n}</b> Lv.${lv} · 재사용 ${(sk.cd*skCdMul(id)).toFixed(1)}초 · 피해 ×${skLvMul(id).toFixed(2)}<br>${sk.d}${lock?`<br><span style="color:#c0392b">${lock}</span>`:''}</div>
+      <div style="display:flex;flex-direction:column;gap:3px;flex:none;align-items:stretch">${max?'<div class="btnTxt off">최고</div>':`<div class="btnTxt ${poor?'off':'g'}" data-skup="slot:${i}">올리기</div><div style="font-size:11px;text-align:center;color:${poor?'#b03030':'#7a5a00'}">골드 ${fmt(cost)}</div>`}</div></div>`}).join('')}</div>`};
+const _skClkG=skClick;skClick=function(d){if(d.skup&&String(d.skup).startsWith('slot:')){const i=+String(d.skup).slice(5),L=sksD(),lv=L[i];if(lv>=SKS_MAX)return true;const c=skGoldCost(lv+1);if(P.gold<c){err('골드 부족 ('+fmt(c)+' 필요)');return true}
+    P.gold-=c;L[i]=lv+1;SFXp('lv');const id=skPanel()[i];toast((skDef(id)?skDef(id).n:'스킬')+' Lv.'+(lv+1),'#9aff6a');uiDirty=true;save();renderMenu();return true}return _skClkG(d)};
+skCdMul=function(id){return Math.max(0.6,1-0.03*(skLv(id)-1))};
 
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
