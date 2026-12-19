@@ -1158,6 +1158,7 @@ function drawField(){const[sx,sy]=shkOff();const ox=Math.round(camX+sx),oy=Math.
   for(const z of zones){if(z.k==='rain'){ctx.fillStyle='rgba(255,240,180,0.18)';ellipse(z.x-ox,z.y-oy,z.r,Math.round(z.r*0.65),1)}if(z.k==='shock'){ctx.fillStyle='#fff3c0';for(let a=0;a<360;a+=3){const r=a*Math.PI/180;ctx.fillRect(Math.round(z.x-ox+Math.cos(r)*z.r),Math.round(z.y-oy+Math.sin(r)*z.r*0.8),2,2)}ctx.fillStyle='#c9a07e';for(let a=0;a<360;a+=7){const r=a*Math.PI/180;ctx.fillRect(Math.round(z.x-ox+Math.cos(r)*(z.r-3)),Math.round(z.y-oy+Math.sin(r)*(z.r-3)*0.8),1,1)}}}
   const list=[];const vis=(x,y,w,h)=>x<W+20&&x+w>-20&&y<H+40&&y+h>-40;
   for(const p of props){if(p.secp){list.push({fy:-1e9,d:()=>drawSecrets(ox,oy)});continue}if(p.p2){list.push({fy:p.fy,d:()=>drawP2Prop(p,ox,oy)});continue}if(p.gboard||p.stablep){list.push({fy:p.fy,d:()=>drawTown2(p,ox,oy)});continue}if(p.campf){list.push({fy:p.fy,d:()=>drawCampfire(ox,oy)});continue}if(p.innsign){list.push({fy:p.fy,d:()=>drawInnSign(ox,oy)});continue}if(p.anvil){list.push({fy:p.fy,d:()=>drawAnvilProp(ox,oy)});continue}if(p.gport){list.push({fy:p.fy,d:()=>drawGPortal(ox,oy)});continue}if(p.arms){list.push({fy:p.fy,d:()=>drawArmory(ox,oy)});continue}if(p.armsF){list.push({fy:p.fy,d:()=>drawArmoryFront(ox,oy)});continue}if(p.kgate){list.push({fy:p.fy,d:()=>drawKGate(KGATE.x-ox,KGATE.y-oy)});continue}if(p.rgate){if(vis(RGATE.x-24-ox,RGATE.y-40-oy,48,48))list.push({fy:p.fy,d:()=>drawRGate(RGATE.x-ox,RGATE.y-oy)});continue}if(p.dent){if(vis(ENT.x-48-ox,ENT.y-30-oy,96,36))list.push({fy:p.fy,d:()=>drawEntrance(ENT.x-ox,ENT.y-oy)});continue}if(p.house){if(vis(HOUSE.x-ox,HOUSE.y-oy,66,60))list.push({fy:p.fy,d:()=>ctx.drawImage(HOUSE_SPR,HOUSE.x-ox,HOUSE.y-oy)});continue}const b=WB[p.n];const px=p.x-ox,py=p.fy-b[3]-oy;if(!vis(px,py,b[2],b[3]))continue;list.push({fy:p.fy,d:()=>blitW(p.n,px,py)})}
+  townDraw(list,ox,oy,vis);
   if(campfire&&vis(campfire.x-ox-8,campfire.y-oy-16,16,16))list.push({fy:campfire.y,d:()=>drawFire(campfire.x-ox,campfire.y-oy)});
   for(const c of chests){if(!vis(c.x-ox-8,c.y-oy-14,16,14))continue;const o=P.chests.includes(c.id);list.push({fy:c.y,d:()=>drawChest(c.x-ox,c.y-oy,o,c.id,false)})}
   for(const h of herbs){if(h.t>0||!vis(h.x-ox-6,h.y-oy-12,12,12))continue;list.push({fy:h.y,d:()=>{ctx.drawImage(IC.herb,Math.round(h.x-ox-6),Math.round(h.y-oy-11));if(Math.floor(performance.now()/300+h.x)%4===0){ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(h.x-ox+3),Math.round(h.y-oy-12),1,1)}}})}
@@ -4667,7 +4668,7 @@ const _gmT=goldMul;goldMul=function(){return _gmT()*(1+tLv('market')*0.04)};
 const _offRwT=offRw;offRw=function(){const r=_offRwT();const m=1+tLv('inn')*0.10;return{gold:Math.floor(r.gold*m),xp:Math.floor(r.xp*m)}};
 const _kmT=killMon;killMon=function(m){try{if(m&&!m._tx&&tLv('library')){m.xp=Math.floor(m.xp*(1+tLv('library')*0.04));m._tx=1}}catch(e){}return _kmT.apply(this,arguments)};
 /* 마을 창 */
-let townUI=false;
+let townUI=false,townSig='';
 function openTown(){if(!P)return;townUI=true;let el=$('townP');if(!el){el=document.createElement('div');el.id='townP';document.body.appendChild(el);
   el.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-tw]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.tw;if(k==='x'){closeTown();return}townUp(k)})}
   const D=stD();const rows=TOWN.map(b=>{const lv=tLv(b.k),mx=tMax(b.k),cost=tCost(b,lv),need=tNeedStage(b,lv+1),stOK=(D.best|0)>=need;const full=lv>=TOWN_MAX,capped=!full&&lv>=mx;const can=!full&&!capped&&stOK&&P.gold>=cost;
@@ -4680,16 +4681,124 @@ function closeTown(){townUI=false;const el=$('townP');if(el)el.style.display='no
 function townUp(k){const b=TOWN.find(t=>t.k===k);if(!b)return;const lv=tLv(k);if(lv>=TOWN_MAX)return;if(lv>=tMax(k)){err('마을 회관 레벨 부족');return}
   const need=tNeedStage(b,lv+1);if((stD().best|0)<need){err('스테이지 '+stName(need)+' 필요');return}const c=tCost(b,lv);if(P.gold<c){err('골드 부족 ('+fmt(c)+' 필요)');return}
   P.gold-=c;tD()[k]=lv+1;dirty();SFXp('lv');toast(b.n+(lv?' Lv.'+(lv+1)+' 업그레이드':' 건설 완료')+' · '+b.fx(lv+1),'#ffd66b');
-  const n=npcList&&npcList.find(q=>q.id===b.npc);if(n&&scene==='field'){boomFx(n.x,n.y-20,0.7,'dust')}
+  townPop[k]=performance.now();townObstSync();if(scene==='field'){const[px,py]=TPLOT[k];try{boomFx(px,py-14,0.9,'dust')}catch(e){}}
   save();openTown()}
-/* 마을 지도 위 팻말 (지은 건물만) */
-const _dhT=drawHero;drawHero=function(ox,oy){_dhT.apply(this,arguments);try{if(scene!=='field'||!P||!P.town||!npcList)return;ctx.save();ctx.font='7px Galmuri9, monospace';ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const b of TOWN){const lv=tLv(b.k);if(!lv)continue;const n=npcList.find(q=>q.id===b.npc);if(!n)continue;const x=Math.round(n.x-ox),y=Math.round(n.y-oy-34);if(x<-40||x>W+40||y<-20||y>H+20)continue;
-    const t=b.n+' Lv.'+lv;const w=ctx.measureText(t).width+8;ctx.fillStyle='#22131c';ctx.fillRect(x-w/2-1,y-6,w+2,12);ctx.fillStyle=lv>=10?'#7a4a18':'#5a3a24';ctx.fillRect(x-w/2,y-5,w,10);ctx.fillStyle='#4a2a14';ctx.fillRect(x-1,y+5,2,5);ctx.fillStyle=lv>=10?'#ffd66b':'#f2e3c4';ctx.fillText(t,x,y+0.5)}ctx.restore()}catch(e){}};
+/* 건물 위 이름 팻말 */
+function townLabels(ox,oy){try{if(!P)return;ctx.save();ctx.font='7px Galmuri9, monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const b of TOWN){const lv=tLv(b.k);const[px,py]=TPLOT[b.k];const sh=lv?bSpr(b.k,lv).height:26;const x=Math.round(px-ox),y=Math.round(py-oy-sh-4);if(x<-50||x>W+50||y<-20||y>H+20)continue;
+    if(!lv&&Math.hypot(hero.x-px,hero.y-py)>90)continue;
+    const t=lv?b.n+' Lv.'+lv:b.n+' 건설 부지';const w=ctx.measureText(t).width+8;ctx.fillStyle='#22131c';ctx.fillRect(x-w/2-1,y-6,w+2,12);ctx.fillStyle=!lv?'#4a4a5a':lv>=10?'#7a4a18':'#5a3a24';ctx.fillRect(x-w/2,y-5,w,10);ctx.fillStyle=!lv?'#d8d8e8':lv>=10?'#ffd66b':'#f2e3c4';ctx.fillText(t,x,y+0.5)}ctx.restore()}catch(e){}};
 /* 메뉴 줄·왼쪽 버튼에 '마을' 추가 */
 function townBtnSetup(){const M=$('idleM');if(M&&!$('imTown')){const d=document.createElement('div');d.className='im';d.id='imTown';const im=document.createElement('img');im.className='px';try{im.src=ICNU(128)}catch(e){}const s=document.createElement('span');s.textContent='마을';d.appendChild(im);d.appendChild(s);M.insertBefore(d,$('imZone')||null);onTap(d,()=>openTown())}
   const S=$('sideBtns');if(S&&!$('bTown')){const b=document.createElement('div');b.className='sdb';b.id='bTown';b.textContent='마을';S.insertBefore(b,S.firstChild);onTap(b,()=>openTown())}}
-const _p6TTW=p6Tick;p6Tick=function(dt){_p6TTW(dt);try{townBtnSetup();if(townUI){const g=$('townP')&&$('townP').querySelector('.tg');if(g&&g.textContent!=='골드 '+fmt(P.gold))openTown()}}catch(e){}};
+const _p6TTW=p6Tick;p6Tick=function(dt){_p6TTW(dt);try{townBtnSetup();const sg=P&&P.town?JSON.stringify(P.town):'';if(sg!==townSig){townSig=sg;townObstSync()}if(townUI){const g=$('townP')&&$('townP').querySelector('.tg');if(g&&g.textContent!=='골드 '+fmt(P.gold))openTown()}}catch(e){}};
+
+/* ===== 마을 건물 그림 + 배치 ===== */
+const TPLOT={hall:[600,262],forge:[636,336],inn:[405,280],market:[300,392],library:[706,300],train:[642,502],temple:[262,300]};
+function tTier(lv){return lv>=10?2:lv>=5?1:0}
+const TSZ=[[44,40],[54,50],[66,60]];
+function tPal(k){return{hall:{r:['#5a8ad8','#3a5aa8','#8ab8f0'],w:'stone'},forge:{r:['#5a4a5a','#3a2a3a','#7a6a7a'],w:'dark'},inn:{r:['#4a9a4a','#2a6a32','#7ac86a'],w:'wood'},library:{r:['#8a5ab8','#5a3a88','#b88ae0'],w:'stone'},temple:{r:['#f2c94c','#b8862e','#fff0a0'],w:'white'}}[k]}
+function bSprite(k,t,gold){const[W0,H0]=TSZ[t];const W=W0+2,H=H0+(k==='hall'&&t===2?14:0)+(k==='temple'?6:0)+4;
+ return iconFrom(W,H,set=>{const R=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)set(x+i,y+j,c)};
+  const B=H-3;// 바닥 줄
+  const wall=(x,y,w,h,ty)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++){let c;
+     if(ty==='wood'){c=(i%6===0)?'#9c6a40':'#c8925a';if(j<2)c='#7a4a2c'}
+     else if(ty==='dark'){const row=j>>2;c=((i+(row%2)*4)%8===0||j%4===0)?'#4a4a5a':'#6a6a7a'}
+     else if(ty==='white'){const row=j>>2;c=((i+(row%2)*5)%10===0||j%4===0)?'#c8c8d8':'#eeeef6'}
+     else{const row=j>>2;c=((i+(row%2)*4)%8===0||j%4===0)?'#8a8a98':'#b0b0bc'}
+     if(j>=h-3)c=(i%5===0)?'#5a5a6a':'#8a8a9a';set(x+i,y+j,c)}};
+  const roof=(x,y,w,h,p)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++){const row=j>>2;let c=j<2?p[2]:(j%4===3?p[1]:((i+row*3)%8===0?p[1]:p[0]));set(x+i,y+j,c)}for(let i=0;i<w;i++)set(x+i,y+h-1,p[1])};
+  const tri=(cx,y,hw,h,p)=>{for(let j=0;j<h;j++){const ww=Math.round(hw*(j+1)/h);for(let i=-ww;i<=ww;i++){let c=(i===-ww||i===ww)?p[1]:(j<2?p[2]:((i+j)%6===0?p[1]:p[0]));set(cx+i,y+j,c)}}};
+  const win=(x,y,w,h,lit)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++){let c=lit?'#ffd66b':'#6ab8f0';if(j===0||j===h-1||i===0||i===w-1)c='#5a3424';else if(i===(w>>1)||j===(h>>1))c='#5a3424';else if(!lit&&(i+j)%5===0)c='#dff0ff';set(x+i,y+j,c)}};
+  const door=(x,y,w,h,c1,c2)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++){let c=(i%4===0)?(c2||'#5a3424'):(c1||'#7a4a2c');if(i===0||i===w-1||j===0)c='#3a2230';set(x+i,y+j,c)}set(x+w-3,y+(h>>1),'#f2c94c')};
+  const flag=(x,y,c)=>{R(x,y,1,12,'#5a3424');R(x+1,y,6,4,c);R(x+1,y+4,4,1,c)};
+  const cx=W>>1;
+  if(k==='market'){// 노점 여러 개
+    const n=[2,3,4][t],sw=Math.floor((W-4)/n);const aw=[['#d84a4a','#f2f2f2'],['#3a7ad8','#f2f2f2'],['#3aa84a','#f2e8a0'],['#e89a2a','#fff']];
+    for(let s=0;s<n;s++){const x0=2+s*sw,w=sw-2;const top=B-26-(s%2)*4;
+      R(x0+1,top+8,1,B-top-8,'#5a3424');R(x0+w-2,top+8,1,B-top-8,'#5a3424');
+      for(let j=0;j<7;j++)for(let i=0;i<w;i++)set(x0+i,top+j,((i>>2)%2?aw[s%4][0]:aw[s%4][1]));for(let i=0;i<w;i+=2)set(x0+i,top+7,aw[s%4][0]);
+      R(x0,B-9,w,7,'#a8703c');R(x0,B-9,w,1,'#c8925a');R(x0,B-3,w,1,'#6a4020');
+      const goods=[['#e84a3a','#f2c94c','#5ac84a'],['#c8a07a','#e8d8a0'],['#6ab8f0','#d8d8e8','#b87ad8'],['#f2c94c','#e89a2a']][s%4];
+      for(let i=1;i<w-2;i+=3){const g=goods[(i/3|0)%goods.length];R(x0+i,B-12,2,3,g)}}
+    if(t>=1){R(2,B-1,W-4,1,'#9a7a5a')}
+    if(t>=2){flag(W-8,B-40,gold?'#f2c94c':'#d84a4a')}
+    return}
+  if(k==='train'){// 울타리 마당 + 허수아비
+    const y0=B-[22,28,34][t];
+    R(2,y0+6,W-4,B-y0-6,'#c8a46a');for(let i=2;i<W-2;i+=5)R(i,y0+8+(i%3),2,1,'#b08a50');
+    for(let i=1;i<W-1;i+=4){R(i,y0+2,2,9,'#8a5a30');set(i,y0+2,'#b07a40')}for(const yy of[y0+4,y0+8])R(1,yy,W-2,1,'#a06a38');for(let j=y0+2;j<B;j+=5){R(1,j,2,5,'#8a5a30');R(W-3,j,2,5,'#8a5a30')}R(1,y0+2,1,B-y0-2,'#a06a38');R(W-2,y0+2,1,B-y0-2,'#a06a38');
+    for(let i=1;i<W-1;i+=4)R(i,B-6,2,6,'#8a5a30');R(1,B-4,W-2,1,'#a06a38');
+    const dummy=(x,y)=>{R(x,y,1,14,'#6a4020');R(x-4,y+4,9,1,'#6a4020');R(x-2,y+3,5,7,'#e0c070');R(x-1,y-3,3,4,'#e0c070');set(x-1,y-2,'#3a2230');set(x+1,y-2,'#3a2230');R(x-2,y+6,5,1,'#b03030')};
+    dummy(10,y0+10);if(t>=1)dummy(W-12,y0+10);
+    if(t>=1){const rx=cx-6,ry=y0+10;R(rx,ry,12,1,'#6a4020');R(rx,ry+8,12,1,'#6a4020');R(rx+1,ry,1,10,'#6a4020');R(rx+10,ry,1,10,'#6a4020');R(rx+3,ry-4,1,12,'#c8c8d8');R(rx+6,ry-5,1,13,'#c8c8d8');R(rx+8,ry-3,1,11,'#a06a38')}
+    if(t>=2){const tx=cx,ty=B-12;for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){const d=Math.hypot(i,j);if(d<=5.3)set(tx+i,ty+j,d<1.6?'#d83a3a':d<3.2?'#f2f2f2':'#d83a3a')}R(tx-1,ty+5,2,4,'#6a4020')}
+    if(gold)flag(W-6,0,'#f2c94c');
+    return}
+  const P=tPal(k);const wh=[16,20,24][t],rh=[14,18,22][t];
+  const wy=B-wh,ry=wy-rh+2;
+  if(k==='temple'){// 흰 돌 + 기둥 + 금빛 지붕
+    wall(3,wy,W-6,wh,'white');R(4,wy+2,W-8,wh-5,'#b8b8cc');R(1,B-2,W-2,3,'#c8c8d8');R(1,B-2,W-2,1,'#eeeef6');
+    const nc=[2,4,4][t];for(let c=0;c<nc;c++){const x=5+Math.round(c*(W-14)/(nc-1));if(Math.abs(x+2-cx)<8)continue;R(x,wy,4,wh-3,'#f8f8ff');R(x,wy,1,wh-3,'#d8d8e8');R(x+3,wy,1,wh-3,'#9a9ab0');R(x-1,wy,6,2,'#e8e8f0');R(x-1,B-4,6,2,'#d8d8e8')}
+    R(2,wy-3,W-4,3,'#d8d8e8');tri(cx,wy-3-rh,Math.round(W/2)-1,rh,P.r);
+    door(cx-4,B-12,9,12,'#b8862e','#8a5a1e');set(cx,wy-rh+2,'#fff');
+    for(let j=0;j<5;j++)set(cx,wy-rh-8+j,'#f2c94c');R(cx-2,wy-rh-6,5,1,'#f2c94c');
+    if(t>=2){win(6,wy+5,5,6,true);win(W-11,wy+5,5,6,true)}
+    if(gold)flag(3,wy-14,'#f2c94c');
+    return}
+  // 일반 건물: 벽 + 지붕
+  const ws=P.w;wall(3,wy,W-6,wh,ws);roof(1,ry,W-2,rh,P.r);
+  if(k==='hall'){door(cx-5,B-13,11,13);const nw=[1,2,2][t];for(let i=0;i<nw;i++){win(6+i*9,wy+4,7,7);win(W-13-i*9,wy+4,7,7)}
+    R(cx-4,ry-2,9,4,'#e8e8f0');set(cx,ry-1,'#3a2230');set(cx,ry,'#3a2230');set(cx+1,ry,'#3a2230');
+    if(t>=1){flag(4,ry-10,gold?'#f2c94c':'#d84a4a');flag(W-10,ry-10,gold?'#f2c94c':'#d84a4a')}
+    if(t>=2){const tw=14,tx=cx-7,tTop=ry-14;wall(tx,tTop,tw,14,'stone');tri(cx,tTop-10,8,10,P.r);win(cx-2,tTop+3,5,6,true);flag(cx,tTop-20,gold?'#f2c94c':'#3a5aa8')}
+    for(let i=4;i<W-4;i+=6)R(i,B-1,2,2,'#4a8a3a');
+    return}
+  if(k==='forge'){// 화덕 열린 앞면 + 굴뚝
+    const ch=[cx+8,cx+10,cx+12][t];R(ch,ry-10,6,12,'#6a6a7a');R(ch,ry-10,6,2,'#4a4a5a');R(ch+1,ry-9,4,1,'#2a1a1a');
+    const fx=6,fw=[14,16,20][t],fh=wh-6;for(let j=0;j<fh;j++)for(let i=0;i<fw;i++){let c='#2a1a2a';if(j>fh-6)c=((i+j)%3===0)?'#ffd66b':((i+j)%2?'#e8602a':'#f29a3a');else if(j>fh-9)c='#7a2a1a';set(fx+i,B-fh+j-2,c)}
+    R(fx-1,B-fh-3,fw+2,2,'#4a4a5a');door(W-16,B-12,9,12);
+    R(W-26,B-6,9,3,'#5a5a6a');R(W-24,B-3,5,3,'#4a4a5a');R(W-27,B-6,2,2,'#5a5a6a');
+    if(t>=1){R(W-30,wy+3,1,8,'#c8c8d8');R(W-28,wy+3,1,9,'#c8c8d8');R(W-26,wy+3,1,7,'#c8c8d8');R(W-31,wy+2,7,1,'#6a4020')}
+    if(t>=2)win(W-14,wy+4,7,6,true);
+    if(gold)flag(4,ry-10,'#f2c94c');
+    return}
+  if(k==='inn'){// 2층 목조 + 간판
+    const fl=[1,2,2][t];for(let f=0;f<fl;f++){const yy=wy+3+f*9;if(yy+6>B-13)break;win(6,yy,6,6,true);win(W-12,yy,6,6,true);if(W>50)win(cx+6,yy,6,6,true)}
+    door(cx-5,B-13,10,13);R(cx-9,B-15,2,1,'#5a3424');R(cx-12,B-14,7,6,'#c8925a');R(cx-11,B-13,5,4,'#e8e8f0');R(cx-10,B-12,3,3,'#f2c94c');
+    if(t>=1){R(2,wy+10,W-4,1,'#7a4a2c');for(let i=3;i<W-3;i+=3)R(i,wy+11,1,3,'#7a4a2c')}
+    if(t>=2){R(ry>10?8:8,ry-8,6,10,'#a85a48');R(8,ry-8,6,2,'#6a6a7a')}
+    if(gold)flag(W-8,ry-10,'#f2c94c');
+    return}
+  if(k==='library'){// 아치 창문 + 책 간판
+    const nw=[2,2,3][t];for(let i=0;i<nw;i++){const x=6+Math.round(i*(W-18)/(Math.max(1,nw-1)));if(Math.abs(x-cx)<8&&nw>2)continue;for(let j=0;j<9;j++)for(let q=0;q<6;q++){if(j<2&&(q===0||q===5))continue;let c='#3a5a9a';if(j===0||q===0||q===5||(j===1&&(q===1||q===4)))c='#2a2a4a';else if((q+j)%4===0)c='#8ab8f0';set(x+q,wy+4+j,c)}}
+    door(cx-4,B-12,9,12,'#5a3a88','#3a2a5a');R(cx-6,ry+rh-6,13,6,'#c8925a');R(cx-5,ry+rh-5,5,4,'#d84a4a');R(cx+1,ry+rh-5,5,4,'#3a7ad8');set(cx,ry+rh-5,'#2a1a2e');
+    if(t>=2){R(W-14,ry-12,8,14,'#b0b0bc');tri(W-10,ry-20,5,8,P.r);win(W-12,ry-8,4,5,true)}
+    if(gold)flag(4,ry-10,'#f2c94c');
+    return}
+ })}
+const BSPR={};function bSpr(k,lv){const t=tTier(lv),g=lv>=15?1:0,key=k+t+g;if(!BSPR[key])BSPR[key]=bSprite(k,t,g);return BSPR[key]}
+const PLOT_SPR=iconFrom(46,24,set=>{for(let j=6;j<22;j++)for(let i=2;i<44;i++)set(i,j,((i*7+j*3)%11===0)?'#b5804c':'#c89a62');
+  for(const[x,y]of[[2,6],[43,6],[2,21],[43,21]]){for(let j=-4;j<2;j++)set(x,y+j,'#8a5a30');set(x,y-4,'#b07a40')}
+  for(let i=3;i<43;i++){set(i,3,'#e8d8a0');set(i,18,'#e8d8a0')}for(let j=3;j<18;j++){set(3,j,'#e8d8a0');set(42,j,'#e8d8a0')}
+  for(let j=0;j<10;j++)set(22,j+6,'#6a4020');for(let j=0;j<6;j++)for(let i=0;i<12;i++)set(16+i,2+j,j===0||j===5||i===0||i===11?'#6a4020':'#c8925a');for(let i=18;i<26;i+=2)set(i,4,'#5a3424');set(19,6,'#5a3424');set(23,6,'#5a3424')});
+/* 부지 정리 + 충돌 */
+let townObst=[],townPop={};
+function townClear(){for(const k in TPLOT){const[x,y]=TPLOT[k],hw=36,top=y-62;for(let i=props.length-1;i>=0;i--){const p=props[i];if(p.house||!WB[p.n])continue;const pc=p.x+WB[p.n][2]/2;if(pc>x-hw&&pc<x+hw&&p.fy>top&&p.fy<y+8)props.splice(i,1)}
+  for(let i=obst.length-1;i>=0;i--){const o=obst[i];if(o.water||o._tw)continue;if(o.x>x-hw&&o.x<x+hw&&o.y>top&&o.y<y+8)obst.splice(i,1)}}}
+function townObstSync(){for(const o of townObst){const i=obst.indexOf(o);if(i>=0)obst.splice(i,1)}townObst=[];if(!P||!P.town)return;
+  for(const b of TOWN){const lv=tLv(b.k);if(!lv)continue;const[x,y]=TPLOT[b.k];const w=TSZ[tTier(lv)][0];if(b.k==='train'||b.k==='market'){for(const xx of[x-w/2+6,x+w/2-6]){const o={x:xx,y:y-4,r:6,_tw:1};townObst.push(o);obst.push(o)}continue}
+   for(let xx=x-w/2+8;xx<=x+w/2-8;xx+=10){const o={x:xx,y:y-6,r:7,_tw:1};townObst.push(o);obst.push(o)}}
+  if(scene==='field'&&hero)for(const o of townObst){const d=Math.hypot(hero.x-o.x,hero.y-o.y);if(d<o.r+4){hero.y=o.y+o.r+6}}}
+let _twCleared=false;
+function townDraw(list,ox,oy,vis){if(!P)return;list.push({fy:1e9,d:()=>townLabels(ox,oy)});if(!_twCleared){_twCleared=true;townClear();townObstSync()}const now=performance.now();
+ for(const b of TOWN){const[x,y]=TPLOT[b.k];const lv=tLv(b.k);
+  if(!lv){if(!vis(x-ox-23,y-oy-24,46,24))continue;list.push({fy:y-18,d:()=>{ctx.drawImage(PLOT_SPR,Math.round(x-ox-23),Math.round(y-oy-22))}});continue}
+  const s=bSpr(b.k,lv);const px=x-ox-s.width/2,py=y-oy-s.height+2;if(!vis(px,py,s.width,s.height))continue;
+  list.push({fy:y-4,d:()=>{const pop=townPop[b.k];let sc=1;if(pop){const e=(now-pop)/1000;if(e<0.6)sc=1+Math.sin(e/0.6*Math.PI)*0.12*(1-e/0.6);else delete townPop[b.k]}
+   if(sc!==1){ctx.save();ctx.translate(Math.round(x-ox),Math.round(y-oy));ctx.scale(sc,sc);ctx.drawImage(s,-s.width/2,-s.height+2);ctx.restore()}else ctx.drawImage(s,Math.round(px),Math.round(py));
+   if(b.k==='forge'){const t=tTier(lv);const chx=Math.round(px)+(s.width>>1)+[8,10,12][t]+3,chy=Math.round(py)+s.height-3-[16,20,24][t]-[14,18,22][t]+2-10;for(let i=0;i<3;i++){const ph=((now/1400)+i/3)%1;ctx.fillStyle=`rgba(200,200,210,${0.55*(1-ph)})`;const r=2+ph*3;ctx.fillRect(Math.round(chx+Math.sin(ph*6+i)*2-r/2),Math.round(chy-ph*16),Math.round(r),Math.round(r))}}
+  }})}}
 
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
