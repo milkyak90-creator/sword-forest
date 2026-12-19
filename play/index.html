@@ -337,6 +337,7 @@ body.clean #stgBar{width:150px}body.clean #stgBar .sn{font-size:11px;padding:0 1
 @media (max-height:440px){#authP .abox{gap:5px;padding:10px 14px 8px}#authP .atitle{font-size:20px;padding:5px 0;margin:-10px -14px 2px}#authP .ain{padding:6px 8px;font-size:14px}#authP .abtn{padding:6px;font-size:14px}#authP .asub{font-size:13px}}
 #authP .aspin{width:28px;height:28px;margin:8px auto;border:4px solid #7a5a3a;border-top-color:#ffb030;animation:asp 0.8s linear infinite}@keyframes asp{to{transform:rotate(360deg)}}
 body.inBld #bDeco{display:none!important}
+#tbHud{position:absolute;left:96px;top:30px;display:none;flex-direction:row;gap:8px;font-size:11px;background:rgba(34,19,28,.75);border:2px solid #22131c;padding:2px 6px;pointer-events:none;z-index:5}
 #townP{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(20,10,18,.72)}
 #townP .tt{width:min(560px,95vw);box-sizing:border-box;display:flex;align-items:center;gap:10px;background:#3a2230;color:#ffd66b;font-size:18px;padding:8px 12px;border:3px solid #22131c;border-bottom:none}
 #townP .tt span:first-child{flex:1}#townP .tg{font-size:13px;color:#ffe9a8}
@@ -4875,6 +4876,39 @@ function bldNear(){if(scene!=='field'||!P||!P.town)return null;for(const b of TO
 const _findIntB=findInteract;findInteract=function(){if(scene==='field'&&hero.state!=='dead'){const k=bldNear();if(k){const n=npcList.find(q=>Math.hypot(q.x-hero.x,q.y-hero.y)<16);if(!n)return{k:'bin',b:k,l:'들어가기'}}}return _findIntB()};
 const _interactB=interact;interact=function(){const t=intTarget;if(t&&t.k==='bin'){enterBld(t.b);return}if(t&&t.k==='bnpc'){openTown();return}return _interactB()};
 const _saveB=save;save=function(){const r=_saveB.apply(this,arguments);if(bldK&&P){const[x,y]=TPLOT[bldK];P.scene='field';P.x=x;P.y=y+12;try{localStorage.setItem(SAVE_KEY,JSON.stringify(P))}catch(e){}}return r};
+
+/*town4.js*/
+/* ===== 건물 안 기능 ===== */
+function tbD(){if(!P.tb)P.tb={};return P.tb}
+function tbLeft(k){const b=tbD()[k];return b?Math.max(0,b.u-Date.now()):0}
+function tbMin(ms){return Math.ceil(ms/60000)+'분'}
+function bCost(m){return Math.max(50,Math.round(m*Math.pow(P.lv,1.5)/10)*10)}
+const bBlessMul=()=>0.10+0.01*tLv('temple'),bMealMul=()=>0.10+0.02*tLv('inn');
+const _eqPTB=eqPassive;eqPassive=function(s){_eqPTB(s);if(P&&tbLeft('bless')>0)s.atk*=1+bBlessMul()};
+const _kmTB=killMon;killMon=function(m){try{if(m&&!m._tb&&tbLeft('meal')>0){m.xp=Math.floor(m.xp*(1+bMealMul()));m._tb=1}}catch(e){}return _kmTB.apply(this,arguments)};
+function taxRate(){return tLv('hall')*40*(1+((stD().best|0)/8))}
+function taxNow(){const t=tbD();if(!t.tax)t.tax=Date.now();const h=Math.min(8,(Date.now()-t.tax)/3600000);return Math.floor(taxRate()*h)}
+function trD(){const t=tbD(),d=new Date().toDateString();if(t.trd!==d){t.trd=d;t.trn=0}return t}
+const TR_MAX=5;
+function bNpcObj(k){const id=(TOWN.find(b=>b.k===k)||{}).npc;return npcList.find(q=>q.id===id)}
+function bTalk(){const k=bldK,n=bNpcObj(k);if(!n){openTown();return}const lv=tLv(k);const up={t:'건물 업그레이드',f:()=>{closeDlg();openTown()}},no={t:'나가기'};
+ const pay=(c,fn)=>{if(P.gold<c){toast('골드 부족 ('+fmt(c)+' 필요)','#ff7070');return}P.gold-=c;fn();uiDirty=true;save()};
+ if(k==='forge'){say(n,'대장간 Lv.'+lv+' · 장비 강화·합성·분해',[{t:'강화 · 합성 · 분해',f:()=>{closeDlg();openSmith()}},up,no]);return}
+ if(k==='market'){say(n,'시장 Lv.'+lv+' · 물건 사고팔기',[{t:'물건 사기 · 팔기',f:()=>{closeDlg();shop(n,1)}},{t:'장비 상점',f:()=>{closeDlg();openShop()}},up,no]);return}
+ if(k==='library'){say(n,'도서관 Lv.'+lv+' · 스킬 연구 가능',[{t:'스킬 연구',f:()=>{closeDlg();openMenu('skill')}},up,no]);return}
+ if(k==='temple'){const c=bCost(6),l=tbLeft('bless');say(n,'신전 Lv.'+lv+' · 축복: 30분 공격력 +'+Math.round(bBlessMul()*100)+'%'+(l?' (남은 시간 '+tbMin(l)+')':''),[{t:'축복 받기 · '+fmt(c)+'G',f:()=>{closeDlg();pay(c,()=>{tbD().bless={u:Date.now()+30*60000};dirty();SFXp('lv');banner('신의 축복','30분 공격력 +'+Math.round(bBlessMul()*100)+'%');bFx('#ffe48a')})}},up,no]);return}
+ if(k==='inn'){const c=bCost(4),l=tbLeft('meal');say(n,'여관 Lv.'+lv+' · 든든한 식사: 30분 경험치 +'+Math.round(bMealMul()*100)+'%'+(l?' (남은 시간 '+tbMin(l)+')':''),[{t:'식사하기 · '+fmt(c)+'G',f:()=>{closeDlg();pay(c,()=>{tbD().meal={u:Date.now()+30*60000};const s=ST();hero.hp=s.hp;SFXp('lv');banner('든든한 식사','30분 경험치 +'+Math.round(bMealMul()*100)+'% · HP 회복');bFx('#8ae06a')})}},up,no]);return}
+ if(k==='train'){const t=trD(),c=bCost(5),xp=Math.round(xpNeed(P.lv)*(0.15+0.01*lv));say(n,'훈련장 Lv.'+lv+' · 특훈: 경험치 '+fmt(xp)+' · 오늘 '+(TR_MAX-t.trn)+'/'+TR_MAX+'회',[{t:'특훈하기 · '+fmt(c)+'G',f:()=>{closeDlg();if(t.trn>=TR_MAX){toast('오늘 특훈 끝 · 내일 다시','#ff7070');return}pay(c,()=>{t.trn++;reward({xp});SFXp('hit');banner('특훈 완료','경험치 +'+fmt(xp)+' · 남은 횟수 '+(TR_MAX-t.trn));bFx('#ff9a5a')})}},up,no]);return}
+ if(k==='hall'){const g=taxNow();say(n,'마을 회관 Lv.'+lv+' · 세금 '+fmt(Math.round(taxRate()))+'G/시간 · 최대 8시간 보관',[{t:'세금 걷기 · '+fmt(g)+'G',f:()=>{closeDlg();if(g<1){toast('아직 걷을 세금 없음','#ff7070');return}P.gold+=g;tbD().tax=Date.now();SFXp('pick');banner('세금 징수','골드 +'+fmt(g));bFx('#f2c94c');uiDirty=true;save()}},{t:'마을 관리',f:()=>{closeDlg();openTown()}},no]);return}
+ openTown()}
+function bFx(c){for(let i=0;i<16;i++)fx.push({k:'spark',x:hero.x+rand(-14,14),y:hero.y-12+rand(-12,8),t:0,l:0.6,c})}
+const _interactTB=interact;interact=function(){const t=intTarget;if(t&&t.k==='bnpc'){bTalk();return}return _interactTB()};
+/* 버프 끝나면 스탯 다시 계산 + 마을 창에 버프 표시 */
+let _tbAct='';
+const _p6TB=p6Tick;p6Tick=function(dt){_p6TB(dt);try{if(!P)return;const a=(tbLeft('bless')>0?'b':'')+(tbLeft('meal')>0?'m':'');if(a!==_tbAct){_tbAct=a;dirty();uiDirty=true}bufHud()}catch(e){}};
+function bufHud(){let el=$('tbHud');if(!el){el=document.createElement('div');el.id='tbHud';el.className='ui';const g=$('game')||document.body;g.appendChild(el)}
+ const L=[];const b=tbLeft('bless'),m=tbLeft('meal');if(b)L.push(['#ffe48a','축복 '+tbMin(b)]);if(m)L.push(['#8ae06a','식사 '+tbMin(m)]);
+ const h=L.map(x=>`<span style="color:${x[0]}">${x[1]}</span>`).join('');if(el._h!==h){el._h=h;el.innerHTML=h;el.style.display=h?'flex':'none'}}
 
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
