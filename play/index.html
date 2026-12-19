@@ -4927,7 +4927,7 @@ wImgInit();
 const HGRIP={archer:{b:{0:[61.7,89,-50,60],1:[65,87.3,-55,60],2:[63.3,90.7,-55,60],3:[63.3,87.3,-55,60],4:[66,82.7,-60,60],5:[70,81.7,-60,60],6:[68.3,81.7,-60,60],7:[71.7,79,-60,60],8:[78.3,51.7,-90,60],9:[80,55,-90,60],10:[68.3,56.7,-90,60],11:[83.3,59.3,-92,60],12:[75,66.7,-76,60],13:[75,53,-60,60]}},sword:{b:{0:[43,89,-65,58],1:[46.7,89,-65,58],2:[48.7,86,154,62],3:[50,72,147,66],4:[8.7,76,-142,50],5:[32,86,-142,50],6:[49,81,-53,61],7:[50.7,74.6,-56,58],8:[47.5,79.3,-58,63],9:[25.2,64.1,-113,63],10:[23,72,17,70],11:[58.8,68.1,-51,61],12:[25.3,71.7,17,70],13:[65.3,72.7,55,50],15:[43.9,79.7,-56,61]}}};
 // 무기 분류별 칸 각도 (활 그림 여자는 근접무기를 활처럼 세우지 않게)
 const HCAT={halberd:'pole',staff:'pole',crook:'pole',trident:'pole',bow:'bow',xbow:'bow',sling:'bow'};
-const HANG={sword:{bow:{0:-60,1:-60,2:-60,3:-60,4:-60,5:-60,6:-90,7:-90,8:-90,9:-90,10:-90,11:-90,12:-90,13:-70,15:-90}},archer:{blade:{0:60,1:58,2:58,3:58,4:65,5:65,6:65,7:65,8:-20,9:-22,10:-22,11:-22,12:75,13:70},pole:{0:-80,1:-80,2:-80,3:-80,4:-70,5:-70,6:-70,7:-70,8:-35,9:-35,10:-35,11:-35,12:-60,13:-50}}};
+const HANG={sword:{bow:{0:-60,1:-60,2:-60,3:-60,4:-60,5:-60,6:-90,7:-90,8:-90,9:-90,10:-90,11:-90,12:-90,13:-70,15:999}},archer:{blade:{0:60,1:58,2:58,3:58,4:65,5:65,6:65,7:65,8:-20,9:-22,10:-22,11:-22,12:75,13:70},pole:{0:-80,1:-80,2:-80,3:-80,4:-70,5:-70,6:-70,7:-70,8:-35,9:-35,10:-35,11:-35,12:-60,13:-50}}};
 // 무기 종류별 [잡는 위치(손잡이 끝 0 ~ 끝 1), 길이 배율, 회전 안 함]
 const HWT={axe:[.18,.72],hammer:[.18,.72],club:[.16,.68],halberd:[.38,1.2],lsword:[.12,1],bsword:[.12,1],rsword:[.12,.95],fsword:[.12,1],gsword:[.1,1.15],ssword:[.3,.9],
  staff:[.32,1.15],crook:[.32,1.15],trident:[.32,1.15],tome:[.5,.42,1],bow:[.5,1,0,.27],xbow:[.66,.7],sling:[.3,.5],dagger:[.16,.52],knife:[.16,.52],claw:[.5,.5,1],knuck:[.5,.36,1],whip:[.12,.72]};
@@ -4936,7 +4936,7 @@ for(const k in WIMG)hwImg(k);
 function heldWT(){if(!P||!P.eq)return null;const w=P.eq.weapon;if(w&&w.wt&&WIMG[w.wt])return w.wt;return P.job==='archer'?'bow':'lsword'}
 const _hsDH=hsDraw;hsDraw=function(g,j,f,x,y,face,white,alpha){_hsDH.apply(this,arguments);
  try{const OK=String(HSOUT);if(HSANY||white||!P||j!==P.job||!HGRIP[j]||!HGRIP[j][OK])return;const om=BMAP[j];const fi=om&&om[f];if(fi==null)return;const gp=HGRIP[j][OK][fi];if(!gp)return;
-  const k=heldWT();if(!k)return;const cat=HCAT[k]||'blade';const ov=HANG[j]&&HANG[j][cat];let ang=ov&&ov[fi]!=null?ov[fi]:gp[2];if(k==='xbow'&&ang<=-75)ang=-8;const mt=HSO[j]&&HSO[j][OK];const m=mt&&mt[fi];if(!m)return;const im=hwImg(k);if(!im)return;const T=HWT[k]||[.12,1];
+  const k=heldWT();if(!k)return;const cat=HCAT[k]||'blade';const ov=HANG[j]&&HANG[j][cat];let ang=ov&&ov[fi]!=null?ov[fi]:gp[2];if(ang===999)return;if(k==='xbow'&&ang<=-75)ang=-8;const mt=HSO[j]&&HSO[j][OK];const m=mt&&mt[fi];if(!m)return;const im=hwImg(k);if(!im)return;const T=HWT[k]||[.12,1];
   const S=HSZ/HSK;const lx=(gp[0]-m[3])*S,ly=y-m[2]*S+1+gp[1]*S;
   g.save();g.translate(x,0);g.scale(face,1);if(alpha!=null)g.globalAlpha*=alpha;g.translate(lx,ly);
   const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
@@ -4948,12 +4948,12 @@ const _hsDH=hsDraw;hsDraw=function(g,j,f,x,y,face,white,alpha){_hsDH.apply(this,
 /*mel.js*/
 /* ===== 무기에 맞는 공격 자세 (여자 휘두르기 4칸 · 남자 활 쏘기 4칸) ===== */
 const PSET={
- archer:{use:c=>c!=='bow',img:'assets/hero_archer_mel.png',F:{1:0,2:1,3:2,4:3,5:3},
-  M:[[0,76,129,48.7],[78,78,126,49.5],[158,76,125,48.0],[236,98,123,53.5]],
-  G:[[8.3,36.7,-120,60],[22,75,10,62],[37,88.3,70,60],[90.7,61.7,0,62]],pole:[-110,0,40,-10]},
- sword:{use:c=>c==='bow',img:'assets/hero_sword_bow.png',F:{1:1,2:2,3:1,4:2,5:2,6:3},
-  M:[[0,80,125,29.4],[82,84,124,34.8],[168,82,122,35.0],[252,64,122,30.2]],
-  G:[[72.7,54.3,-90,60],[78,54.3,-90,60],[76,54.3,-90,60],[54,81.7,-60,60]]}};
+ archer:{use:c=>c!=='bow',img:'assets/hero_archer_sw.png',F:{1:0,2:1,3:2,4:3,5:4},
+  M:[[0,63,132,34.1],[65,64,132,35.0],[131,67,127,38.1],[200,70,124,42.4],[272,73,121,44.5]],
+  G:[[53.3,88.3,130,60],[50,80,147,62],[52.3,71.7,-58,63],[13.3,53.3,-113,63],[24.7,70,17,68]],pole:[130,147,-58,-113,17]},
+ sword:{use:c=>c==='bow',img:'assets/hero_sword_bw.png',F:{1:0,2:1,3:2,4:2,5:3},
+  M:[[0,82,124,25.7],[84,83,124,26.1],[169,82,124,25.6],[253,84,124,25.9]],
+  G:[[75,51.3,-90,60],[79.3,54.7,-90,60],[78.3,53.7,-90,60],[78.7,56.3,-90,60]]}};
 const PSET2={archer:{b:PSET.archer},sword:{b:PSET.sword}};
 /* 외형별 공격 자세 */
 PSET2.archer['1']={use:c=>c!=='bow',img:'assets/hero_archer_o1mel.png',F:{1:0,2:1,3:2,4:3,5:3},M:[[0, 89, 127, 53.9], [91, 93, 123, 62.4], [186, 87, 118, 58.9], [275, 104, 121, 60.0]],G:[[23.3, 26.7, -110, 60], [85.7, 76.7, 20, 60], [75.7, 77.3, 60, 60], [97.7, 53.3, 0, 60]],pole:[-110,0,40,-10]};
@@ -4965,7 +4965,7 @@ PSET2.sword['m2']={use:c=>c==='bow',img:'assets/hero_sword_om2bow.png',F:{1:1,2:
 PSET2.sword['m3']={use:c=>c==='bow',img:'assets/hero_sword_om3bow.png',F:{1:1,2:2,3:1,4:2,5:2,6:3},M:[[0, 82, 123, 30.3], [84, 85, 122, 33.0], [171, 93, 123, 41.4], [266, 59, 125, 28.1]],G:[[76, 54, -90, 60], [78.7, 55, -90, 60], [85.7, 54, -90, 60], [50.7, 87.3, -60, 60]]};
 PSET2.sword['m4']={use:c=>c==='bow',img:'assets/hero_sword_om4bow.png',F:{1:1,2:2,3:1,4:2,5:2,6:3},M:[[0, 84, 124, 33.7], [86, 85, 122, 35.6], [173, 95, 123, 40.9], [270, 63, 125, 32.3]],G:[[77.3, 55.7, -90, 60], [79, 55.7, -90, 60], [88.7, 56.7, -90, 60], [50, 89, -60, 60]]};
 // 남녀 같은 동작: 기본 옷 근접은 4칸 휘두르기, 활은 4칸 쏘기 (원래 16칸 공격 동작 대신)
-PSET.archer.F={1:0,2:1,3:2,4:3,5:3};PSET.sword.F={1:1,3:2,2:2,4:2,5:2,6:3};
+
 const PSI={};for(const j in PSET2)for(const k in PSET2[j]){const im=new Image();im.onload=()=>{const fl=document.createElement('canvas');fl.width=im.width;fl.height=im.height;const g=fl.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#fff';g.fillRect(0,0,fl.width,fl.height);(PSI[j]=PSI[j]||{})[k]={im,fl}};im.src=PSET2[j][k].img}
 function drawHeldW(g,x,y,face,alpha,m,gp,ang,k){const im=hwImg(k);if(!im)return;const T=HWT[k]||[.12,1];const S=HSZ/HSK;const lx=(gp[0]-m[3])*S,ly=y-m[2]*S+1+gp[1]*S;
  g.save();g.translate(x,0);g.scale(face,1);if(alpha!=null)g.globalAlpha*=alpha;g.translate(lx,ly);const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
