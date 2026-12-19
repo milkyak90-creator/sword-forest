@@ -257,7 +257,7 @@ body.gatemode #quest{display:none!important}
 #sideBtns{position:absolute;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 64px);display:none;flex-direction:column;gap:4px;z-index:3}
 #sideBtns .sdb{width:50px;text-align:center;background:#3d2433;border:2px solid #22131c;box-shadow:inset 0 2px 0 #6a4058,0 2px 0 #22131c;color:#fff3dc;font-size:11px;padding:4px 0;cursor:pointer;text-shadow:1px 1px 0 #22131c}
 #sideBtns .sdb:active{transform:translateY(1px)}
-body.talk #sideBtns,body.deco #sideBtns,body.gatemode #sideBtns{display:none!important}
+body.talk #sideBtns,body.deco #sideBtns,body.gatemode #sideBtns,body:not(.clean) #sideBtns{display:none!important}
 #stgBar .sbtns{display:flex;gap:3px}#stgBar .sb{background:#3d2433;border:2px solid #22131c;color:#9a8a90;font-size:11px;padding:1px 8px;cursor:pointer}#stgBar .sb.on{color:#fff3dc;background:#a8402a;box-shadow:inset 0 2px 0 #e06a40}#stgBar .sb.sm.on{background:#3a6a8a;box-shadow:inset 0 2px 0 #6aa8d8}
 #idleL{left:8px;top:64px;width:168px;display:flex;flex-direction:column;gap:3px;z-index:3}
 #idleL .ic2{background:rgba(34,19,28,.82);border:2px solid #22131c;box-shadow:inset 0 2px 0 #5a3448;padding:2px 5px 3px;font-size:10px;color:#e8d2c0}
@@ -284,9 +284,9 @@ body.gatemode #stgBar,body.gatemode #idleL,body.gatemode #autoB,body.talk #stgBa
 @media (orientation:portrait){
  #stgBar{top:calc(env(safe-area-inset-top) + 62px);width:200px}
  #idleL{top:calc(env(safe-area-inset-top) + 124px);left:4px;width:150px}
- #autoB{left:62px;top:calc(env(safe-area-inset-top) + 300px)}
+ #autoB{left:108px;top:calc(env(safe-area-inset-top) + 300px)}
  body.idlehud #quest{top:calc(env(safe-area-inset-top) + 360px)!important;bottom:auto!important}
- #idleM{left:4px;transform:none;bottom:150px;flex-direction:column}
+ #idleM{left:4px;transform:none;bottom:150px;display:grid!important;grid-template-columns:48px 48px;gap:4px}
 }
 
 #boonP{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:20;background:rgba(10,8,20,.72)}
@@ -4582,6 +4582,11 @@ const _p6TG=p6Tick;p6Tick=function(dt){_p6TG(dt);window.__gt=(window.__gt||0)+(d
 /* 월드맵·순위·의견 버튼: 화면 가운데 말고 왼쪽 세로 줄로 */
 function sideBox(){let el=$('sideBtns');if(el)return el;el=document.createElement('div');el.id='sideBtns';el.className='hud';($('stgBar')&&$('stgBar').parentNode||document.body).appendChild(el);return el}
 const _p6TSB=p6Tick;p6Tick=function(dt){_p6TSB(dt);try{const sb=$('stgBar'),el=$('sideBtns');if(sb&&el){const d=getComputedStyle(sb).display;el.style.display=d==='none'?'none':'flex'}}catch(e){}};
+/* 화면 보기(클린) 꺼졌을 때는 월드맵·순위·의견을 성장·장비·스킬·소환 줄에 같이 */
+function imSetup(){const M=$('idleM');if(!M||$('imZone'))return;
+  for(const [id,n,ic,fn] of [['imZone','월드맵',288,()=>openZones()],['imRank','순위',87,()=>openRank()],['imFb','의견',191,()=>openFb()]]){
+    const d=document.createElement('div');d.className='im';d.id=id;const im=document.createElement('img');im.className='px';try{im.src=ICNU(ic)}catch(e){}const s=document.createElement('span');s.textContent=n;d.appendChild(im);d.appendChild(s);M.appendChild(d);onTap(d,()=>{try{ui('open')}catch(e){}fn()})}}
+const _p6TIM=p6Tick;p6Tick=function(dt){_p6TIM(dt);try{imSetup()}catch(e){}};
 
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
