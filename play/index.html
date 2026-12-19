@@ -257,6 +257,7 @@ body.gatemode #quest{display:none!important}
 #game>.ui:not(#joy):not(#joyHint),#game>.btn,#game>#envI{zoom:.8}
 @media (orientation:portrait){#game>.ui:not(#joy):not(#joyHint),#game>.btn,#game>#envI{zoom:.86}}
 #joyHint{display:none!important}
+[data-skeq]{display:none!important}
 #sideBtns{position:absolute;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 64px);display:none;flex-direction:column;gap:4px;z-index:3}
 #sideBtns .sdb{width:50px;text-align:center;background:#3d2433;border:2px solid #22131c;box-shadow:inset 0 2px 0 #6a4058,0 2px 0 #22131c;color:#fff3dc;font-size:11px;padding:4px 0;cursor:pointer;text-shadow:1px 1px 0 #22131c}
 #sideBtns .sdb:active{transform:translateY(1px)}
@@ -1202,14 +1203,14 @@ function hud(){const s=ST();
   hudBuffs();$('miniWrap').style.display=scene!=='house'?'':'none';$('bDeco').style.display=scene==='house'&&!decoMode?'flex':'none';if(decoMode)$('decoGold').textContent=fmt(P.gold);drawMini()}
 
 /* ================= 메뉴 ================= */
-const TABS=[['char','캐릭터'],['inv','인벤토리'],['eq','장비'],['skill','스킬'],['quest','퀘스트'],['mk','제작'],['col','수집'],['day','일일'],['map','지도'],['set','설정']];
+const TABS=[['char','캐릭터'],['inv','인벤토리'],['eq','장비'],['skill','스킬'],['quest','퀘스트'],['col','수집'],['day','일일'],['map','지도'],['set','설정']];
 let selItem=null,sellArm=null,resetArm=false;
 function openMenu(t){if(!P)return;ui('open');menuOpen=true;mTab=t||mTab;selItem=null;sellArm=null;$('menu').style.display='flex';hideJoy();renderMenu()}
 function closeMenu(){if(menuOpen)ui('close');menuOpen=false;$('menu').style.display='none';resetArm=false}
 function renderMenu(){$('mTabs').innerHTML=TABS.map(([k,n])=>`<div class="tab ${k===mTab?'on':''}" data-t="${k}">${n}</div>`).join('')+`<div class="ib" id="mClose"><span style="font-size:14px">X</span></div>`;
   const B=$('mBody');const s=ST();const J=JOBS[P.job];
   if(mTab==='char'){const rows=[['hp','HP',Math.round(s.hp),'+15'],['atk','공격력',Math.round(s.atk*10)/10,'+2'],['def','방어력',Math.round(s.def*10)/10,'+1.5'],['spd','이동속도',Math.round(s.spd*10)/10,'+1.5'],['crit','치명타 확률',Math.round(s.crit*1000)/10+'%','+1%'],['critd','치명타 피해',Math.round(s.critd*100)+'%','+5%']];
-    B.innerHTML=`<div class="cols"><div class="card"><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><div style="width:60px;height:60px;background:#59c135;border:2px solid #22131c;display:flex;align-items:flex-end;justify-content:center;overflow:hidden"><img class="px" src="${PORTRAIT[P.job]}" style="width:44px;height:58px;margin-bottom:-6px"></div><div style="font-size:12px;line-height:1.6"><b style="font-size:15px;color:#7a2a2a;font-weight:normal">${J.n}</b> Lv.${P.lv}<br>경험치 ${fmt(P.xp)} / ${fmt(xpNeed(P.lv))}<br>골드 ${fmt(P.gold)}</div></div>
+    B.innerHTML=`<div class="cols"><div class="card"><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><div style="width:60px;height:60px;background:#59c135;border:2px solid #22131c;display:flex;align-items:flex-end;justify-content:center;overflow:hidden"><img class="px" src="${PORTRAIT[P.job]}" style="width:60px;height:60px;object-fit:cover;image-rendering:auto"></div><div style="font-size:12px;line-height:1.6"><b style="font-size:15px;color:#7a2a2a;font-weight:normal">${J.n}</b> Lv.${P.lv}<br>경험치 ${fmt(P.xp)} / ${fmt(xpNeed(P.lv))}<br>골드 ${fmt(P.gold)}</div></div>
       <div style="font-size:12px;margin:4px 0">남은 스탯 포인트: <b style="color:#3a8a2a">${P.free}</b></div>${rows.map(r=>`<div class="srow"><span>${r[1]}</span><b>${r[2]}</b><div class="plus ${P.free>0?'':'off'}" data-pt="${r[0]}" title="${r[3]}">+</div></div>`).join('')}</div>
       <div class="card" style="font-size:12px;line-height:1.7"><b style="font-weight:normal;color:#7a2a2a">조작</b><div class="keys">이동: WASD / 방향키 · 달리기: Shift (조이스틱 끝까지)<br>공격: J 또는 Z · 회피: K 또는 X · 점프: Space<br>스킬: U, I (또는 1, 2) · 상호작용: E<br>음식 창: Q · 메뉴: Esc · 가방: B · 지도: M</div>
       <div style="margin-top:8px"><b style="font-weight:normal;color:#7a2a2a">탐험</b> ${Math.round(P.exp.filter(Boolean).length/(GX*GY)*100)}% · 보물상자 ${P.chests.length}/${chests.length}</div>
@@ -3404,7 +3405,7 @@ function skCdMul(id){return 1-0.03*(skLv(id)-1)}
 function skUpReq(nl){if(nl<=5)return null;if(nl<=7)return{2:2};if(nl<=9)return{5:2};return{6:3}}
 function skLock(id){if(NSK[id]&&NSK[id].ult&&!isAdv())return'상위 직업 전용';if(NSK[id]&&!NSK[id].ult&&P.lv<8)return'Lv.8부터';return null}
 function skTabHTML(){const D=skD(),J=JSK[P.job],pts=skPts();
-  return`<div class="card" style="margin-bottom:6px;font-size:12px">남은 스킬 포인트 <b style="color:#c0392b;font-size:15px">${pts}</b> · 레벨이 오를 때마다 1점 · 지금 직업: <b>${jobTitle()}</b><br><span style="color:#7a5a60">스킬 레벨마다 피해 +12%, 재사용 -3% · Lv.6부터는 지역 재료도 필요 · U / I 칸에 넣은 스킬만 쓸 수 있다</span></div>`+
+  return`<div class="card" style="margin-bottom:6px;font-size:12px">남은 스킬 포인트 <b style="color:#c0392b;font-size:15px">${pts}</b> · 레벨이 오를 때마다 1점 · 지금 직업: <b>${jobTitle()}</b><br><span style="color:#7a5a60">스킬 레벨마다 피해 +12%, 재사용 -3% · 스킬 4개 모두 자동 사용 (쿨타임만)</span></div>`+
   `<div class="card">${J.map(id=>{const sk=skDef(id),lv=D.lv[id]||0,lock=skLock(id),req=skUpReq(lv+1);const can=!lock&&lv<10&&pts>0&&(!req||rmHas(req));const ic=SK[id]?SKURL[id]:nsUrl(id);
     return`<div class="skc" style="${lv?'':'opacity:0.8'}"><div class="ic"><img class="px" src="${ic}" style="${lv?'':'filter:grayscale(1) brightness(0.7)'}"></div><div style="font-size:12px;line-height:1.5;flex:1"><b style="font-weight:normal;color:#7a2a2a;font-size:13px">${sk.n}</b> ${lv?'Lv.'+lv:'<span style="color:#9a8a90">미습득</span>'} · 재사용 ${(sk.cd*skCdMul(id)).toFixed(1)}초${lv?' · 피해 ×'+skLvMul(id).toFixed(2):''}<br>${sk.d}${lock?`<br><span style="color:#c0392b">${lock}</span>`:''}${!lock&&req&&lv<10?`<br><span style="color:#7a5a60">다음 레벨 재료: ${rmReqTxt(req)}</span>`:''}</div>
       <div style="display:flex;flex-direction:column;gap:3px;flex:none">${lv<10?`<div class="btnTxt ${can?'g':'off'}" data-skup="${id}">${lv?'올리기':'배우기'}</div>`:'<div class="btnTxt off">최고</div>'}${lv?`<div style="display:flex;gap:3px"><div class="btnTxt ${D.eq[0]===id?'':'g'}" data-skeq="${id}:0">U</div><div class="btnTxt ${D.eq[1]===id?'':'g'}" data-skeq="${id}:1">I</div></div>`:''}</div></div>`}).join('')}${wskRow(D)}</div>`}
@@ -4610,6 +4611,10 @@ const _autoTZ=autoTick;autoTick=function(dt){_autoTZ(dt);try{
 (function(){for(const T of [typeof SK!=='undefined'?SK:null,typeof GSK!=='undefined'?GSK:null,typeof NSK!=='undefined'?NSK:null]){if(!T)continue;for(const k in T){const d=T[k];if(d&&typeof d==='object'&&d.mp!=null){if(!d._mp0){d._mp0=d.mp;d.cd=Math.round(d.cd*1.25*10)/10}d.mp=0}}}})();
 const _p6TMP=p6Tick;p6Tick=function(dt){_p6TMP(dt);try{if(P&&hero&&hero.state!=='dead'){const s=ST();hero.mp=s.mp}}catch(e){}};
 const _p6TRF=p6Tick;p6Tick=function(dt){_p6TRF(dt);try{if(P&&P.pts&&P.pts.mp>0){P.free=(P.free||0)+P.pts.mp;P.pts.mp=0;dirty();toast('마나 스탯 포인트 반환 · 다른 능력치에 다시 투자','#ffd66b')}}catch(e){}};
+/* 스킬 레벨업: 재료 없이 스킬 포인트만 */
+skUpReq=function(){return null};
+/* 상점 장비 가격 크게 올림 (등급이 높을수록 더) */
+const _gpZ=gearPrice;gearPrice=function(a){const p=_gpZ(a);if(!a||a.kind==='nade'||a.kind==='med')return p;return Math.round(p*[10,12,20,30,50][a.g||0]/10)*10};
 
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
