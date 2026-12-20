@@ -5418,7 +5418,7 @@ let _pPX=0,_pPY=0,_pMv=0;
 const _drawPetI=drawPet;drawPet=function(ox,oy){const D=P.pets;if(!D||D.eq==null||!D.own[D.eq]||scene==='house'||scene==='mine')return;const id=D.eq;const im=petImg(id);if(!im)return _drawPetI(ox,oy);
  const p=D.own[id];const mv=Math.hypot(pet.x-_pPX,pet.y-_pPY);_pPX=pet.x;_pPY=pet.y;_pMv=mv>0.15?0.2:Math.max(0,_pMv-0.016);
  const fw=im.naturalWidth/6,fh=im.naturalHeight;const fi=_pMv>0?2+Math.floor(pet.t*10)%4:Math.floor(pet.t*2.5)%2;
- const h=Math.round(22*(1+0.15*(p.evo||0))),w=Math.round(h*fw/fh);const x=Math.round(pet.x-ox),y=Math.round(pet.y-oy);const bob=_pMv>0?0:Math.round(Math.sin(pet.t*4)*0.6);
+ const h=Math.round(14*(1+0.12*(p.evo||0))),w=Math.round(h*fw/fh);const x=Math.round(pet.x-ox),y=Math.round(pet.y-oy);const bob=_pMv>0?0:Math.round(Math.sin(pet.t*4)*0.6);
  shadowE(x,y,Math.round(w*0.55));ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x,0);ctx.scale(pet.face||1,1);ctx.drawImage(im,fi*fw,0,fw,fh,-Math.round(w/2),y-h+bob,w,h);ctx.restore();
  if(p.evo||PETS[id].g>=3){if(Math.random()<0.1)fx.push({k:'p',x:pet.x+rand(-5,5),y:pet.y-rand(2,h),vx:0,vy:-12,t:0,l:0.6,c:GR[PETS[id].g+1]?GR[PETS[id].g+1].c:'#ffd040'})}
  if(D.cd<=0&&Math.floor(pet.t*2)%4===0){ctx.fillStyle='#9aff6a';ctx.fillRect(x-1,y-h-4+bob,2,2)}};
