@@ -5357,8 +5357,9 @@ fixOldWpns=function(){if(!P)return 0;let c=0;for(const s in P.eq)if(isOldWpn(P.e
 const ATT_GEM=[20,20,30,20,20,30,100];ATT_RW.forEach((r,i)=>r.gem=ATT_GEM[i]);
 const _attDescG=attDesc;attDesc=function(r){return _attDescG(r)+(r.gem?'<br>보석 '+r.gem:'')};
 const _giveAttG=giveAtt;giveAtt=function(r){_giveAttG(r);if(r.gem){P.gem=(P.gem||0)+r.gem;toast('출석 보석 +'+r.gem,'#7ae8ff')}};
-const _killMonG=killMon;killMon=function(m){const was=m&&!m.dead;const r=_killMonG.apply(this,arguments);try{if(was&&P&&isCombat()){let n=0;if(m.boss||m.fb)n=3;else if(m.elite)n=Math.random()<0.25?1:0;else n=Math.random()<0.02?1:0;
- if(n){P.gem=(P.gem||0)+n;nums.push&&gemPop(m,n)}}}catch(e){}return r};
+const _killMonG=killMon;killMon=function(m){const was=m&&!m.dead;const r=_killMonG.apply(this,arguments);try{if(was&&P&&isCombat()){let n=0;if(m.boss||m.fb)n=3;else if(m.elite)n=Math.random()<0.1?1:0;else n=Math.random()<0.004?1:0;
+ const HG=P.hgem=P.hgem&&P.hgem.d===dayKey()?P.hgem:{d:dayKey(),n:0};n=Math.min(n,Math.max(0,60-HG.n));
+ if(n){HG.n+=n;P.gem=(P.gem||0)+n;nums.push&&gemPop(m,n)}}}catch(e){}return r};
 function gemPop(m,n){try{fx.push({k:'ring',x:m.x,y:m.y-10,r:10,t:0,l:0.35,c:'#7ae8ff'});for(let i=0;i<8;i++)fx.push({k:'p',x:m.x,y:m.y-10,vx:rand(-50,50),vy:rand(-90,-30),t:0,l:0.5,c:i%2?'#7ae8ff':'#ffffff',g:1});toast('보석 +'+n,'#7ae8ff');uiDirty=true}catch(e){}}
 
 /*sumfx.js*/
@@ -5497,7 +5498,7 @@ const PKG=[
  {id:'passp',n:'시즌 패스 (유료)',w:9900,hide:1,d:'',g:{pass:1}}];
 const GROW_LV=[10,20,30,40,50];
 const LOOK_GEM={1:300,2:600,3:1200,4:2500};
-const PASS_MAX=30,PASS_XP=100;
+const PASS_MAX=30,PASS_XP=100,PASS_DAY=150;
 function passD(){const M=monD(),S=seasonKey();if(M.pass.s!==S){M.pass={s:S,xp:0,paid:0,f:{},p:{}}}return M.pass}
 function passLv(){return Math.min(PASS_MAX,Math.floor(passD().xp/PASS_XP))}
 function passRw(i,paid){if(!paid){if(i===PASS_MAX)return{eq:['weapon',3],t:'영웅 무기'};if(i%5===0)return{gem:30,t:'보석 30'};return{goldLv:300,t:'골드'}}
@@ -5542,7 +5543,7 @@ function adWatch(id){if(adLeft(id)<=0){err('오늘은 다 봤다');return}const 
 const _lookOwnC=lookOwn;lookOwn=function(t){return _lookOwnC(t)||!!(P&&P.mon&&P.mon.look&&P.mon.look[t])};
 function lookBuy(t){const M=monD();if(lookOwn(t)){err('이미 가진 외형');return}const c=LOOK_GEM[t];if((P.gem||0)<c){err('보석이 부족하다');return}P.gem-=c;M.look[t]=1;save();toast(LOOKS[t].n+' 외형 개방','#c07ae0');try{SFXp('lv')}catch(e){}renderCash()}
 /* 패스 경험치 */
-const _killMonP=killMon;killMon=function(m){const was=m&&!m.dead;const r=_killMonP.apply(this,arguments);try{if(was&&P&&isCombat()){const D=passD();D.xp=Math.min(PASS_MAX*PASS_XP,D.xp+((m.boss||m.fb)?20:m.elite?3:1))}}catch(e){}return r};
+const _killMonP=killMon;killMon=function(m){const was=m&&!m.dead;const r=_killMonP.apply(this,arguments);try{if(was&&P&&isCombat()){const D=passD();if(D.d!==dayKey()){D.d=dayKey();D.dn=0}const add=Math.min((m.boss||m.fb)?20:m.elite?3:1,PASS_DAY-D.dn);if(add>0){D.dn+=add;D.xp=Math.min(PASS_MAX*PASS_XP,D.xp+add)}}}catch(e){}return r};
 /* 화면 */
 let cashUI=false,cashTab='gem';
 (function(){const st=document.createElement('style');st.textContent=`
@@ -5578,7 +5579,7 @@ function renderCash(){if(!cashUI)return;const M=monD();$('shopTitle').textConten
    const ic={noads:cashIco(191)}[p.id]||gi;
    return`<div class="cpk"><div class="ci">${p.id==='legend'?'<canvas data-lc="4" style="width:32px;height:38px"></canvas>':`<img src="${ic}">`}</div><div class="ct"><b>${p.n}</b><span>${p.d}${p.id==='monthly'&&mLeft?` · 남은 ${mLeft}일`:''}</span></div>${extra}<div class="btnTxt ${bought?'off':'g'}" data-cb="${p.id}">${bought?'구매함':KRW(p.w)}</div></div>`}).join('')}
  else if(cashTab==='pass'){const D=passD(),lv=passLv();const pct=lv>=PASS_MAX?100:(D.xp%PASS_XP)/PASS_XP*100;
-  h+=`<div class="cpk"><div class="ct"><b>시즌 패스 · ${D.s.split('-')[1]}월 시즌</b><span>몬스터 처치로 패스 경험치 · 보스 +20 · 한 달마다 새 시즌</span><div class="cpbar"><i style="width:${pct}%"></i></div><span>패스 Lv.${lv} / ${PASS_MAX}</span></div>${D.paid?'<div class="btnTxt off">유료 패스 사용 중</div>':`<div class="btnTxt g" data-cb="passp">유료 열기 ${KRW(9900)}</div>`}</div>`;
+  h+=`<div class="cpk"><div class="ct"><b>시즌 패스 · ${D.s.split('-')[1]}월 시즌</b><span>몬스터 처치로 패스 경험치 · 보스 +20 · 하루 최대 ${PASS_DAY} (오늘 ${D.d===dayKey()?D.dn:0}) · 한 달마다 새 시즌</span><div class="cpbar"><i style="width:${pct}%"></i></div><span>패스 Lv.${lv} / ${PASS_MAX}</span></div>${D.paid?'<div class="btnTxt off">유료 패스 사용 중</div>':`<div class="btnTxt g" data-cb="passp">유료 열기 ${KRW(9900)}</div>`}</div>`;
   h+=`<div class="cps">`+Array.from({length:PASS_MAX},(_,k)=>{const i=k+1;const f=passRw(i,0),pr=passRw(i,1);const fc=D.f[i]?'got':lv>=i?'can':'',pc=D.p[i]?'got':!D.paid?'lk':lv>=i?'can':'';
    return`<div class="cpc"><div class="lv">${i}</div><div class="r ${fc}" data-cp="f${i}">무료<br>${f.t}</div><div class="r ${pc}" data-cp="p${i}" style="color:#7a3a9a">유료<br>${pr.t}</div></div>`}).join('')+`</div><div style="font-size:11px;color:#7a5a60">노란 칸을 누르면 받는다</div>`}
  else if(cashTab==='look'){h+=LOOKS.filter(o=>o.t>0).map(o=>{const own=lookOwn(o.t),art=lookArt(o.t);return`<div class="cpk"><div class="ci"><canvas data-lc="${o.t}" style="width:32px;height:38px"></canvas></div><div class="ct"><b>${o.n} 외형</b><span>${own?'가지고 있다 · 프로필 눌러서 바꾸기':o.g+' 또는 보석으로 바로 개방'}</span></div><div class="btnTxt ${own||!art?'off':(P.gem||0)>=LOOK_GEM[o.t]?'g':'off'}" data-cl2="${o.t}">${own?'보유':!art?'준비 중':'보석 '+LOOK_GEM[o.t]}</div></div>`}).join('')+`<div style="font-size:11px;color:#7a5a60">외형만 바뀌고 능력치는 그대로</div>`}
