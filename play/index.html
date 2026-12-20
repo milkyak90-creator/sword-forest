@@ -5419,7 +5419,7 @@ const _drawPetI=drawPet;drawPet=function(ox,oy){const D=P.pets;if(!D||D.eq==null
  const p=D.own[id];const mv=Math.hypot(pet.x-_pPX,pet.y-_pPY);_pPX=pet.x;_pPY=pet.y;_pMv=mv>0.15?0.2:Math.max(0,_pMv-0.016);
  const fw=im.naturalWidth/6,fh=im.naturalHeight;const fi=_pMv>0?2+Math.floor(pet.t*10)%4:Math.floor(pet.t*2.5)%2;
  const h=Math.round(14*(1+0.12*(p.evo||0))),w=Math.round(h*fw/fh);const x=Math.round(pet.x-ox),y=Math.round(pet.y-oy);const bob=_pMv>0?0:Math.round(Math.sin(pet.t*4)*0.6);
- shadowE(x,y,Math.round(w*0.55));ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x,0);ctx.scale(pet.face||1,1);ctx.drawImage(im,fi*fw,0,fw,fh,-Math.round(w/2),y-h+bob,w,h);ctx.restore();
+ shadowE(x,y,Math.round(w*0.55));ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x,y-h/2+bob);ctx.scale(pet.face||1,1);if(pet.spin)ctx.rotate(pet.spin);else if(pet.tilt)ctx.rotate(pet.tilt*(pet.face||1));ctx.drawImage(im,fi*fw,0,fw,fh,-Math.round(w/2),-Math.round(h/2),w,h);ctx.restore();
  if(p.evo||PETS[id].g>=3){if(Math.random()<0.1)fx.push({k:'p',x:pet.x+rand(-5,5),y:pet.y-rand(2,h),vx:0,vy:-12,t:0,l:0.6,c:GR[PETS[id].g+1]?GR[PETS[id].g+1].c:'#ffd040'})}
  if(D.cd<=0&&Math.floor(pet.t*2)%4===0){ctx.fillStyle='#9aff6a';ctx.fillRect(x-1,y-h-4+bob,2,2)}};
 const _petIconI=petIcon;petIcon=function(i,sil){const im=petImg(i);if(!im)return _petIconI(i,sil);const k=i+(sil?'s':'')+'n';if(PIC[k])return PIC[k];
@@ -5428,22 +5428,46 @@ const _petIconI=petIcon;petIcon=function(i,sil){const im=petImg(i);if(!im)return
 /*petimg-end*/
 
 /*petatk.js*/
-/* 펫: 옆에 바짝 붙고 · 스스로 공격 */
-let petAtkT=0.6;pet.atk=null;
-const _petTickA=petTick;petTick=function(dt){const D=P&&P.pets;if(!D||D.eq==null||!D.own[D.eq])return _petTickA(dt);const id=D.eq,role=PETS[id].role;
+/* 펫: 옆에 바짝 붙고 · 종류마다 다르게 공격 (몸통 박치기 / 물기 / 쪼기 / 불 뿜기) */
+const PSTYLE={0:'peck',1:'ram',2:'ram',3:'peck',4:'ram',5:'roll',6:'bite',7:'bite',8:'bite',9:'ram',10:'breath',11:'bite'};
+const PBITE={6:'#ff9ad0',8:'#7ae8ff',7:'#ffffff',11:'#9af0ff'};
+let petAtkT=0.6;pet.atk=null;pet.tilt=0;pet.spin=0;let PFX=[];
+function pfx(o){PFX.push(Object.assign({t:0},o))}
+function petHit(m,mul,o){const id=P.pets.eq,role=PETS[id].role;const s=SKCTX;SKCTX='pet';hitMon(m,mul*(role==='atk'?1.6:1)*petPow(id),o||{kb:2,fx:pet.x,fy:pet.y});SKCTX=s}
+const _petTickA=petTick;petTick=function(dt){const D=P&&P.pets;if(!D||D.eq==null||!D.own[D.eq])return _petTickA(dt);const id=D.eq,role=PETS[id].role,sty=PSTYLE[id]||'bite';
+ for(const f of PFX)f.t+=dt;PFX=PFX.filter(f=>f.t<f.l);pet.tilt*=Math.max(0,1-dt*10);
  if(pet.atk&&!pet.dash){p2Tick(dt);pet.t+=dt;D.cd=Math.max(0,(D.cd||0)-dt);const a=pet.atk;a.t+=dt;const m=a.m;
-  if(!m||m.dead||a.t>0.8||Math.hypot(hero.x-pet.x,hero.y-pet.y)>120){pet.atk=null;return}
-  const dx=m.x-pet.x,dy=m.y-pet.y,dd=Math.hypot(dx,dy);pet.face=dx>0?1:-1;
-  if(!a.hit){if(dd>10){const sp=220;pet.x+=dx/dd*sp*dt;pet.y+=dy/dd*sp*dt;pet.walk+=dt}else{a.hit=1;a.ht=a.t;const o=SKCTX;SKCTX='pet';hitMon(m,(role==='atk'?0.9:0.5)*petPow(id),{kb:2,fx:pet.x,fy:pet.y});SKCTX=o;
-    const hy=m.y-(m.sp?m.sp.h*m.sc/2:8);wif({k:'star',x:(pet.x+m.x)/2,y:hy,s:7,n:5,rot:Math.random()*6,c:'#ffe8a0',l:0.14,ol:1});try{SFXp('hit')}catch(e){}}}
-  else if(a.t-a.ht>0.12)pet.atk=null;return}
- const tx0=hero.x,ty0=hero.y;
+  if(!m||m.dead||a.t>1.2||Math.hypot(hero.x-pet.x,hero.y-pet.y)>130){pet.atk=null;pet.spin=0;return}
+  const dx=m.x-pet.x,dy=m.y-pet.y,dd=Math.hypot(dx,dy)||1;const hy=m.y-(m.sp?m.sp.h*m.sc/2:8);if(!a.hit)pet.face=dx>0?1:-1;
+  if(sty==='breath'){ /* 거리 두고 입에서 불 뿜기 */
+   if(dd>34&&!a.fire){pet.x+=dx/dd*150*dt;pet.y+=dy/dd*150*dt;pet.walk+=dt}else{a.fire=(a.fire||0)+dt;const mx=pet.x+pet.face*6,my=pet.y-9;
+    for(let i=0;i<3;i++){const sp=rand(90,150),an=Math.atan2(hy-my,m.x-mx)+rand(-0.25,0.25);fx.push({k:'p',x:mx,y:my,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,t:0,l:rand(0.18,0.3),c:Math.random()<0.5?'#ffb040':Math.random()<0.5?'#ff5020':'#ffe080'})}
+    a.tk=(a.tk||0)-dt;if(a.tk<=0){a.tk=0.12;petHit(m,0.22,{kb:0.5,fx:pet.x,fy:pet.y})}if(a.fire>0.5){pet.atk=null}}return}
+  if(sty==='ram'||sty==='roll'){ /* 뒤로 살짝 물러났다가 몸통 박치기 */
+   if(!a.ph){a.ph=1;a.bx=pet.x-dx/dd*8;a.by=pet.y-dy/dd*8}
+   if(a.ph===1){pet.x+=(a.bx-pet.x)*Math.min(1,dt*14);pet.y+=(a.by-pet.y)*Math.min(1,dt*14);pet.tilt=-0.25*pet.face;if(sty==='roll')pet.spin+=dt*10;if(a.t>0.15)a.ph=2;return}
+   if(a.ph===2){const sp=330;pet.x+=dx/dd*sp*dt;pet.y+=dy/dd*sp*dt;pet.walk+=dt;pet.tilt=0.35*pet.face;if(sty==='roll')pet.spin+=dt*30;
+    if(Math.random()<dt*40)fx.push({k:'p',x:pet.x-pet.face*5,y:pet.y-2,vx:-pet.face*30,vy:rand(-15,-5),t:0,l:0.25,c:'#d8c090'});
+    if(dd<9){a.ph=3;a.ht=a.t;petHit(m,sty==='roll'?0.75:0.65,{kb:6,fx:pet.x,fy:pet.y});wif({k:'star',x:(pet.x+m.x)/2,y:hy+3,s:9,n:6,rot:Math.random()*6,c:'#fff0c0',l:0.16,ol:1});boomFx(m.x,m.y,0.25,'dust');shake=Math.max(shake,0.6);
+     if(sty==='roll')for(let i=0;i<6;i++)fx.push({k:'p',x:m.x,y:hy,vx:rand(-70,70),vy:rand(-70,-10),t:0,l:0.3,c:'#a07040'});try{SFXp('heavy')}catch(e){}pet.x-=dx/dd*6;pet.y-=dy/dd*6}return}
+   if(a.t-a.ht>0.18){pet.atk=null;pet.spin=0}return}
+  /* 물기 · 쪼기 */
+  if(!a.hit){if(dd>11){pet.x+=dx/dd*230*dt;pet.y+=dy/dd*230*dt;pet.walk+=dt}else{a.hit=1;a.ht=a.t;pet.tilt=(sty==='peck'?0.5:0.2)*pet.face;
+    const cx=pet.x+pet.face*7,cy=hy;if(sty==='peck'){petHit(m,0.5);for(let i=0;i<2;i++)setTimeout(()=>{if(!m.dead){petHit(m,0.25,{kb:0.5,fx:pet.x,fy:pet.y});pfx({k:'peck',x:m.x-pet.face*3,y:hy+rand(-3,3),f:pet.face,l:0.12})}},120*(i+1));pfx({k:'peck',x:m.x-pet.face*3,y:hy,f:pet.face,l:0.12});try{SFXp('hit')}catch(e){}}
+    else{petHit(m,0.8,{kb:2.5,fx:pet.x,fy:pet.y});pfx({k:'bite',x:(pet.x+m.x)/2+pet.face*3,y:hy,f:pet.face,c:PBITE[id]||'#ffffff',l:0.28});if(id===8){m.stun=Math.max(m.stun||0,m.boss||m.fb?0:0.3);for(let k=0;k<2;k++)fx.push({k:'zap',x:m.x,y:hy,a:Math.random()*6,len:14,t:0,l:0.15,seed:k,c:'#7ae8ff'})}try{SFXp('hit')}catch(e){}}}}
+  else if(a.t-a.ht>(sty==='peck'?0.36:0.2))pet.atk=null;return}
  _petTickA(dt);
  if(pet.dash)return;
- /* 옆에 붙기: 영웅 바로 옆 (뒤로 9px), 멀면 빠르게 */
  const tx=hero.x-hero.face*9,ty=hero.y+2;const dx=tx-pet.x,dy=ty-pet.y,dd=Math.hypot(dx,dy);
  if(dd>70){pet.x=tx;pet.y=ty}else if(dd>2){const k=Math.min(1,dt*10);pet.x+=dx*k;pet.y+=dy*k}
- if(!isCombat())return;petAtkT-=dt;if(petAtkT<=0){const m=nearest(hero.x,hero.y,55);if(m){pet.atk={m,t:0,hit:0};petAtkT=role==='atk'?0.8:1.3}else petAtkT=0.2}};
+ if(!isCombat())return;petAtkT-=dt;if(petAtkT<=0){const m=nearest(hero.x,hero.y,sty==='breath'?75:55);if(m){pet.atk={m,t:0,hit:0};petAtkT=(role==='atk'?0.9:1.3)}else petAtkT=0.2}};
+function drawPFX(ox,oy){for(const f of PFX){const x=Math.round(f.x-ox),y=Math.round(f.y-oy),p=f.t/f.l;ctx.save();ctx.translate(x,y);ctx.scale(f.f||1,1);ctx.imageSmoothingEnabled=false;
+ if(f.k==='bite'){const o=Math.max(0,1-p*3)*7;ctx.globalAlpha=p<0.6?1:1-(p-0.6)/0.4;ctx.fillStyle='#22131c';ctx.fillRect(-8,-o-4,16,3);ctx.fillRect(-8,o+1,16,3);ctx.fillStyle=f.c;
+  for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(-7+i*4,-o-2);ctx.lineTo(-5+i*4,-o+3);ctx.lineTo(-3+i*4,-o-2);ctx.fill();ctx.beginPath();ctx.moveTo(-7+i*4,o+2);ctx.lineTo(-5+i*4,o-3);ctx.lineTo(-3+i*4,o+2);ctx.fill()}
+  if(p>0.3&&p<0.7){ctx.fillStyle='#fff';ctx.globalAlpha=0.8;ctx.fillRect(-2,-1,4,2)}}
+ else if(f.k==='peck'){ctx.globalAlpha=1-p;ctx.fillStyle='#ffe080';ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(4,-2);ctx.lineTo(4,2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(3,-3,2,6)}
+ ctx.restore()}}
+const _dWPJp=drawWPJ;drawWPJ=function(ox,oy){_dWPJp(ox,oy);try{drawPFX(ox,oy)}catch(e){}};
 /*petatk-end*/
 
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
