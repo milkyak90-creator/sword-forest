@@ -5208,7 +5208,7 @@ const _hurtW2=hurtHero;hurtHero=function(d,sx,sy,o){const st=hero.state,an=hero.
 
 /*vfx.js*/
 /* ===== 사용자 그림 스킬 이펙트 ===== */
-const VFXI={axe2:[188,184],axe_spin:[188,184],axe_slam:[201,147],axe_cry:[206,176],ham_wave:[205,177],ham_throw:[183,172,5],ham_skin:[181,173],club_rush:[189,173],club_hr:[207,195],club_quake:[199,153],club_rage:[184,178],hal_swirl:[191,189],hal_dash:[200,123],hal_disc:[183,185],hal_thrust:[203,182],ls_flash:[213,122],ls_cross:[192,192],ls_wave:[163,168],ls_dance:[211,187],bs_split:[209,136],bs_spin:[193,191],bs_giant:[213,214],axe3:[336,324],rs_stab:[356,312],rs_drain:[375,347],rs_burst:[391,392],rs_storm:[384,354],fs_slash:[392,329],fs_ring:[369,370],fs_wave:[344,301],fs_volcano:[396,358],gs_spin:[394,390],gs_wave:[302,330],gs_rain:[402,420],gs_armor:[355,364],ss_guard:[352,364],ss_blink:[340,329],ss_fan:[397,284],ss_rush:[397,388],st_orb:[405,321],st_blast:[378,353],st_beam:[410,224],st_ice:[389,326],ck_heal:[318,395],ck_vine:[371,348],ck_petal:[371,352],ck_spore:[368,335],tr_thrust:[216,217],tr_wave:[420,390],tr_bolt:[365,410],tm_orbit:[341,249],tm_pillar:[420,410],tm_bullet:[289,153],tm_dome:[355,301],bw_aim:[366,261],bw_multi:[279,375],bw_rain:[382,376],bw_back:[390,299]};const VFXIM={};
+const VFXI={axe2:[188,184],axe_spin:[188,184],axe_slam:[201,147],axe_cry:[206,176],ham_wave:[205,177],ham_throw:[183,172,5],ham_skin:[181,173],club_rush:[189,173],club_hr:[207,195],club_quake:[199,153],club_rage:[184,178],hal_swirl:[191,189],hal_dash:[200,123],hal_disc:[183,185],hal_thrust:[203,182],ls_flash:[213,122],ls_cross:[192,192],ls_wave:[163,168],ls_dance:[211,187],bs_split:[209,136],bs_spin:[193,191],bs_giant:[213,214],axe3:[336,324],rs_stab:[356,312],rs_drain:[375,347],rs_burst:[391,392],rs_storm:[384,354],fs_slash:[392,329],fs_ring:[369,370],fs_wave:[344,301],fs_volcano:[396,358],gs_spin:[394,390],gs_wave:[302,330],gs_rain:[402,420],gs_armor:[355,364],ss_guard:[352,364],ss_blink:[340,329],ss_fan:[397,284],ss_rush:[397,388],st_orb:[405,321],st_blast:[378,353],st_beam:[410,224],st_ice:[389,326],ck_heal:[318,395],ck_vine:[371,348],ck_petal:[371,352],ck_spore:[368,335],tr_thrust:[216,217],tr_wave:[420,390],tr_bolt:[365,410],tm_orbit:[341,249],tm_pillar:[420,410],tm_bullet:[289,153],tm_dome:[355,301],bw_aim:[366,261],bw_multi:[279,375],bw_rain:[382,376],bw_back:[390,299],xb_rapid:[363,202],xb_boom:[384,327],xb_pierce:[402,228],xb_net:[365,279]};const VFXIM={};
 function vfxImg(k){if(!VFXIM[k]){const im=new Image();im.src='assets/vfx_'+k+'.png';VFXIM[k]=im}const im=VFXIM[k];return im.complete&&im.naturalWidth?im:null}
 /* 스킬별: 어떤 그림 · 언제 · 어디 · 크기(가로 월드 픽셀) · 시간 */
 const SKVFX={w_axe:{img:'axe3',proj:1,w:36,fps:18},
@@ -5267,7 +5267,12 @@ const SKVFX={w_axe:{img:'axe3',proj:1,w:36,fps:18},
  w_bow:{img:'bw_aim',at:0.55,on:'fwd',fwd:56,w:112,d:0.5,dir:1,oy:-8},
  w2_bow:{img:'bw_multi',at:0.42,on:'fwd',fwd:34,w:70,d:0.5,dir:1,oy:-8},
  w3_bow:{img:'bw_rain',each:1,w:62,d:0.7,oy:-18},
- w4_bow:{img:'bw_back',at:0.15,on:'fwd',fwd:16,w:84,d:0.6,dir:1,oy:-8}};
+ w4_bow:{img:'bw_back',at:0.15,on:'fwd',fwd:16,w:84,d:0.6,dir:1,oy:-8},
+ w_xbow:{img:'xb_rapid',at:0.08,on:'fwd',fwd:40,w:96,d:0.85,dir:1,oy:-8},
+ w2_xbow:{hit:'xb_boom',w:92,d:0.6,f0:1,oy:-4},
+ w3_xbow:{img:'xb_pierce',at:0.55,on:'fwd',fwd:62,w:124,d:0.45,dir:1,oy:-8},
+ w4_xbow:{hit:'xb_net',w:76,d:1.4,f0:2,hold:1}};
+const _wp2BoomV=wp2Boom;wp2Boom=function(p){const c=SKVFX[p.sk];if(!c||!c.hit)return _wp2BoomV(p);const f0=fx.length,w0=WIF.length;_wp2BoomV(p);fx.splice(f0);WIF.splice(w0);vfxPlay(c.hit,p.x,p.y+(c.oy||0)+8,c.w,c.d,{f0:c.f0,nh:c.hold})};
 function vfxEach(k,x,y){const c=SKVFX[k];if(c&&c.each)vfxPlay(c.img,x,y+(c.oy||0),c.w,c.d,{})}
 let VFXP=[];
 function vfxPlay(k,x,y,w,d,o){VFXP.push(Object.assign({k,x,y,w,d,t:0},o||{}))}
@@ -5279,7 +5284,7 @@ const _nSkVfx=nSkill;nSkill=function(a,p,dt){const c=SKVFX[a.k];const n0=fx.leng
 const _wpjVfx=wpjTick;wpjTick=function(dt){_wpjVfx(dt);for(const v of VFXP){v.t+=dt;if(v.follow){v.x=hero.x+v.fax*v.ff;v.y=hero.y+v.oy}}VFXP=VFXP.filter(v=>v.t<v.d)};
 const _dWPJv=drawWPJ;drawWPJ=function(ox,oy){const all=WPJ;const isV=p=>SKVFX[p.sk]&&(SKVFX[p.sk].proj||SKVFX[p.sk].hideProj);WPJ=all.filter(p=>!isV(p));try{_dWPJv(ox,oy)}finally{WPJ=all}
  for(const p of all)if(isV(p)&&SKVFX[p.sk].proj){const c=SKVFX[p.sk];const n=VFXI[c.img][2]||6;const i=c.life?Math.min(n-1,Math.floor(p.t/p.l*n)):c.fr?c.fr[0]+Math.floor(p.t*c.fps)%(c.fr[1]-c.fr[0]+1):Math.floor(p.t*c.fps)%n;drawVfxFrame(c.img,i,p.x-ox,p.y-oy+(c.oy||0),c.w,1,c.rv?Math.atan2(p.vy,p.vx):0,c.rv?0:p.vx<0)}
- for(const v of VFXP){const n=VFXI[v.k][2]||6;const i=v.hold?(v.t<0.45?Math.floor(v.t/0.45*4):v.t>v.d-0.4?Math.min(5,4+Math.floor((v.t-v.d+0.4)/0.4*2)):(v.hl?1+Math.floor(v.t*8)%3:3)):Math.min(n-1,Math.floor(v.t/v.d*n));drawVfxFrame(v.k,i,v.x-ox,v.y-oy,v.w,v.sy,v.rot,v.flip)}};
+ for(const v of VFXP){const n=VFXI[v.k][2]||6;const i=v.f0?(v.nh?Math.min(n-1,v.t<0.3?v.f0+Math.floor(v.t/0.3*2):v.t>v.d-0.3?n-1:v.f0+2):Math.min(n-1,v.f0+Math.floor(v.t/v.d*(n-v.f0)))):v.hold?(v.t<0.45?Math.floor(v.t/0.45*4):v.t>v.d-0.4?Math.min(5,4+Math.floor((v.t-v.d+0.4)/0.4*2)):(v.hl?1+Math.floor(v.t*8)%3:3)):Math.min(n-1,Math.floor(v.t/v.d*n));drawVfxFrame(v.k,i,v.x-ox,v.y-oy,v.w,v.sy,v.rot,v.flip)}};
 const _dWP2v=drawWP2;drawWP2=function(ox,oy){const all=WP2;const isV=p=>SKVFX[p.sk]&&SKVFX[p.sk].proj;WP2=all.filter(p=>!isV(p));try{_dWP2v(ox,oy)}finally{WP2=all}
  for(const p of all)if(isV(p)){const c=SKVFX[p.sk];const n=VFXI[c.img][2]||6;const i=c.life?Math.min(n-1,Math.floor(p.t/p.l*n)):c.fr?c.fr[0]+Math.floor(p.t*c.fps)%(c.fr[1]-c.fr[0]+1):Math.floor(p.t*c.fps)%n;drawVfxFrame(c.img,i,p.x-ox,p.y-oy+(c.oy||0),c.w,1,c.rv?Math.atan2(p.vy,p.vx):0,c.rv?0:p.vx<0)}};
 /*vfx-end*/
