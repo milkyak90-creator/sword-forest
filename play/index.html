@@ -5637,11 +5637,11 @@ const _updB=update;update=function(dt){_updB(dt);try{if(!P||scene==='house')retu
 /*balance.js*/
 /* 밸런스: 몬스터 체력·공격력이 레벨 12 이후 지수 → 완만한 곡선 (영웅 성장과 맞춤), 성장 비용 완화 */
 const BAL_HP=lv=>lv<=12?Math.pow(1.2,lv-1):7.43*Math.pow(1+0.11*(lv-12),2);
-const BAL_AT=lv=>lv<=12?Math.pow(1.16,lv-1):5.12*Math.pow(1+0.1*(lv-12),1.8);
+const BAL_AT=lv=>lv<=12?Math.pow(1.16,lv-1):5.12*Math.pow(1+0.1*(lv-12),2.15);
 function balMon(m){if(m&&m.type!=='box'&&(!isFinite(m.hp)||!isFinite(m.atk))){const lv=m.lv||1;const H=24*Math.pow(1.2,lv-1)*3,A=4.5*Math.pow(1.16,lv-1)*1.4;if(!isFinite(m.hp)){m.hp=m.max=H}if(!isFinite(m.atk))m.atk=A}if(!m||m.type==='box'||m.lv<=12||m._bal)return m;m._bal=1;const rh=BAL_HP(m.lv)/Math.pow(1.2,m.lv-1),ra=BAL_AT(m.lv)/Math.pow(1.16,m.lv-1);m.hp*=rh;m.max*=rh;m.atk*=ra;return m}
 const _addMonB=addMon;addMon=function(){return balMon(_addMonB.apply(this,arguments))};
 const _addDMonB=addDMon;addDMon=function(){return balMon(_addDMonB.apply(this,arguments))};
-grCost=function(k){const L=grD()[k]||0;const b={atk:60,hp:50,def:50,crit:120,critd:100}[k];return Math.round(b*Math.pow(1.085,L))};
+grCost=function(k){const L=grD()[k]||0;const b={atk:60,hp:50,def:50,crit:120,critd:100}[k];return Math.round(b*Math.pow(1.1,L))};
 /*balance-end*/
 
 /*loot.js*/
@@ -5651,6 +5651,32 @@ const _updL=update;update=function(dt){_updL(dt);try{if(!P||!isCombat()||hero.st
   if(dd<12&&d.it&&d.it.kind==='eq'&&P.inv.length>=30){const n=DIS_GET[d.it.grade]||1;if(d.it.grade<=1&&addInv({kind:'estone',t:0,n})){d.got=1}}}}catch(e){}};
 const _stClL=stClear;stClear=function(){const D=stD(),s0=D.s;_stClL.apply(this,arguments);try{const it=makeItem(SLOTS[Math.floor(Math.random()*7)],rollGrade(1,0.3),Math.max(P.lv,stLv(s0)),P.job);dropItem(hero.x+rand(-10,10),hero.y+6,it)}catch(e){}};
 /*loot-end*/
+
+/*spendhelp.js*/
+/* 보스에서 막히면 강해지는 방법 안내 · 보석으로 골드 사기 */
+let _sbPrev=null,_sbS=0,bossFails=0,_helpT=0;
+const _updH=update;update=function(dt){_updH(dt);try{if(!P)return;const D=stD();_helpT=Math.max(0,_helpT-dt);
+ if(_sbPrev&&!sboss){if(D.s===_sbS){bossFails++;if(bossFails>=2&&_helpT<=0&&!shopOpen&&!menuOpen)showHelp()}else bossFails=0}
+ if(sboss&&!_sbPrev)_sbS=D.s;_sbPrev=sboss||null}catch(e){}};
+function showHelp(){_helpT=600;const M=monD();let el=$('helpP');if(!el){el=document.createElement('div');el.id='helpP';document.body.appendChild(el);
+ const st=document.createElement('style');st.textContent=`#helpP{position:fixed;inset:0;z-index:9000;background:rgba(10,5,10,.75);display:none;align-items:center;justify-content:center}
+ #helpP .hi{width:min(330px,90vw);background:#f2e3c4;border:4px solid #22131c;box-shadow:inset 0 0 0 3px #c9a04a;padding:12px;color:#3a2230}
+ #helpP h4{margin:0 0 4px;color:#c0392b;font-size:16px}#helpP .hs{font-size:11px;color:#7a5a60;margin-bottom:8px}
+ #helpP .hr{display:flex;align-items:center;gap:8px;background:#f6e7c4;border:2px solid #22131c;padding:5px;margin-bottom:5px}#helpP .hr img{width:28px;height:28px;image-rendering:pixelated}
+ #helpP .hr div{flex:1;font-size:12px}#helpP .hr b{display:block;font-size:13px}#helpP .hx{text-align:center;margin-top:6px}`;document.head.appendChild(st)}
+ const gi=ICNU(300);const rows=[['sum','장비 소환','높은 등급 장비가 가장 크게 강해진다',gi],['grow','성장','골드로 공격력·체력 올리기',ICNU(34)],['syn','대장간 합성','같은 등급 3개로 한 등급 위 장비',((typeof hwImg==='function'&&hwImg('hammer'))||{}).src||gi]];
+ if(!M.buys.starter)rows.unshift(['starter','초보자 패키지 · '+KRW(3300),'보석 300 + 영웅 무기 · 한 번만 살 수 있다',gi]);
+ if(adLeft('sum')>0)rows.push(['ad','광고 보고 무료 소환',`오늘 ${adLeft('sum')}번 남음`,gi]);
+ el.innerHTML=`<div class="hi"><h4>보스가 너무 강하다!</h4><div class="hs">스테이지 ${stName(stD().s)} 보스에 ${bossFails}번 졌다 · 이렇게 강해지자</div>${rows.map(r=>`<div class="hr" data-h="${r[0]}"><img src="${r[3]}"><div><b>${r[1]}</b>${r[2]}</div><div class="btnTxt g" style="flex:none">가기</div></div>`).join('')}<div class="hx"><div class="btnTxt" data-h="x">닫기</div></div></div>`;
+ el.style.display='flex';el.onclick=e=>{const b=e.target.closest('[data-h]');if(!b&&e.target!==el)return;el.style.display='none';const h=b&&b.dataset.h;
+  if(h==='sum')openSum();else if(h==='grow'){try{openGrow()}catch(x){}}else if(h==='syn'){try{openSmith();smTab='syn';renderSmith()}catch(x){}}else if(h==='starter'){openCash();cashTab='pkg';renderCash()}else if(h==='ad'){openCash();cashTab='free';renderCash();adWatch('sum')}}}
+/* 보석 → 골드 상자 */
+const GOLDBOX=[{gem:100,m:1},{gem:450,m:5}];
+function goldBoxV(m){return Math.round(Math.max(5000,(8+stD().best*3)*60*3)*m)}
+const _rCashG=renderCash;renderCash=function(){_rCashG();try{if(!cashUI||cashTab!=='gem')return;const c=document.querySelector('#shopBody .sinfo');if(!c)return;const d=document.createElement('div');d.style.marginTop='8px';
+ d.innerHTML=`<b style="font-size:13px">골드 상자</b><div style="font-size:11px;color:#7a5a60;margin-bottom:4px">보석으로 골드 사기 · 진행할수록 많이 준다</div>`+GOLDBOX.map((g,i)=>`<div class="cpk"><div class="ci"><img src="${($('goldI')&&$('goldI').src)||''}"></div><div class="ct"><b>골드 ${fmt(goldBoxV(g.m))}</b><span>${i?'5배 상자 · 10% 할인':'오프라인 3시간치'}</span></div><div class="btnTxt ${(P.gem||0)>=g.gem?'g':'off'}" data-cgb="${i}">보석 ${g.gem}</div></div>`).join('');c.appendChild(d)}catch(e){}};
+const _isClickG=idleShopClick;idleShopClick=function(t){if(cashUI){const e=t.closest&&t.closest('[data-cgb]');if(e){const g=GOLDBOX[+e.dataset.cgb];if((P.gem||0)<g.gem){err('보석이 부족하다');return true}P.gem-=g.gem;const v=goldBoxV(g.m);P.gold+=v;toast('골드 +'+fmt(v),'#ffd66b');try{SFXp('quest')}catch(x){}save();renderCash();return true}}return _isClickG(t)};
+/*spendhelp-end*/
 
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
