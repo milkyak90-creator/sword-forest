@@ -3342,7 +3342,7 @@ let colTab='pet',colSel=0;
 function colTabHTML(){const tabs=`<div class="ifl">${[['pet','펫 도감'],['ride','탈것'],['mon','몬스터 도감'],['ach','탐험 업적']].map(([k,n])=>`<span class="if ${colTab===k?'on':''}" data-ct="${k}">${n}</span>`).join('')}</div>`;
   if(colTab==='pet'){const D=pD();const grid=PETS.map((s,i)=>{const own=D.own[i],seen=D.seen[i];return`<div class="cell ${colSel===i?'sel':''}" data-cp="${i}" style="--g:${own?GR[s.g+1]?GR[s.g+1].c:'#ffd040':'#5a3448'}"><img class="px" src="${petIcon(i,!seen&&!own)}">${D.eq===i?'<span class="en">함께</span>':''}${own?`<span class="c">${own.lv}</span>`:''}</div>`}).join('');
     const s=PETS[colSel],o=D.own[colSel];let det='';
-    if(!o)det=`<h4>${D.seen[colSel]?s.n:'???'}</h4><div style="color:#7a5a60">${GRN[s.g]} · ${ROLE[s.role].n}</div><div style="margin-top:6px">아직 없다.<br>${s.egg?'숨겨진 곳에서 얻는 전설 알에서만 태어난다.':'들판에서 하트가 뜬 '+MON_N[s.type]+'를 지칠 때까지 때린 뒤 가까이 가서 길들이기. 펫 알에서 나오기도 한다.'}</div>`;
+    if(!o)det=`<h4>${D.seen[colSel]?s.n:'???'}</h4><div style="color:#7a5a60">${GRN[s.g]} · ${ROLE[s.role].n}</div><div style="margin-top:6px">아직 없다.<br>${s.egg?'숨겨진 곳에서 얻는 전설 알에서만 태어난다.':'소환에서 펫 소환으로 얻는다. 펫 알에서 나오기도 한다.'}</div>`;
     else{const cap=10+s.g*5+(o.evo||0)*5;const evoOk=(o.evo||0)<2&&o.lv>=10+(o.evo||0)*10;const ec=(o.evo?2500:800)*(s.g+1);
       det=`<h4 style="color:${GR[s.g+1]?GR[s.g+1].c:'#c07a00'}">${petName(colSel)}</h4><div style="color:#7a5a60">${GRN[s.g]} · ${ROLE[s.role].n} · Lv.${o.lv}/${cap}${o.evo?' · 진화 '+o.evo+'단계':''}</div><div class="repbar"><div style="width:${Math.min(100,o.xp/petXpNeed(o.lv)*100)}%"></div></div>
         <div style="margin:4px 0">늘 켜짐: ${ROLE[s.role].p}<br>명령(펫 버튼·P 키): ${ROLE[s.role].a}<br>힘 ×${petPow(colSel).toFixed(2)}</div>
@@ -5608,6 +5608,22 @@ function cashBtnSetup(){const M=$('idleM');if(M&&!$('imCash')){const d=document.
  const gi=$('gemI');if(gi&&!gi.dataset.cash){gi.dataset.cash='1';const p=gi.closest('.plate')||gi.parentNode;if(p){p.style.cursor='pointer';onTap(p,()=>openCash())}}}
 const _p6Cash=p6Tick;p6Tick=function(dt){_p6Cash(dt);try{cashBtnSetup()}catch(e){}};
 /*cash-end*/
+
+/*autosyn.js*/
+/* 장비 자동 합성 · 펫 안내 문구 · 몬스터 길들이기 끄기 */
+function autoSynPlan(){const L=bagEq().filter(i=>!i.lock&&!(i.en>0)&&i.grade<=2);const by=[[],[],[]];for(const i of L)by[i.grade].push(i);return by}
+function autoSyn(){let made=0,spent=0;const res=[];for(let g=0;g<=2;g++){let pool=bagEq().filter(i=>!i.lock&&!(i.en>0)&&i.grade===g);
+  while(pool.length>=3){const c=SYN_COST[g];if(P.gold<c)break;const S=pool.splice(0,3);P.gold-=c;spent+=c;for(const i of S)P.inv.splice(P.inv.indexOf(i),1);
+   const it=makeItem(SLOTS[Math.floor(Math.random()*7)],g+1,Math.max(...S.map(i=>i.lv)),P.job);P.inv.push(it);made++;res.push(it)}}
+ if(!made){err(P.gold<SYN_COST[0]?'골드가 부족하다':'같은 등급 장비가 3개 이상 없다');return}
+ synSel=[];dirty();uiDirty=true;save();try{sumFxPlay(res)}catch(e){banner('자동 합성 '+made+'번',fmt(spent)+' 골드')}toast('자동 합성 '+made+'번 · 골드 '+fmt(spent),'#ffd66b');renderSmith()}
+const _rSmA=renderSmith;renderSmith=function(){_rSmA.apply(this,arguments);try{if(!smithUI||smTab!=='syn')return;const inf=document.querySelector('#shopBody .sinfo');if(!inf||inf.querySelector('[data-sauto]'))return;
+ const by=autoSynPlan();const n=by.reduce((a,b)=>a+Math.floor(b.length/3),0);const d=document.createElement('div');d.style.cssText='margin-top:8px;padding-top:6px;border-top:1px dashed #a08060';
+ d.innerHTML=`<div style="font-size:11px;color:#7a5a60;margin-bottom:4px">일반·고급·희귀 장비를 3개씩 알아서 합친다 (잠금·강화된 장비 빼고)</div><div class="btnTxt ${n?'g':'off'}" data-sauto="1">자동 합성</div>`;inf.appendChild(d)}catch(e){}};
+const _smClA=smithClick;smithClick=function(d){if(smithUI&&d.sauto){autoSyn();return true}return _smClA(d)};
+/* 펫은 동물이라 몬스터에서 길들이지 않는다 */
+maybeTame=function(){};
+const _rColP=typeof renderCol==='function'?renderCol:null;
 
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
