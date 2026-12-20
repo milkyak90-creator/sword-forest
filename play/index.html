@@ -5568,9 +5568,9 @@ let cashUI=false,cashTab='gem';
 .ad-bar{height:6px;background:#3d2433}.ad-bar i{display:block;height:100%;width:0;background:#7ae8ff}
 .ad-c{margin-top:8px;font-size:14px}.ad-c.ok{background:#5a8a3a;border:2px solid #22131c;padding:4px;cursor:pointer}`;document.head.appendChild(st)})();
 function cashIco(n){return iconsReady()?ICNU(n):''}
-function renderCash(){if(!cashUI)return;const M=monD();$('shopTitle').textContent='상점';$('shopGold').textContent=fmt(P.gold);
+function renderCash(){if(!cashUI)return;const M=monD();$('shopTitle').textContent='상점 (테스트)';$('shopGold').textContent=fmt(P.gold);
  $('shopTabs').innerHTML=[['gem','보석'],['pkg','패키지'],['pass','패스'],['look','외형'],['free','무료']].map(([k,n])=>`<div class="tab ${k===cashTab?'on':''}" data-ct="${k}">${n}</div>`).join('');
- const gi=cashIco(300);let h=`<div class="sinfo card" style="flex:1;overflow-y:auto"><div style="margin-bottom:6px">가진 보석 <img class="px" src="${gi}" style="width:16px;vertical-align:middle"> <b>${P.gem||0}</b>${SHOP_TEST?' <span style="color:#d84a4a;font-size:11px">· 테스트 결제 모드</span>':''}</div>`;
+ const gi=cashIco(300);let h=`<div class="sinfo card" style="flex:1;overflow-y:auto"><div style="margin-bottom:6px">가진 보석 <img class="px" src="${gi}" style="width:16px;vertical-align:middle"> <b>${P.gem||0}</b></div><div style="background:#3d2433;color:#ffd66b;border:2px solid #22131c;font-size:11px;padding:3px 6px;margin-bottom:6px">테스트 중 · 결제와 광고는 앱 출시 후에 진짜로 열린다${SHOP_TEST?' · 지금은 가짜 결제 모드':''}</div>`;
  if(cashTab==='gem'){h+=`<div class="cgrid">`+GEMP.map((p,i)=>`<div class="cgem" data-cb="${p.id}">${!M.first[p.id]?'<div class="c2x">첫 구매 2배</div>':''}<img src="${gi}" style="width:${26+i*5}px;height:${26+i*5}px"><b>${p.gem.toLocaleString()}</b><div class="cbt">${KRW(p.w)}</div></div>`).join('')+`</div><div style="font-size:11px;color:#7a5a60;margin-top:6px">상품마다 처음 살 때 보석 2배</div>`}
  else if(cashTab==='pkg'){const dn=dayNum();const mLeft=Math.max(0,(M.mUntil||0)-dn+1);
   h+=PKG.filter(p=>!p.hide).map(p=>{const bought=p.once&&M.buys[p.id];let extra='';
@@ -5583,7 +5583,7 @@ function renderCash(){if(!cashUI)return;const M=monD();$('shopTitle').textConten
   h+=`<div class="cps">`+Array.from({length:PASS_MAX},(_,k)=>{const i=k+1;const f=passRw(i,0),pr=passRw(i,1);const fc=D.f[i]?'got':lv>=i?'can':'',pc=D.p[i]?'got':!D.paid?'lk':lv>=i?'can':'';
    return`<div class="cpc"><div class="lv">${i}</div><div class="r ${fc}" data-cp="f${i}">무료<br>${f.t}</div><div class="r ${pc}" data-cp="p${i}" style="color:#7a3a9a">유료<br>${pr.t}</div></div>`}).join('')+`</div><div style="font-size:11px;color:#7a5a60">노란 칸을 누르면 받는다</div>`}
  else if(cashTab==='look'){h+=LOOKS.filter(o=>o.t>0).map(o=>{const own=lookOwn(o.t),art=lookArt(o.t);return`<div class="cpk"><div class="ci"><canvas data-lc="${o.t}" style="width:32px;height:38px"></canvas></div><div class="ct"><b>${o.n} 외형</b><span>${own?'가지고 있다 · 프로필 눌러서 바꾸기':o.g+' 또는 보석으로 바로 개방'}</span></div><div class="btnTxt ${own||!art?'off':(P.gem||0)>=LOOK_GEM[o.t]?'g':'off'}" data-cl2="${o.t}">${own?'보유':!art?'준비 중':'보석 '+LOOK_GEM[o.t]}</div></div>`}).join('')+`<div style="font-size:11px;color:#7a5a60">외형만 바뀌고 능력치는 그대로</div>`}
- else if(cashTab==='free'){h+=ADR.map(a=>{const l=adLeft(a.id);return`<div class="cpk"><div class="ci"><img src="${a.id==='gold'?(($('goldI')&&$('goldI').src)||gi):a.id==='pet'?petIcon(0,false):gi}"></div><div class="ct"><b>${a.n}</b><span>${M.noAds?'광고 없이 바로':'광고 보고 받기'} · 오늘 ${l}/${a.max}</span></div><div class="btnTxt ${l>0?'g':'off'}" data-ca="${a.id}">${l>0?(M.noAds?'받기':'광고 보기'):'내일 다시'}</div></div>`}).join('')}
+ else if(cashTab==='free'){h+=ADR.map(a=>{const l=adLeft(a.id);return`<div class="cpk"><div class="ci"><img src="${a.id==='gold'?(($('goldI')&&$('goldI').src)||gi):a.id==='pet'?petIcon(0,false):gi}"></div><div class="ct"><b>${a.n}</b><span>${M.noAds?'광고 없이 바로':'광고 보고 받기'} · 오늘 ${l}/${a.max}</span></div><div class="btnTxt ${l>0?'g':'off'}" data-ca="${a.id}">${l>0?(M.noAds?'받기':'광고 보기 · 테스트'):'내일 다시'}</div></div>`}).join('')}
  h+='</div>';$('shopBody').innerHTML=h;
  for(const cv of $('shopBody').querySelectorAll('canvas[data-lc]')){try{const src=lookCanvas(+cv.dataset.lc);cv.width=src.width;cv.height=src.height;cv.getContext('2d').drawImage(src,0,0)}catch(e){}}}
 function cashUIOn(){cashUI=true;sumUI=false}
@@ -5665,8 +5665,8 @@ function showHelp(){_helpT=600;const M=monD();let el=$('helpP');if(!el){el=docum
  #helpP .hr{display:flex;align-items:center;gap:8px;background:#f6e7c4;border:2px solid #22131c;padding:5px;margin-bottom:5px}#helpP .hr img{width:28px;height:28px;image-rendering:pixelated}
  #helpP .hr div{flex:1;font-size:12px}#helpP .hr b{display:block;font-size:13px}#helpP .hx{text-align:center;margin-top:6px}`;document.head.appendChild(st)}
  const gi=ICNU(300);const rows=[['sum','장비 소환','높은 등급 장비가 가장 크게 강해진다',gi],['grow','성장','골드로 공격력·체력 올리기',ICNU(34)],['syn','대장간 합성','같은 등급 3개로 한 등급 위 장비',((typeof hwImg==='function'&&hwImg('hammer'))||{}).src||gi]];
- if(!M.buys.starter)rows.unshift(['starter','초보자 패키지 · '+KRW(3300),'보석 300 + 영웅 무기 · 한 번만 살 수 있다',gi]);
- if(adLeft('sum')>0)rows.push(['ad','광고 보고 무료 소환',`오늘 ${adLeft('sum')}번 남음`,gi]);
+ if(!M.buys.starter)rows.unshift(['starter','초보자 패키지 · '+KRW(3300)+' (테스트)','보석 300 + 영웅 무기 · 결제는 앱 출시 후',gi]);
+ if(adLeft('sum')>0)rows.push(['ad','광고 보고 무료 소환 (테스트)',`오늘 ${adLeft('sum')}번 남음`,gi]);
  el.innerHTML=`<div class="hi"><h4>보스가 너무 강하다!</h4><div class="hs">스테이지 ${stName(stD().s)} 보스에 ${bossFails}번 졌다 · 이렇게 강해지자</div>${rows.map(r=>`<div class="hr" data-h="${r[0]}"><img src="${r[3]}"><div><b>${r[1]}</b>${r[2]}</div><div class="btnTxt g" style="flex:none">가기</div></div>`).join('')}<div class="hx"><div class="btnTxt" data-h="x">닫기</div></div></div>`;
  el.style.display='flex';el.onclick=e=>{const b=e.target.closest('[data-h]');if(!b&&e.target!==el)return;el.style.display='none';const h=b&&b.dataset.h;
   if(h==='sum')openSum();else if(h==='grow'){try{openGrow()}catch(x){}}else if(h==='syn'){try{openSmith();smTab='syn';renderSmith()}catch(x){}}else if(h==='starter'){openCash();cashTab='pkg';renderCash()}else if(h==='ad'){openCash();cashTab='free';renderCash();adWatch('sum')}}}
