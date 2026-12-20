@@ -5408,6 +5408,25 @@ function sumFxPlay(list){const el=document.getElementById('sumFx');if(!el||!list
   for(const t of R.t){clearTimeout(t);clearInterval(t)}R.t=[];fr(5);pt.style.opacity=.25;grid.style.opacity=1;for(let i=0;i<cards.length;i++)cards[i].classList.add('op');k=cards.length;next()}}
 const _doSumFx=doSum;doSum=function(kind){const g0=P.gem||0;_doSumFx(kind);if((P.gem||0)<g0&&sumRes&&sumRes.length){if(kind==='p1'){try{const id=P.pets&&null}catch(e){}}sumFxPlay(sumRes)}};
 
+/*petimg.js*/
+/* 펫 전용 그림 (몬스터랑 안 겹치게) */
+const PETNEW=[['아기 병아리','heal',0],['꼬마 거북이','guard',1],['솜털 토끼','heal',2],['달빛 부엉이','seek',3],['도토리 다람쥐','seek',4],['고슴도치','guard',5],['요정 고양이','heal',6],['아기 여우','atk',7],['번개 강아지','atk',8],['아기 판다','guard',9],['아기 드래곤','atk',10]];
+PETNEW.forEach(([n,r,f],i)=>{if(PETS[i]){PETS[i].n=n;PETS[i].role=r;PETS[i].img=f}});
+const PIMG={};function petImg(id){const s=PETS[id];if(!s||s.img==null)return null;const f=s.img;if(!PIMG[f]){const im=new Image();im.src='assets/pet_'+f+'.png';PIMG[f]=im;im.onload=()=>{for(const k in PIC)delete PIC[k];uiDirty=true}}const im=PIMG[f];return im.complete&&im.naturalWidth?im:null}
+for(let i=0;i<PETS.length;i++)petImg(i);
+let _pPX=0,_pPY=0,_pMv=0;
+const _drawPetI=drawPet;drawPet=function(ox,oy){const D=P.pets;if(!D||D.eq==null||!D.own[D.eq]||scene==='house'||scene==='mine')return;const id=D.eq;const im=petImg(id);if(!im)return _drawPetI(ox,oy);
+ const p=D.own[id];const mv=Math.hypot(pet.x-_pPX,pet.y-_pPY);_pPX=pet.x;_pPY=pet.y;_pMv=mv>0.15?0.2:Math.max(0,_pMv-0.016);
+ const fw=im.naturalWidth/6,fh=im.naturalHeight;const fi=_pMv>0?2+Math.floor(pet.t*10)%4:Math.floor(pet.t*2.5)%2;
+ const h=Math.round(22*(1+0.15*(p.evo||0))),w=Math.round(h*fw/fh);const x=Math.round(pet.x-ox),y=Math.round(pet.y-oy);const bob=_pMv>0?0:Math.round(Math.sin(pet.t*4)*0.6);
+ shadowE(x,y,Math.round(w*0.55));ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x,0);ctx.scale(pet.face||1,1);ctx.drawImage(im,fi*fw,0,fw,fh,-Math.round(w/2),y-h+bob,w,h);ctx.restore();
+ if(p.evo||PETS[id].g>=3){if(Math.random()<0.1)fx.push({k:'p',x:pet.x+rand(-5,5),y:pet.y-rand(2,h),vx:0,vy:-12,t:0,l:0.6,c:GR[PETS[id].g+1]?GR[PETS[id].g+1].c:'#ffd040'})}
+ if(D.cd<=0&&Math.floor(pet.t*2)%4===0){ctx.fillStyle='#9aff6a';ctx.fillRect(x-1,y-h-4+bob,2,2)}};
+const _petIconI=petIcon;petIcon=function(i,sil){const im=petImg(i);if(!im)return _petIconI(i,sil);const k=i+(sil?'s':'')+'n';if(PIC[k])return PIC[k];
+ const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');g.imageSmoothingEnabled=false;const fw=im.naturalWidth/6,fh=im.naturalHeight;const s=30/Math.max(fw,fh);g.drawImage(im,0,0,fw,fh,Math.round(16-fw*s/2),Math.round(31-fh*s),Math.round(fw*s),Math.round(fh*s));
+ if(sil){g.globalCompositeOperation='source-atop';g.fillStyle='#22131c';g.fillRect(0,0,32,32)}PIC[k]=url(c,2);return PIC[k]};
+/*petimg-end*/
+
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
 const SF_SUPA={url:'https://wfecglfvvspderspcmzp.supabase.co',key:'sb_publishable__E0lhOpWQFtWWDtG6b_b7A_w-9kPHpy'};
