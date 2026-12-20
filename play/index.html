@@ -5208,7 +5208,7 @@ const _hurtW2=hurtHero;hurtHero=function(d,sx,sy,o){const st=hero.state,an=hero.
 
 /*vfx.js*/
 /* ===== 사용자 그림 스킬 이펙트 ===== */
-const VFXI={axe2:[188,184],axe_spin:[188,184],axe_slam:[201,147],axe_cry:[206,176],ham_wave:[205,177],ham_throw:[183,172,5],ham_skin:[181,173],club_rush:[189,173],club_hr:[207,195],club_quake:[199,153],club_rage:[184,178],hal_swirl:[191,189],hal_dash:[200,123],hal_disc:[183,185],hal_thrust:[203,182],ls_flash:[213,122],ls_cross:[192,192],ls_wave:[163,168],ls_dance:[211,187],bs_split:[209,136],bs_spin:[193,191],bs_giant:[213,214],axe3:[336,324],rs_stab:[356,312],rs_drain:[375,347],rs_burst:[391,392],rs_storm:[384,354],fs_slash:[392,329],fs_ring:[369,370],fs_wave:[344,301],fs_volcano:[396,358],gs_spin:[394,390],gs_wave:[302,330],gs_rain:[402,420],gs_armor:[355,364],ss_guard:[352,364],ss_blink:[340,329],ss_fan:[397,284],ss_rush:[397,388],st_orb:[405,321],st_blast:[378,353],st_beam:[410,224],st_ice:[389,326],ck_heal:[318,395],ck_vine:[371,348],ck_petal:[371,352],ck_spore:[368,335],tr_thrust:[216,217],tr_wave:[420,390],tr_bolt:[365,410],tm_orbit:[341,249],tm_pillar:[420,410],tm_bullet:[289,153],tm_dome:[355,301],bw_aim:[366,261],bw_multi:[279,375],bw_rain:[382,376],bw_back:[390,299],xb_rapid:[363,202],xb_boom:[384,327],xb_pierce:[402,228],xb_net:[365,279],sl_scatter:[275,328],sl_big:[363,326],sl_bounce:[322,338],sl_rain:[398,345],dg_throw:[399,350],dg_shadow:[400,385],dg_poison:[372,327],dg_orbit:[322,324],kn_spin:[350,350],kn_stab:[329,275],kn_throw:[405,224],kn_crit:[412,401]};const VFXIM={};
+const VFXI={axe2:[188,184],axe_spin:[188,184],axe_slam:[201,147],axe_cry:[206,176],ham_wave:[205,177],ham_throw:[183,172,5],ham_skin:[181,173],club_rush:[189,173],club_hr:[207,195],club_quake:[199,153],club_rage:[184,178],hal_swirl:[191,189],hal_dash:[200,123],hal_disc:[183,185],hal_thrust:[203,182],ls_flash:[213,122],ls_cross:[192,192],ls_wave:[163,168],ls_dance:[211,187],bs_split:[209,136],bs_spin:[193,191],bs_giant:[213,214],axe3:[336,324],rs_stab:[356,312],rs_drain:[375,347],rs_burst:[391,392],rs_storm:[384,354],fs_slash:[392,329],fs_ring:[369,370],fs_wave:[344,301],fs_volcano:[396,358],gs_spin:[394,390],gs_wave:[302,330],gs_rain:[402,420],gs_armor:[355,364],ss_guard:[352,364],ss_blink:[340,329],ss_fan:[397,284],ss_rush:[397,388],st_orb:[405,321],st_blast:[378,353],st_beam:[410,224],st_ice:[389,326],ck_heal:[318,395],ck_vine:[371,348],ck_petal:[371,352],ck_spore:[368,335],tr_thrust:[216,217],tr_wave:[420,390],tr_bolt:[365,410],tm_orbit:[341,249],tm_pillar:[420,410],tm_bullet:[289,153],tm_dome:[355,301],bw_aim:[366,261],bw_multi:[279,375],bw_rain:[382,376],bw_back:[390,299],xb_rapid:[363,202],xb_boom:[384,327],xb_pierce:[402,228],xb_net:[365,279],sl_scatter:[275,328],sl_big:[363,326],sl_bounce:[322,338],sl_rain:[398,345],dg_throw:[399,350],dg_shadow:[400,385],dg_poison:[372,327],dg_orbit:[322,324],kn_spin:[350,350],kn_stab:[329,275],kn_throw:[405,224],kn_crit:[412,401],cl_dash:[401,245],cl_frenzy:[395,389],cl_storm:[369,328],cl_roar:[403,409]};const VFXIM={};
 function vfxImg(k){if(!VFXIM[k]){const im=new Image();im.src='assets/vfx_'+k+'.png';VFXIM[k]=im}const im=VFXIM[k];return im.complete&&im.naturalWidth?im:null}
 /* 스킬별: 어떤 그림 · 언제 · 어디 · 크기(가로 월드 픽셀) · 시간 */
 const SKVFX={w_axe:{img:'axe3',proj:1,w:36,fps:18},
@@ -5283,7 +5283,11 @@ const SKVFX={w_axe:{img:'axe3',proj:1,w:36,fps:18},
  w_knife:{img:'kn_spin',at:0.08,on:'hero',w:116,d:0.9,sy:0.8,oy:-6},
  w2_knife:{img:'kn_stab',at:0.05,on:'fwd',fwd:28,w:76,d:0.85,dir:1,oy:-8},
  w3_knife:{img:'kn_throw',at:0.38,on:'fwd',fwd:64,w:140,d:0.55,dir:1,oy:-8},
- w4_knife:{img:'kn_crit',at:0.32,on:'fwd',fwd:30,w:96,d:0.7,dir:1,oy:-8}};
+ w4_knife:{img:'kn_crit',at:0.32,on:'fwd',fwd:30,w:96,d:0.7,dir:1,oy:-8},
+ w_claw:{img:'cl_dash',at:0.01,on:'hero',ffwd:14,w:84,d:0.6,dir:1,oy:-9},
+ w2_claw:{img:'cl_frenzy',at:0.05,on:'fwd',fwd:26,w:78,d:0.9,oy:-8},
+ w3_claw:{img:'cl_storm',at:0.06,on:'hero',w:96,d:0.85,oy:-12},
+ w4_claw:{img:'cl_roar',at:0.25,on:'hero',w:110,d:0.75,sy:0.8,oy:-6}};
 const _wp2BoomV=wp2Boom;wp2Boom=function(p){const c=SKVFX[p.sk];if(!c||!c.hit)return _wp2BoomV(p);const f0=fx.length,w0=WIF.length;_wp2BoomV(p);fx.splice(f0);WIF.splice(w0);vfxPlay(c.hit,p.x,p.y+(c.oy||0)+8,c.w,c.d,{f0:c.f0,nh:c.hold})};
 function vfxEach(k,x,y){const c=SKVFX[k];if(c&&c.each)vfxPlay(c.img,x,y+(c.oy||0),c.w,c.d,{f0:c.f0})}
 let VFXP=[];
