@@ -5320,6 +5320,20 @@ const WSK_OFF=new Set(['w_hammer','w4_bsword','w4_trident']);
 skPanel=function(){if(!P)return[];const w=eqWpn&&eqWpn();if(w&&typeof GUN_SK!=='undefined'&&GUN_SK[w.gid])return GUN_SK[w.gid].slice();const D=skD();const k=(P.eq&&P.eq.weapon&&P.eq.weapon.wt)||heldWT();const S=(WSET[k]||WSET.lsword).filter(id=>!WSK_OFF.has(id));for(const id of S)if(!D.lv[id])D.lv[id]=1;return S.slice()};
 const _skLockW=skLock;skLock=function(id){if(NSK[id]&&NSK[id].wt)return null;return _skLockW(id)};
 
+/*oldwpn.js*/
+/* 옛날 무기(총·로켓·전투 단검·핏빛 세검) 없애기: 새 무기로 바꿔 주고 상점에서 뺌 */
+const OLDW_MAP={pistol:'xbow',rifle:'bow',scope:'xbow',raygun:'staff',rocket:'hammer',knife:'knife',redblade:'rsword'};
+function isOldWpn(it){return it&&it.kind==='eq'&&it.slot==='weapon'&&(it.sic!=null||!it.wt||!WT[it.wt])}
+function newFromOld(it){const want=OLDW_MAP[it.gid]||null;let n=null;for(let i=0;i<40;i++){n=makeItem('weapon',it.grade||1,it.lv||P.lv,P.job);if(!want||n.wt===want)break}
+ for(const k of['up','enh','lock','plus','star'])if(it[k]!=null)n[k]=it[k];return n}
+function fixOldWpns(){if(!P)return 0;let c=0;if(isOldWpn(P.eq.weapon)){P.eq.weapon=newFromOld(P.eq.weapon);c++}
+ if(Array.isArray(P.inv))for(let i=0;i<P.inv.length;i++)if(isOldWpn(P.inv[i])){P.inv[i]=newFromOld(P.inv[i]);c++}
+ if(c){_st=null;dirty();uiDirty=true;spKey='';save();setTimeout(()=>toast('옛날 무기 '+c+'개를 새 무기로 바꿨다','#ffd66b'),800)}return c}
+for(let i=ARMORY.length-1;i>=0;i--)if(ARMORY[i].slot==='weapon')ARMORY.splice(i,1);
+for(let i=ARM_TAB.length-1;i>=0;i--)if(ARM_TAB[i][0]==='weapon')ARM_TAB.splice(i,1);
+const _openShopOW=openShop;openShop=function(){if(shopTab==='weapon')shopTab='gear';return _openShopOW.apply(this,arguments)};
+let _owT=0;const _p6OW=p6Tick;p6Tick=function(dt){_p6OW(dt);_owT-=dt;if(_owT<=0){_owT=2;try{fixOldWpns()}catch(e){}}};
+
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
 const SF_SUPA={url:'https://wfecglfvvspderspcmzp.supabase.co',key:'sb_publishable__E0lhOpWQFtWWDtG6b_b7A_w-9kPHpy'};
