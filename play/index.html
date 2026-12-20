@@ -5314,6 +5314,12 @@ const _dWP2v=drawWP2;drawWP2=function(ox,oy){const all=WP2;const isV=p=>SKVFX[p.
 /*vfx-end*/
 
 
+/*wskonly.js*/
+/* 무기 스킬만 사용 · 그림 없는 스킬 3개 제외 */
+const WSK_OFF=new Set(['w_hammer','w4_bsword','w4_trident']);
+skPanel=function(){if(!P)return[];const w=eqWpn&&eqWpn();if(w&&typeof GUN_SK!=='undefined'&&GUN_SK[w.gid])return GUN_SK[w.gid].slice();const D=skD();const k=(P.eq&&P.eq.weapon&&P.eq.weapon.wt)||heldWT();const S=(WSET[k]||WSET.lsword).filter(id=>!WSK_OFF.has(id));for(const id of S)if(!D.lv[id])D.lv[id]=1;return S.slice()};
+const _skLockW=skLock;skLock=function(id){if(NSK[id]&&NSK[id].wt)return null;return _skLockW(id)};
+
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
 const SF_SUPA={url:'https://wfecglfvvspderspcmzp.supabase.co',key:'sb_publishable__E0lhOpWQFtWWDtG6b_b7A_w-9kPHpy'};
