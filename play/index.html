@@ -5334,6 +5334,24 @@ for(let i=ARM_TAB.length-1;i>=0;i--)if(ARM_TAB[i][0]==='weapon')ARM_TAB.splice(i
 const _openShopOW=openShop;openShop=function(){if(shopTab==='weapon')shopTab='gear';return _openShopOW.apply(this,arguments)};
 let _owT=0;const _p6OW=p6Tick;p6Tick=function(dt){_p6OW(dt);_owT-=dt;if(_owT<=0){_owT=2;try{fixOldWpns()}catch(e){}}};
 
+/*oldgear.js*/
+/* 상점 방어구도 새 장비로 · 옛날 방어구(그림 번호 sic) 새 장비로 바꾸기 */
+for(let i=ARMORY.length-1;i>=0;i--)if(ARMORY[i].slot)ARMORY.splice(i,1);
+ARMORY.unshift({id:'n_helm',slot:'helm',g:2,lv:1,nw:1,d:'튼튼한 투구'},{id:'n_armor',slot:'armor',g:2,lv:1,nw:1,d:'몸을 지켜 주는 갑옷'},{id:'n_gloves',slot:'gloves',g:2,lv:1,nw:1,d:'손을 보호하는 장갑'},
+ {id:'n_boots',slot:'boots',g:2,lv:1,nw:1,d:'발이 가벼워지는 신발'},{id:'n_neck',slot:'neck',g:2,lv:1,nw:1,d:'힘이 깃든 목걸이'},{id:'n_ring',slot:'ring',g:2,lv:1,nw:1,d:'보석이 박힌 반지'},
+ {id:'n_helm3',slot:'helm',g:3,lv:12,nw:1,d:'희귀한 투구'},{id:'n_armor3',slot:'armor',g:3,lv:12,nw:1,d:'희귀한 갑옷'},{id:'n_ring3',slot:'ring',g:3,lv:12,nw:1,d:'희귀한 반지'});
+const _NWC={};
+function nwBase(a){const k=a.id+'_'+P.lv+'_'+P.job;if(!_NWC[k]){const s=P.nextId;_NWC[k]=makeItem(a.slot,a.g,Math.max(P.lv,a.lv),P.job);P.nextId=s;a.n=_NWC[k].name}return _NWC[k]}
+const _mkGearNW=makeGear;makeGear=function(a){if(!a.nw)return _mkGearNW(a);const b=nwBase(a);const it=JSON.parse(JSON.stringify(b));if(b.id!=null)it.id=P.nextId++;it.price=Math.floor(gearPrice(a)*0.3);return it};
+const _mkPrevNW=makeGearPreview;makeGearPreview=function(a){if(!a.nw)return _mkPrevNW(a);return nwBase(a)};
+const _rShopNW=renderShop;renderShop=function(){for(const a of ARMORY)if(a.nw)nwBase(a);_rShopNW.apply(this,arguments);try{
+ document.querySelectorAll('#shopBody [data-si]').forEach(el=>{const a=ARMORY.find(x=>x.id===el.dataset.si);if(!a||!a.nw)return;const im=el.querySelector('img');if(im)im.src=iconUrl(nwBase(a))})}catch(e){}};
+isOldWpn=function(it){return it&&it.kind==='eq'&&(it.sic!=null||(it.slot==='weapon'&&(!it.wt||!WT[it.wt])))};
+const _nfoNW=newFromOld;newFromOld=function(it){if(it.slot==='weapon')return _nfoNW(it);const n=makeItem(it.slot,it.grade||1,it.lv||P.lv,P.job);for(const k of['up','enh','lock','plus','star'])if(it[k]!=null)n[k]=it[k];return n};
+fixOldWpns=function(){if(!P)return 0;let c=0;for(const s in P.eq)if(isOldWpn(P.eq[s])){P.eq[s]=newFromOld(P.eq[s]);c++}
+ if(Array.isArray(P.inv))for(let i=0;i<P.inv.length;i++)if(isOldWpn(P.inv[i])){P.inv[i]=newFromOld(P.inv[i]);c++}
+ if(c){_st=null;dirty();uiDirty=true;spKey='';save();setTimeout(()=>toast('옛날 장비 '+c+'개를 새 장비로 바꿨다','#ffd66b'),800)}return c};
+
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
 const SF_SUPA={url:'https://wfecglfvvspderspcmzp.supabase.co',key:'sb_publishable__E0lhOpWQFtWWDtG6b_b7A_w-9kPHpy'};
