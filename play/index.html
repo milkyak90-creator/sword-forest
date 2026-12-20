@@ -5476,6 +5476,139 @@ const _dWPJp=drawWPJ;drawWPJ=function(ox,oy){_dWPJp(ox,oy);try{drawPFX(ox,oy)}ca
  const b=document.getElementById('bars');if(b&&!document.getElementById('nickT')){const s=document.createElement('div');s.id='nickT';b.insertBefore(s,b.firstChild)}})();
 let _nkLast=null;const _p6NK=p6Tick;p6Tick=function(dt){_p6NK(dt);try{const n=(typeof NET!=='undefined'&&NET.nick)||'';if(n!==_nkLast){_nkLast=n;const e=document.getElementById('nickT');if(e)e.textContent=n}}catch(e){}};
 
+
+/*cash.js*/
+/* ===== 상점(현질) · 보상형 광고 =====
+   결제: 앱(구글 플레이)에서는 window.SFNative.buy(pid) 로 연결. 웹에서는 ?shoptest=1 일 때만 테스트 결제.
+   광고: 앱에서는 window.SFNative.showAd() 로 애드몹 보상형 광고. 웹에서는 테스트 광고 화면. */
+const SHOP_TEST=(()=>{try{if(/[?&]shoptest=1/.test(location.search))localStorage.setItem('sf_shoptest','1');return localStorage.getItem('sf_shoptest')==='1'}catch(e){return false}})();
+function monD(){const M=P.mon=P.mon||{};M.buys=M.buys||{};M.first=M.first||{};M.ad=M.ad||{day:'',c:{}};M.look=M.look||{};M.grow=M.grow||{};M.pass=M.pass||{s:'',xp:0,paid:0,f:{},p:{}};return M}
+function dayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function dayNum(){const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5)}
+function seasonKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)}
+const KRW=n=>'₩'+n.toLocaleString('ko-KR');
+const GEMP=[{id:'g60',gem:60,w:1200},{id:'g330',gem:330,w:5900},{id:'g700',gem:700,w:11000},{id:'g1500',gem:1500,w:22000},{id:'g4000',gem:4000,w:55000},{id:'g7800',gem:7800,w:99000}];
+const PKG=[
+ {id:'starter',n:'초보자 패키지',w:3300,once:1,d:'보석 300 · 영웅 무기 1개 · 골드 (레벨 비례)',g:{gem:300,eq:['weapon',3],goldLv:3000}},
+ {id:'noads',n:'광고 제거',w:5500,once:1,d:'광고 안 보고 무료 보상 바로 받기 · 보석 100',g:{gem:100,noAds:1}},
+ {id:'monthly',n:'월정액 · 보석 30일',w:5500,d:'바로 보석 300 · 30일 동안 매일 보석 100',g:{gem:300,monthly:30}},
+ {id:'grow',n:'성장 패키지',w:11000,once:1,d:'Lv.10·20·30·40·50 달성마다 보석 500 (총 2,500)',g:{grow:1}},
+ {id:'legend',n:'전설 외형 패키지',w:9900,once:1,d:'전설 갑옷 외형 바로 개방 · 보석 500',g:{gem:500,look:4}},
+ {id:'passp',n:'시즌 패스 (유료)',w:9900,hide:1,d:'',g:{pass:1}}];
+const GROW_LV=[10,20,30,40,50];
+const LOOK_GEM={1:300,2:600,3:1200,4:2500};
+const PASS_MAX=30,PASS_XP=100;
+function passD(){const M=monD(),S=seasonKey();if(M.pass.s!==S){M.pass={s:S,xp:0,paid:0,f:{},p:{}}}return M.pass}
+function passLv(){return Math.min(PASS_MAX,Math.floor(passD().xp/PASS_XP))}
+function passRw(i,paid){if(!paid){if(i===PASS_MAX)return{eq:['weapon',3],t:'영웅 무기'};if(i%5===0)return{gem:30,t:'보석 30'};return{goldLv:300,t:'골드'}}
+ if(i===PASS_MAX)return{eq:['weapon',4],t:'전설 무기'};if(i%10===0)return{gem:200,t:'보석 200'};if(i%5===0)return{gem:100,t:'보석 100'};return{gem:20,t:'보석 20'}}
+const ADR=[{id:'gem',n:'보석 10개',max:5,g:()=>({gem:10})},{id:'gold',n:'골드 꾸러미',max:5,g:()=>({gold:Math.max(1000,P.lv*2000)})},
+ {id:'sum',n:'장비 소환 1회 무료',max:3,g:()=>({sum:1})},{id:'pet',n:'펫 소환 1회 무료',max:1,g:()=>({psum:1})},{id:'off',n:'오프라인 보상 2배로 받기',max:3,g:()=>({off2:1})}];
+function adLeft(id){const M=monD();if(M.ad.day!==dayKey()){M.ad={day:dayKey(),c:{}}}const a=ADR.find(x=>x.id===id);return a.max-(M.ad.c[id]||0)}
+/* 보상 주기 */
+function cashGrant(g,src){const M=monD();const got=[];
+ if(g.gem){P.gem=(P.gem||0)+g.gem;got.push('보석 '+g.gem)}
+ if(g.gold){P.gold+=g.gold;got.push('골드 '+fmt(g.gold))}
+ if(g.goldLv){const v=Math.max(1000,P.lv*g.goldLv);P.gold+=v;got.push('골드 '+fmt(v))}
+ if(g.eq){const it=makeItem(g.eq[0],g.eq[1],Math.max(P.lv,stLv(stD().best)),P.job);if(P.inv.length>=30)addInv({kind:'estone',t:0,n:DIS_GET[g.eq[1]]||5});else P.inv.push(it);got.push(GR[g.eq[1]].n+' '+it.name);try{sumFxPlay([it])}catch(e){}}
+ if(g.noAds){M.noAds=1;got.push('광고 제거')}
+ if(g.monthly){const dn=dayNum();M.mUntil=Math.max(M.mUntil||0,dn-1)+g.monthly;got.push('월정액 '+g.monthly+'일')}
+ if(g.grow){M.growOn=1;got.push('성장 패키지')}
+ if(g.look){M.look[g.look]=1;got.push(LOOKS[g.look].n+' 외형')}
+ if(g.pass){passD().paid=1;got.push('유료 패스')}
+ if(g.sum){P.gem=(P.gem||0)+30;doSum('e1')}
+ if(g.psum){P.gem=(P.gem||0)+50;doSum('p1')}
+ if(g.off2){const r=offRw();if(r.gold<1){toast('쌓인 오프라인 보상이 없다');return false}offD().t=Date.now();reward({gold:r.gold*2,xp:r.xp*2});got.push('오프라인 보상 2배 · 골드 '+fmt(r.gold*2))}
+ dirty();uiDirty=true;save();if(got.length&&!g.sum&&!g.psum){toast(got.join(' · '),'#7ae8ff');try{SFXp('quest')}catch(e){}}return true}
+/* 결제 */
+function cashBuy(pid){const p=GEMP.find(x=>x.id===pid)||PKG.find(x=>x.id===pid);if(!p)return;const M=monD();
+ if(p.once&&M.buys[pid]){err('이미 산 상품');return}
+ const done=()=>{M.buys[pid]=(M.buys[pid]||0)+1;if(p.gem!=null){const dbl=!M.first[pid];M.first[pid]=1;cashGrant({gem:p.gem*(dbl?2:1)});if(dbl)banner('첫 구매 2배!','보석 '+(p.gem*2))}else cashGrant(p.g);renderCash()};
+ if(window.SFNative&&SFNative.buy){Promise.resolve(SFNative.buy(pid)).then(ok=>{if(ok)done()}).catch(()=>err('결제 실패'));return}
+ cashSheet(`<b>${p.n||('보석 '+p.gem)}</b><div class="cs-p">${KRW(p.w)}</div>`+(SHOP_TEST?`<div class="cs-n">테스트 결제 · 실제로 돈이 나가지 않는다</div><div class="cs-b"><div class="btnTxt" data-cs="no">취소</div><div class="btnTxt g" data-cs="ok">결제</div></div>`:`<div class="cs-n">결제는 앱 출시 후에 열린다</div><div class="cs-b"><div class="btnTxt g" data-cs="no">확인</div></div>`),ok=>{if(ok)done()})}
+function cashSheet(html,cb){let el=$('cashSh');if(!el){el=document.createElement('div');el.id='cashSh';document.body.appendChild(el)}el.innerHTML=`<div class="cs-in">${html}</div>`;el.style.display='flex';
+ el.onclick=e=>{const b=e.target.closest('[data-cs]');if(!b&&e.target!==el)return;el.style.display='none';cb&&cb(b&&b.dataset.cs==='ok')}}
+/* 보상형 광고 */
+function adWatch(id){if(adLeft(id)<=0){err('오늘은 다 봤다');return}const a=ADR.find(x=>x.id===id);const M=monD();
+ const give=()=>{if(cashGrant(a.g())!==false){M.ad.c[id]=(M.ad.c[id]||0)+1;save()}renderCash()};
+ if(M.noAds){give();return}
+ if(window.SFNative&&SFNative.showAd){Promise.resolve(SFNative.showAd()).then(ok=>{if(ok)give();else err('광고를 끝까지 봐야 보상')}).catch(()=>err('광고를 불러오지 못했다'));return}
+ let el=$('adSim');if(!el){el=document.createElement('div');el.id='adSim';document.body.appendChild(el)}let t=5;
+ el.innerHTML=`<div class="ad-in"><div class="ad-tag">광고</div><div class="ad-box"><img class="px" src="${ICNU(300)}"><div>광고 자리 (테스트)</div><div class="ad-s">앱에서는 진짜 광고가 나온다</div></div><div class="ad-bar"><i></i></div><div class="ad-c">5</div></div>`;el.style.display='flex';
+ const bar=el.querySelector('.ad-bar i'),c=el.querySelector('.ad-c');const iv=setInterval(()=>{t-=0.1;bar.style.width=Math.min(100,(5-t)/5*100)+'%';c.textContent=Math.max(0,Math.ceil(t));
+  if(t<=0){clearInterval(iv);c.textContent='보상 받기';c.classList.add('ok');c.onclick=()=>{el.style.display='none';give()}}},100);
+ el.querySelector('.ad-tag').onclick=null}
+/* 외형 판매 */
+const _lookOwnC=lookOwn;lookOwn=function(t){return _lookOwnC(t)||!!(P&&P.mon&&P.mon.look&&P.mon.look[t])};
+function lookBuy(t){const M=monD();if(lookOwn(t)){err('이미 가진 외형');return}const c=LOOK_GEM[t];if((P.gem||0)<c){err('보석이 부족하다');return}P.gem-=c;M.look[t]=1;save();toast(LOOKS[t].n+' 외형 개방','#c07ae0');try{SFXp('lv')}catch(e){}renderCash()}
+/* 패스 경험치 */
+const _killMonP=killMon;killMon=function(m){const was=m&&!m.dead;const r=_killMonP.apply(this,arguments);try{if(was&&P&&isCombat()){const D=passD();D.xp=Math.min(PASS_MAX*PASS_XP,D.xp+((m.boss||m.fb)?20:m.elite?3:1))}}catch(e){}return r};
+/* 화면 */
+let cashUI=false,cashTab='gem';
+(function(){const st=document.createElement('style');st.textContent=`
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cgem{background:#f6e7c4;border:3px solid #22131c;box-shadow:inset 0 0 0 2px #c9a04a;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:16px 2px 4px;position:relative;min-height:96px}
+.cgem img{image-rendering:pixelated}.cgem b{font-size:14px;color:#2a6a8a}.cgem .cbt{margin-top:4px;background:#5a8a3a;color:#fff3dc;border:2px solid #22131c;padding:2px 6px;font-size:12px}
+.cgem .c2x{position:absolute;top:-6px;right:-4px;background:#d84a4a;color:#fff;border:2px solid #22131c;font-size:10px;padding:0 3px}
+.cpk{display:flex;align-items:center;gap:8px;background:#f6e7c4;border:3px solid #22131c;box-shadow:inset 0 0 0 2px #c9a04a;padding:6px;margin-bottom:6px}
+.cpk .ci{width:40px;height:40px;background:#3d2433;border:2px solid #22131c;display:flex;align-items:center;justify-content:center;flex:none}.cpk .ci img{width:32px;height:32px;image-rendering:pixelated}
+.cpk .ct{flex:1;min-width:0}.cpk .ct b{display:block;font-size:13px}.cpk .ct span{font-size:11px;color:#6a4a50}
+.cps{display:flex;gap:3px;overflow-x:auto;padding-bottom:4px}.cpc{flex:none;width:52px;border:2px solid #22131c;background:#f6e7c4;font-size:10px;text-align:center}
+.cpc .lv{background:#3d2433;color:#ffd66b}.cpc .r{height:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-top:1px solid #c9a04a;line-height:11px;padding:1px}
+.cpc .r.can{background:#ffe9a0;cursor:pointer}.cpc .r.got{opacity:.45}.cpc .r.lk{opacity:.55;background:#d8c8a8}
+.cpbar{height:8px;background:#3d2433;border:2px solid #22131c;margin:4px 0}.cpbar i{display:block;height:100%;background:#7ae8ff}
+#cashSh,#adSim{position:fixed;inset:0;z-index:10000;background:rgba(10,5,10,.8);display:none;align-items:center;justify-content:center}
+.cs-in{background:#f2e3c4;border:4px solid #22131c;box-shadow:inset 0 0 0 3px #c9a04a;padding:14px 18px;min-width:220px;text-align:center;color:#3a2230}
+.cs-p{font-size:22px;color:#2a6a8a;margin:6px 0}.cs-n{font-size:11px;color:#7a5a60;margin-bottom:10px}.cs-b{display:flex;gap:8px;justify-content:center}
+.ad-in{width:min(320px,86vw);background:#16101a;border:4px solid #22131c;box-shadow:inset 0 0 0 2px #6a4058;padding:12px;color:#f2e3c4;text-align:center;position:relative}
+.ad-tag{position:absolute;left:8px;top:6px;background:#ffd66b;color:#22131c;font-size:10px;padding:0 4px}
+.ad-box{height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:repeating-linear-gradient(45deg,#2a1b22 0 10px,#24161d 10px 20px);margin:14px 0 8px}
+.ad-box img{width:48px;height:48px;image-rendering:pixelated}.ad-s{font-size:11px;color:#b9a68c}
+.ad-bar{height:6px;background:#3d2433}.ad-bar i{display:block;height:100%;width:0;background:#7ae8ff}
+.ad-c{margin-top:8px;font-size:14px}.ad-c.ok{background:#5a8a3a;border:2px solid #22131c;padding:4px;cursor:pointer}`;document.head.appendChild(st)})();
+function cashIco(n){return iconsReady()?ICNU(n):''}
+function renderCash(){if(!cashUI)return;const M=monD();$('shopTitle').textContent='상점';$('shopGold').textContent=fmt(P.gold);
+ $('shopTabs').innerHTML=[['gem','보석'],['pkg','패키지'],['pass','패스'],['look','외형'],['free','무료']].map(([k,n])=>`<div class="tab ${k===cashTab?'on':''}" data-ct="${k}">${n}</div>`).join('');
+ const gi=cashIco(300);let h=`<div class="sinfo card" style="flex:1;overflow-y:auto"><div style="margin-bottom:6px">가진 보석 <img class="px" src="${gi}" style="width:16px;vertical-align:middle"> <b>${P.gem||0}</b>${SHOP_TEST?' <span style="color:#d84a4a;font-size:11px">· 테스트 결제 모드</span>':''}</div>`;
+ if(cashTab==='gem'){h+=`<div class="cgrid">`+GEMP.map((p,i)=>`<div class="cgem" data-cb="${p.id}">${!M.first[p.id]?'<div class="c2x">첫 구매 2배</div>':''}<img src="${gi}" style="width:${26+i*5}px;height:${26+i*5}px"><b>${p.gem.toLocaleString()}</b><div class="cbt">${KRW(p.w)}</div></div>`).join('')+`</div><div style="font-size:11px;color:#7a5a60;margin-top:6px">상품마다 처음 살 때 보석 2배</div>`}
+ else if(cashTab==='pkg'){const dn=dayNum();const mLeft=Math.max(0,(M.mUntil||0)-dn+1);
+  h+=PKG.filter(p=>!p.hide).map(p=>{const bought=p.once&&M.buys[p.id];let extra='';
+   if(p.id==='monthly'&&mLeft>0)extra=`<div class="btnTxt ${M.mDay===dn?'off':'g'}" data-cm="1">${M.mDay===dn?'오늘 받음':'오늘 100 받기'}</div>`;
+   if(p.id==='grow'&&M.growOn){const nx=GROW_LV.find(l=>!M.grow[l]);extra=nx?`<div class="btnTxt ${P.lv>=nx?'g':'off'}" data-cg="${nx}">Lv.${nx} 받기</div>`:'<div class="btnTxt off">다 받음</div>'}
+   const ic={noads:cashIco(191)}[p.id]||gi;
+   return`<div class="cpk"><div class="ci">${p.id==='legend'?'<canvas data-lc="4" style="width:32px;height:38px"></canvas>':`<img src="${ic}">`}</div><div class="ct"><b>${p.n}</b><span>${p.d}${p.id==='monthly'&&mLeft?` · 남은 ${mLeft}일`:''}</span></div>${extra}<div class="btnTxt ${bought?'off':'g'}" data-cb="${p.id}">${bought?'구매함':KRW(p.w)}</div></div>`}).join('')}
+ else if(cashTab==='pass'){const D=passD(),lv=passLv();const pct=lv>=PASS_MAX?100:(D.xp%PASS_XP)/PASS_XP*100;
+  h+=`<div class="cpk"><div class="ct"><b>시즌 패스 · ${D.s.split('-')[1]}월 시즌</b><span>몬스터 처치로 패스 경험치 · 보스 +20 · 한 달마다 새 시즌</span><div class="cpbar"><i style="width:${pct}%"></i></div><span>패스 Lv.${lv} / ${PASS_MAX}</span></div>${D.paid?'<div class="btnTxt off">유료 패스 사용 중</div>':`<div class="btnTxt g" data-cb="passp">유료 열기 ${KRW(9900)}</div>`}</div>`;
+  h+=`<div class="cps">`+Array.from({length:PASS_MAX},(_,k)=>{const i=k+1;const f=passRw(i,0),pr=passRw(i,1);const fc=D.f[i]?'got':lv>=i?'can':'',pc=D.p[i]?'got':!D.paid?'lk':lv>=i?'can':'';
+   return`<div class="cpc"><div class="lv">${i}</div><div class="r ${fc}" data-cp="f${i}">무료<br>${f.t}</div><div class="r ${pc}" data-cp="p${i}" style="color:#7a3a9a">유료<br>${pr.t}</div></div>`}).join('')+`</div><div style="font-size:11px;color:#7a5a60">노란 칸을 누르면 받는다</div>`}
+ else if(cashTab==='look'){h+=LOOKS.filter(o=>o.t>0).map(o=>{const own=lookOwn(o.t),art=lookArt(o.t);return`<div class="cpk"><div class="ci"><canvas data-lc="${o.t}" style="width:32px;height:38px"></canvas></div><div class="ct"><b>${o.n} 외형</b><span>${own?'가지고 있다 · 프로필 눌러서 바꾸기':o.g+' 또는 보석으로 바로 개방'}</span></div><div class="btnTxt ${own||!art?'off':(P.gem||0)>=LOOK_GEM[o.t]?'g':'off'}" data-cl2="${o.t}">${own?'보유':!art?'준비 중':'보석 '+LOOK_GEM[o.t]}</div></div>`}).join('')+`<div style="font-size:11px;color:#7a5a60">외형만 바뀌고 능력치는 그대로</div>`}
+ else if(cashTab==='free'){h+=ADR.map(a=>{const l=adLeft(a.id);return`<div class="cpk"><div class="ci"><img src="${a.id==='gold'?(($('goldI')&&$('goldI').src)||gi):a.id==='pet'?petIcon(0,false):gi}"></div><div class="ct"><b>${a.n}</b><span>${M.noAds?'광고 없이 바로':'광고 보고 받기'} · 오늘 ${l}/${a.max}</span></div><div class="btnTxt ${l>0?'g':'off'}" data-ca="${a.id}">${l>0?(M.noAds?'받기':'광고 보기'):'내일 다시'}</div></div>`}).join('')}
+ h+='</div>';$('shopBody').innerHTML=h;
+ for(const cv of $('shopBody').querySelectorAll('canvas[data-lc]')){try{const src=lookCanvas(+cv.dataset.lc);cv.width=src.width;cv.height=src.height;cv.getContext('2d').drawImage(src,0,0)}catch(e){}}}
+function cashUIOn(){cashUI=true;sumUI=false}
+function openCash(){if(!P)return;closeShop();cashUI=true;shopOpen=true;hideJoy();$('shopP').style.display='flex';ui('open');renderCash()}
+const _closeShopC=closeShop;closeShop=function(){cashUI=false;return _closeShopC.apply(this,arguments)};
+const _isClickC=idleShopClick;idleShopClick=function(t){if(cashUI){const d=t.dataset||{};const c=t.closest?t:null;
+  const el=(k)=>t.closest&&t.closest('['+k+']');let e;
+  if((e=el('data-ct'))){cashTab=e.dataset.ct;ui('select');renderCash();return true}
+  if((e=el('data-cb'))){cashBuy(e.dataset.cb);return true}
+  if((e=el('data-ca'))){adWatch(e.dataset.ca);return true}
+  if((e=el('data-cl2'))){lookBuy(+e.dataset.cl2);return true}
+  if((e=el('data-cm'))){const M=monD(),dn=dayNum();if(M.mDay===dn){err('오늘은 받았다');return true}M.mDay=dn;cashGrant({gem:100});renderCash();return true}
+  if((e=el('data-cg'))){const M=monD(),l=+e.dataset.cg;if(P.lv<l){err('Lv.'+l+' 달성 후 받기');return true}M.grow[l]=1;cashGrant({gem:500});renderCash();return true}
+  if((e=el('data-cp'))){const D=passD(),k=e.dataset.cp,paid=k[0]==='p',i=+k.slice(1);if(passLv()<i){err('패스 Lv.'+i+' 달성 후 받기');return true}if(paid&&!D.paid){err('유료 패스를 열어야 받는다');return true}const S=paid?D.p:D.f;if(S[i])return true;S[i]=1;const r=passRw(i,paid);cashGrant(r);renderCash();return true}
+  return true}
+ return _isClickC(t)};
+/* 소환 끝나고 상점으로 돌아오기 (광고 무료 소환) */
+const _doSumC=doSum;doSum=function(k){_doSumC(k);if(cashUI)renderCash()};
+const _renderSumC=renderSum;renderSum=function(){if(cashUI)return renderCash();return _renderSumC()};
+/* 메뉴 버튼 */
+function cashBtnSetup(){const M=$('idleM');if(M&&!$('imCash')){const d=document.createElement('div');d.className='im';d.id='imCash';const im=document.createElement('img');im.className='px';try{im.src=ICNU(300)}catch(e){}const s=document.createElement('span');s.textContent='상점';d.appendChild(im);d.appendChild(s);M.insertBefore(d,M.firstChild);onTap(d,()=>{try{ui('open')}catch(e){}openCash()})}
+ if($('stgBar')&&!$('bCash')){const b=document.createElement('div');b.className='sdb';b.id='bCash';b.textContent='상점';sideBox().insertBefore(b,sideBox().firstChild);onTap(b,()=>openCash())}
+ const gi=$('gemI');if(gi&&!gi.dataset.cash){gi.dataset.cash='1';const p=gi.closest('.plate')||gi.parentNode;if(p){p.style.cursor='pointer';onTap(p,()=>openCash())}}}
+const _p6Cash=p6Tick;p6Tick=function(dt){_p6Cash(dt);try{cashBtnSetup()}catch(e){}};
+/*cash-end*/
+
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
 const SF_SUPA={url:'https://wfecglfvvspderspcmzp.supabase.co',key:'sb_publishable__E0lhOpWQFtWWDtG6b_b7A_w-9kPHpy'};
