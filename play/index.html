@@ -5190,7 +5190,7 @@ function wSkill2(a,p,dt){const S=NSK[a.k],o=S.o;const at=(th,fn)=>{a.done=a.done
    const fall=()=>{ring(tx,ty,18,o.mul,{kb:2,stun:o.stun});if(o.kind==='rune'){wif({k:'pillar',x:tx,y:ty,s:5,c:o.c,l:0.35});wif({k:'blast',x:tx,y:ty-8,s:14,c:o.c,c2:'#ffffff',l:0.3})}else if(o.kind==='gold'){fx.push({k:'zap',x:tx,y:ty-90,a:Math.PI/2,len:86,t:0,l:0.2,seed:i,c:'#ffd040'});wif({k:'star',x:tx,y:ty-6,s:14,n:5,rot:-1.57,c:'#ffd040',l:0.25,ol:1});if(m&&!m.dead)coins.push({x:tx,y:ty-4,vx:rand(-30,30),vy:rand(-60,-30),t:0,fy:ty+2,st:0,v:Math.max(1,Math.round(P.lv))})}
      else if(o.kind==='arrow'){for(let k=0;k<3;k++)fx.push({k:'zap',x:tx+rand(-6,6),y:ty-70,a:Math.PI/2+0.15,len:64,t:0,l:0.12,seed:k,c:'#e8d2a8'})}else{for(let k=0;k<4;k++)wif({k:'rock',x:tx,y:ty,vx:rand(-60,60),vy:rand(-120,-50),s:2,c:'#a8a8b4',l:0.6})}
      shake=Math.max(shake,0.8);SFXp(o.kind==='rune'?'magic':'hit')};
-   if(o.kind==='rune'){wif({k:'rune',x:tx,y:ty,s:14,c:o.c,rot:0,l:0.5});setTimeout(fall,350)}else{fx.push({k:'ring',x:tx,y:ty,r:12,t:0,l:0.3,c:o.c});setTimeout(fall,150)}});break}
+   if(typeof SKVFX!=='undefined'&&SKVFX[a.k]&&SKVFX[a.k].each){vfxEach(a.k,tx,ty);const _sh=shake;setTimeout(()=>{const w0=WIF.length,f0=fx.length;fall();WIF.splice(w0);fx.splice(f0)},Math.round((SKVFX[a.k].d||0.7)*1000*0.36))}else if(o.kind==='rune'){wif({k:'rune',x:tx,y:ty,s:14,c:o.c,rot:0,l:0.5});setTimeout(fall,350)}else{fx.push({k:'ring',x:tx,y:ty,r:12,t:0,l:0.3,c:o.c});setTimeout(fall,150)}});break}
  case 'zone':at(0.4,()=>{const x=hero.x+ax*o.fwd,y=hero.y+ay*o.fwd*0.8;WZN.push({x,y,r:o.r,l:o.l,t:0,tk:0,tick:o.tick,mul:o.mul,stun:o.stun,pull:o.pull,c:o.c,sk:a.k});fx.push({k:'ring',x,y,r:o.r,t:0,l:0.4,c:o.c});SFXp('magic')});break;
  case 'orbit':at(0.3,()=>{for(let i=0;i<o.n;i++)wpj({x:hero.x,y:hero.y,a:i*6.283/o.n,orbit:1,l:o.l,mul:o.mul,c:o.c,r:7,kb:2,ic:o.ic?WT[o.ic].ic:null,size:12});SFXp('magic')});break;
  case 'chain':at(0.35,()=>{const hs=new Set();let x=hero.x,y=hero.y-8;for(let i=0;i<o.n;i++){const m=nearest(x,y+8,i?90:120,hs);if(!m)break;hs.add(m);const tx=m.x,ty=mcy(m);fx.push({k:'zap',x,y,a:Math.atan2(ty-y,tx-x),len:Math.hypot(tx-x,ty-y),t:0,l:0.25,seed:i*3,c:i%2?'#ffffff':o.c});H(m,o.mul,{kb:0,stun:0.4});x=tx;y=ty}SFXp('magic')});break;
@@ -5208,7 +5208,7 @@ const _hurtW2=hurtHero;hurtHero=function(d,sx,sy,o){const st=hero.state,an=hero.
 
 /*vfx.js*/
 /* ===== 사용자 그림 스킬 이펙트 ===== */
-const VFXI={axe2:[188,184],axe_spin:[188,184],axe_slam:[201,147],axe_cry:[206,176],ham_wave:[205,177],ham_throw:[183,172,5],ham_skin:[181,173],club_rush:[189,173],club_hr:[207,195],club_quake:[199,153],club_rage:[184,178],hal_swirl:[191,189],hal_dash:[200,123],hal_disc:[183,185],hal_thrust:[203,182],ls_flash:[213,122],ls_cross:[192,192],ls_wave:[163,168],ls_dance:[211,187],bs_split:[209,136],bs_spin:[193,191],bs_giant:[213,214],axe3:[336,324],rs_stab:[356,312],rs_drain:[375,347],rs_burst:[391,392],rs_storm:[384,354],fs_slash:[392,329],fs_ring:[369,370],fs_wave:[344,301],fs_volcano:[396,358]};const VFXIM={};
+const VFXI={axe2:[188,184],axe_spin:[188,184],axe_slam:[201,147],axe_cry:[206,176],ham_wave:[205,177],ham_throw:[183,172,5],ham_skin:[181,173],club_rush:[189,173],club_hr:[207,195],club_quake:[199,153],club_rage:[184,178],hal_swirl:[191,189],hal_dash:[200,123],hal_disc:[183,185],hal_thrust:[203,182],ls_flash:[213,122],ls_cross:[192,192],ls_wave:[163,168],ls_dance:[211,187],bs_split:[209,136],bs_spin:[193,191],bs_giant:[213,214],axe3:[336,324],rs_stab:[356,312],rs_drain:[375,347],rs_burst:[391,392],rs_storm:[384,354],fs_slash:[392,329],fs_ring:[369,370],fs_wave:[344,301],fs_volcano:[396,358],gs_spin:[394,390],gs_wave:[302,330],gs_rain:[402,420],gs_armor:[355,364]};const VFXIM={};
 function vfxImg(k){if(!VFXIM[k]){const im=new Image();im.src='assets/vfx_'+k+'.png';VFXIM[k]=im}const im=VFXIM[k];return im.complete&&im.naturalWidth?im:null}
 /* 스킬별: 어떤 그림 · 언제 · 어디 · 크기(가로 월드 픽셀) · 시간 */
 const SKVFX={w_axe:{img:'axe3',proj:1,w:36,fps:18},
@@ -5240,13 +5240,18 @@ const SKVFX={w_axe:{img:'axe3',proj:1,w:36,fps:18},
  w_fsword:{img:'fs_slash',at:0.05,on:'fwd',fwd:28,w:104,d:0.75,dirF:1,oy:-8},
  w2_fsword:{img:'fs_ring',at:0.08,on:'hero',w:118,d:0.85,sy:0.8,oy:-6},
  w3_fsword:{img:'fs_wave',proj:1,w:48,fps:14,fr:[1,3]},
- w4_fsword:{img:'fs_volcano',at:0.5,on:'fwd',fwd:0,w:136,d:0.85,oy:-14}};
+ w4_fsword:{img:'fs_volcano',at:0.5,on:'fwd',fwd:0,w:136,d:0.85,oy:-14},
+ w_gsword:{img:'gs_spin',at:0.05,on:'hero',w:120,d:0.9,sy:0.8,oy:-6},
+ w2_gsword:{img:'gs_wave',proj:1,w:46,fps:14,fr:[1,3]},
+ w3_gsword:{img:'gs_rain',each:1,w:66,d:0.7,oy:-22},
+ w4_gsword:{img:'gs_armor',at:0.25,on:'hero',w:66,d:0.9,oy:-10}};
+function vfxEach(k,x,y){const c=SKVFX[k];if(c&&c.each)vfxPlay(c.img,x,y+(c.oy||0),c.w,c.d,{})}
 let VFXP=[];
 function vfxPlay(k,x,y,w,d,o){VFXP.push(Object.assign({k,x,y,w,d,t:0},o||{}))}
 function drawVfxFrame(k,i,x,y,w,sy,rot,flip){const im=vfxImg(k);if(!im)return;const[fw,fh]=VFXI[k];const h=w*fh/fw*(sy||1);ctx.save();ctx.translate(Math.round(x),Math.round(y));if(rot)ctx.rotate(rot);if(flip)ctx.scale(-1,1);ctx.imageSmoothingEnabled=false;ctx.drawImage(im,i*fw,0,fw,fh,-w/2,-h/2,w,h);ctx.restore()}
 const _nSkVfx=nSkill;nSkill=function(a,p,dt){const c=SKVFX[a.k];const n0=fx.length,w0=WIF.length;_nSkVfx(a,p,dt);if(!c)return;if(!c.proj)for(let i=WIF.length-1;i>=w0;i--){const k=WIF[i].k;if(k==='pillar'||k==='rune'||k==='blast'||k==='shock')WIF.splice(i,1)}
- if(!c.proj){for(let i=fx.length-1;i>=n0;i--){const k=fx[i].k;if(k==='ring'||k==='slash'||k==='quake'||k==='zap')fx.splice(i,1)}
-  if(p>=c.at&&!a.vfx){a.vfx=1;const x=c.on==='fwd'?hero.x+hero.ax*(c.fwd||0):hero.x,y=(c.on==='fwd'?hero.y+hero.ay*(c.fwd||0)*0.8:hero.y)+(c.oy||0);vfxPlay(c.img,c.on==='hero'?x+hero.ax*(c.ffwd||0):x,y,c.w,c.d,{follow:c.on==='hero',ff:c.ffwd||0,fax:hero.ax,sy:c.sy,oy:c.oy||0,flip:(c.dir||c.dirF)&&hero.ax<0,rot:c.dir&&Math.abs(hero.ay)>Math.abs(hero.ax)*1.2?(hero.ax<0?-1:1)*Math.atan2(hero.ay,Math.abs(hero.ax)):0})}}};
+ if(!c.proj&&!c.each){for(let i=fx.length-1;i>=n0;i--){const k=fx[i].k;if(k==='ring'||k==='slash'||k==='quake'||k==='zap')fx.splice(i,1)}
+  if(!c.each&&p>=c.at&&!a.vfx){a.vfx=1;const x=c.on==='fwd'?hero.x+hero.ax*(c.fwd||0):hero.x,y=(c.on==='fwd'?hero.y+hero.ay*(c.fwd||0)*0.8:hero.y)+(c.oy||0);vfxPlay(c.img,c.on==='hero'?x+hero.ax*(c.ffwd||0):x,y,c.w,c.d,{follow:c.on==='hero',ff:c.ffwd||0,fax:hero.ax,sy:c.sy,oy:c.oy||0,flip:(c.dir||c.dirF)&&hero.ax<0,rot:c.dir&&Math.abs(hero.ay)>Math.abs(hero.ax)*1.2?(hero.ax<0?-1:1)*Math.atan2(hero.ay,Math.abs(hero.ax)):0})}}};
 const _wpjVfx=wpjTick;wpjTick=function(dt){_wpjVfx(dt);for(const v of VFXP){v.t+=dt;if(v.follow){v.x=hero.x+v.fax*v.ff;v.y=hero.y+v.oy}}VFXP=VFXP.filter(v=>v.t<v.d)};
 const _dWPJv=drawWPJ;drawWPJ=function(ox,oy){const all=WPJ;const isV=p=>SKVFX[p.sk]&&SKVFX[p.sk].proj;WPJ=all.filter(p=>!isV(p));try{_dWPJv(ox,oy)}finally{WPJ=all}
  for(const p of all)if(isV(p)){const c=SKVFX[p.sk];const n=VFXI[c.img][2]||6;const i=c.fr?c.fr[0]+Math.floor(p.t*c.fps)%(c.fr[1]-c.fr[0]+1):Math.floor(p.t*c.fps)%n;drawVfxFrame(c.img,i,p.x-ox,p.y-oy,c.w,1,0,p.vx<0)}
