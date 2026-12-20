@@ -5427,6 +5427,25 @@ const _petIconI=petIcon;petIcon=function(i,sil){const im=petImg(i);if(!im)return
  if(sil){g.globalCompositeOperation='source-atop';g.fillStyle='#22131c';g.fillRect(0,0,32,32)}PIC[k]=url(c,2);return PIC[k]};
 /*petimg-end*/
 
+/*petatk.js*/
+/* 펫: 옆에 바짝 붙고 · 스스로 공격 */
+let petAtkT=0.6;pet.atk=null;
+const _petTickA=petTick;petTick=function(dt){const D=P&&P.pets;if(!D||D.eq==null||!D.own[D.eq])return _petTickA(dt);const id=D.eq,role=PETS[id].role;
+ if(pet.atk&&!pet.dash){p2Tick(dt);pet.t+=dt;D.cd=Math.max(0,(D.cd||0)-dt);const a=pet.atk;a.t+=dt;const m=a.m;
+  if(!m||m.dead||a.t>0.8||Math.hypot(hero.x-pet.x,hero.y-pet.y)>120){pet.atk=null;return}
+  const dx=m.x-pet.x,dy=m.y-pet.y,dd=Math.hypot(dx,dy);pet.face=dx>0?1:-1;
+  if(!a.hit){if(dd>10){const sp=220;pet.x+=dx/dd*sp*dt;pet.y+=dy/dd*sp*dt;pet.walk+=dt}else{a.hit=1;a.ht=a.t;const o=SKCTX;SKCTX='pet';hitMon(m,(role==='atk'?0.9:0.5)*petPow(id),{kb:2,fx:pet.x,fy:pet.y});SKCTX=o;
+    const hy=m.y-(m.sp?m.sp.h*m.sc/2:8);wif({k:'star',x:(pet.x+m.x)/2,y:hy,s:7,n:5,rot:Math.random()*6,c:'#ffe8a0',l:0.14,ol:1});try{SFXp('hit')}catch(e){}}}
+  else if(a.t-a.ht>0.12)pet.atk=null;return}
+ const tx0=hero.x,ty0=hero.y;
+ _petTickA(dt);
+ if(pet.dash)return;
+ /* 옆에 붙기: 영웅 바로 옆 (뒤로 9px), 멀면 빠르게 */
+ const tx=hero.x-hero.face*9,ty=hero.y+2;const dx=tx-pet.x,dy=ty-pet.y,dd=Math.hypot(dx,dy);
+ if(dd>70){pet.x=tx;pet.y=ty}else if(dd>2){const k=Math.min(1,dt*10);pet.x+=dx*k;pet.y+=dy*k}
+ if(!isCombat())return;petAtkT-=dt;if(petAtkT<=0){const m=nearest(hero.x,hero.y,55);if(m){pet.atk={m,t:0,hit:0};petAtkT=role==='atk'?0.8:1.3}else petAtkT=0.2}};
+/*petatk-end*/
+
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
 const SF_SUPA={url:'https://wfecglfvvspderspcmzp.supabase.co',key:'sb_publishable__E0lhOpWQFtWWDtG6b_b7A_w-9kPHpy'};
