@@ -58,7 +58,7 @@
   }
   var BIP=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();BIP=e});
   function installUI(force){
-    if(standalone||document.getElementById('pwaI'))return;
+    if(standalone||document.getElementById('pwaI'))return;if(window.__sfNoticeOpen){setTimeout(function(){installUI(force)},3000);return}
     try{if(!force&&+localStorage.getItem('sf_pwa_later')>Date.now())return}catch(e){}
     var d=document.createElement('div');d.id='pwaI';
     var body=isIOS?('<div class="st">1. 사파리 아래 <b>공유 버튼</b> '+SH+'<br>2. <b>"홈 화면에 추가"</b><br>3. 홈 화면 <b>검의 숲</b> 아이콘으로 실행</div>')
@@ -6782,6 +6782,20 @@ let ZGP=null;function zgoPath(){const C=8,GW=120,GH=68;const ok=new Uint8Array(G
   ctx.fillStyle='rgba(34,19,28,.85)';ctx.fillRect(bx-tw-22,by-8,tw+22,16);ctx.fillStyle='#ffd66b';ctx.fillRect(bx-tw-22,by-8,tw+22,1);ctx.fillRect(bx-tw-22,by+7,tw+22,1);
   ctx.fillStyle='#fff3dc';ctx.fillText(msg,bx-14,by+1);ctx.fillStyle='#ffd66b';ctx.beginPath();ctx.moveTo(bx-10,by-5);ctx.lineTo(bx-2,by);ctx.lineTo(bx-10,by+5);ctx.closePath();ctx.fill();ctx.restore()}catch(e){}return r}}
 {const _zlG=zLabel;zLabel=function(){try{if(zgoOn())return ZONES[zSel()].n+' 클리어 · 오른쪽으로 →'}catch(e){}return _zlG.apply(this,arguments)}}
+
+/* ---------- 공지 · 업데이트 소식: 시작할 때 한 번 (notice.json 의 id 가 바뀌면 다시 뜸) ---------- */
+(function(){let done=false;
+  function show(N){if(document.getElementById('ntcW'))return;window.__sfNoticeOpen=1;const d=document.createElement('div');d.id='ntcW';
+    d.style.cssText='position:fixed;inset:0;z-index:9000;background:rgba(10,8,14,.6);display:flex;align-items:center;justify-content:center;font-family:Galmuri11,monospace;touch-action:auto';
+    d.innerHTML=`<div style="width:min(380px,90vw);max-height:86vh;overflow:auto;background:#f2e3c4;border:4px solid #22131c;box-shadow:0 0 0 2px #7a4a2a inset,6px 6px 0 rgba(0,0,0,.35);color:#3d2433;padding:12px 14px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><img src="assets/app96.png" style="width:36px;height:36px;border:2px solid #22131c;image-rendering:pixelated"><div><div style="font-size:16px">${N.title||'공지'}</div><div style="font-size:11px;color:#7a5a60">${N.date||''}</div></div></div>
+      <div style="background:#e6d2ac;border:2px solid #b89060;padding:8px 10px;font-size:12px;line-height:1.8">${(N.items||[]).map(t=>`<div style="display:flex;gap:6px"><span style="color:#c06a2a">▸</span><span>${t}</span></div>`).join('')}${N.text?`<div style="margin-top:4px">${N.text}</div>`:''}</div>
+      <div id="ntcOk" style="margin-top:10px;text-align:center;padding:9px 0;font-size:14px;color:#fff3dc;background:#3a7a2a;border:3px solid #22131c;box-shadow:0 -3px 0 rgba(0,0,0,.25) inset;cursor:pointer">확인</div></div>`;
+    document.body.appendChild(d);const stop=e=>e.stopPropagation();d.addEventListener('pointerdown',stop,true);d.addEventListener('touchstart',stop,{capture:true,passive:true});
+    d.querySelector('#ntcOk').addEventListener('click',()=>{try{localStorage.setItem('sf_notice_seen',N.id)}catch(e){}d.remove();window.__sfNoticeOpen=0})}
+  function check(){if(done)return;try{if(!P||window.__SF_INAPP)return;const j=document.getElementById('jobs');if(j&&j.style.display&&j.style.display!=='none')return}catch(e){return}done=true;
+    fetch('notice.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(N=>{if(!N||!N.id)return;let seen='';try{seen=localStorage.getItem('sf_notice_seen')||''}catch(e){}if(seen===N.id)return;setTimeout(()=>show(N),1200)}).catch(()=>{})}
+  const iv=setInterval(()=>{check();if(done)clearInterval(iv)},1000);})();
 
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
