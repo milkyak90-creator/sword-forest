@@ -4496,7 +4496,7 @@ let zUI=false;
 function openZones(){zUI=true;let el=$('zoneP');if(!el){el=document.createElement('div');el.id='zoneP';document.body.appendChild(el);onTap(el,e=>{const c=e.target.closest('[data-zi]');if(c){const i=+c.dataset.zi;if(i<=zUnlocked()){zTravel(i);closeZones()}else err('앞 지역 보스 처치 필요')}else if(e.target.closest('[data-pl]'))zPlace(e.target.closest('[data-pl]').dataset.pl);else if(e.target.closest('[data-zx]'))closeZones()})}
   const U=zUnlocked(),C=zCur(),S=zSel();
   el.innerHTML=`<div class="zt"><span>월드맵</span><div class="zx" data-zx="1">X</div></div><div class="zl">`+ZONES.map((z,i)=>{const lk=i>U;const st=i<C?'클리어':i===C?'진행 중 '+stName(stD().s):'잠김';
-    return`<div class="zc ${lk?'lk':''} ${i===S?'on':''}" data-zi="${i}"><img class="zi" src="assets/zone_${i}.png"><div class="zx2"><div class="zn">${i+1}. ${z.n}</div><div class="zs">${st}</div><div class="zb">보스 · ${z.bn}</div><div class="zd">${z.drop}</div></div></div>`}).join('')+`<div class="zsec">다른 장소</div>`+ZPL.map(q=>`<div class="zc" data-pl="${q.k}"><img class="zi" src="assets/place_${q.k}.png"><div class="zx2"><div class="zn">${q.n}</div><div class="zs">${q.s}</div><div class="zd">${q.d}</div></div></div>`).join('')+`</div><div class="zh">진행 중인 지역에서 스테이지를 올리고, 클리어한 지역은 언제든 돌아가서 파밍할 수 있다. 앞 지역 마지막 보스 처치 시 다음 지역 개방 · 마을 · 집 · 차원 전장도 바로 이동 가능</div>`;
+    return`<div class="zc ${lk?'lk':''} ${i===S?'on':''}" data-zi="${i}"><img class="zi" src="assets/zone_${z.th==='neon'?3:z.sc==='ruins'?2:i}.png"><div class="zx2"><div class="zn">${i+1}. ${z.n}</div><div class="zs">${st}</div><div class="zb">보스 · ${z.bn}</div><div class="zd">${z.drop}</div></div></div>`}).join('')+`<div class="zsec">다른 장소</div>`+ZPL.map(q=>`<div class="zc" data-pl="${q.k}"><img class="zi" src="assets/place_${q.k}.png"><div class="zx2"><div class="zn">${q.n}</div><div class="zs">${q.s}</div><div class="zd">${q.d}</div></div></div>`).join('')+`</div><div class="zh">진행 중인 지역에서 스테이지를 올리고, 클리어한 지역은 언제든 돌아가서 파밍할 수 있다. 앞 지역 마지막 보스 처치 시 다음 지역 개방 · 마을 · 집 · 차원 전장도 바로 이동 가능</div>`;
   el.style.display='flex';ui('open')}
 function closeZones(){zUI=false;const el=$('zoneP');if(el)el.style.display='none';ui('close')}
 function zSetup(){if($('bZone')||!$('stgBar'))return;const b=document.createElement('div');b.className='sdb';b.id='bZone';b.textContent='월드맵';sideBox().appendChild(b);onTap(b,()=>openZones())}
@@ -5864,7 +5864,7 @@ function drawNeon(){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1
       }o.d()}
   drawFx(ox,oy);
   // 네온 번짐 (깜빡임)
-  const G=I[k+'_glow'];if(G.complete){ctx.save();ctx.globalCompositeOperation='lighter';const fl=0.5+Math.sin(t*7)*0.05+(Math.sin(t*23)>0.97?-0.2:0);ctx.globalAlpha=fl;ctx.imageSmoothingEnabled=true;ctx.drawImage(G,-ox,-oy,960,540);ctx.imageSmoothingEnabled=false;ctx.restore()}
+  const G=I[k+'_glow'];if(G.complete){ctx.save();ctx.globalCompositeOperation='lighter';const fl=0.5+Math.sin(t*7)*0.05+(Math.sin(t*23)>0.97?-0.2:0);ctx.globalAlpha=fl*(typeof nfxOn==='function'&&nfxOn()?0.55:1);ctx.imageSmoothingEnabled=true;ctx.drawImage(G,-ox,-oy,960,540);ctx.imageSmoothingEnabled=false;ctx.restore()}
   if(nTh().fog){if(!NEON.fog.length)for(let i=0;i<9;i++)NEON.fog.push({x:Math.random()*960,y:150+Math.random()*320,r:70+Math.random()*80,v:(Math.random()-0.5)*8});ctx.save();for(const f of NEON.fog){f.x+=f.v*0.016;if(f.x<-150)f.x=1110;if(f.x>1110)f.x=-150;const x=f.x-ox,y=f.y-oy;const g=ctx.createRadialGradient(x,y,0,x,y,f.r);g.addColorStop(0,'rgba(150,200,200,.10)');g.addColorStop(1,'rgba(150,200,200,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(x,y,f.r,f.r*0.45,0,0,7);ctx.fill()}ctx.restore()}
   if(nTh().day&&typeof forestOver==='function')forestOver(ox,oy,t,M);
   // 가로등 · 간판 빛
@@ -6604,6 +6604,85 @@ async function safeFlushPending(){if(!NET.on||!SB)return;let p=null;try{p=JSON.p
   const snap=(P&&saveOK(P)&&(P.savedAt||0)>=(p.snap.savedAt||0))?JSON.parse(JSON.stringify(P)):p.snap;
   if(await safeUp(snap)){_safeRetry=0;try{localStorage.removeItem(SAFE_PEND)}catch(e){}}else safeSchedule()}
 addEventListener('online',()=>{try{safeFlushPending()}catch(e){}});
+
+/* ---------- 네온 밤거리: 큰 간판 · 색 보정 · 번짐 · 캐릭터 흰 테두리 ---------- */
+const NFX={grd:{},big:{},sil:new WeakMap(),zoom:1,on:false};
+function nfxOn(){return !!(NEON.on&&NEON.th==='neon'&&scene==='field')}
+// 큰 간판 [x중심, y중심, 글자, 색, 세로?]
+const NBIG=[
+ [[138,196,'노래방','#ff3aa8'],[318,186,'PC방','#3ae0ff',1],[398,198,'라멘','#ffd23a'],[566,184,'호텔','#ff4a4a',1],[652,198,'만두','#5aff8a'],[800,200,'오락실','#c46aff'],[873,186,'약국','#3ae0ff',1],[40,200,'24시','#ffd23a']],
+ [[110,200,'노래방','#ff3aa8'],[300,196,'국밥','#ffd23a',1],[392,206,'떡볶이','#ff4a4a'],[512,196,'PC방','#3ae0ff',1],[660,206,'만두','#5aff8a'],[855,198,'호텔','#c46aff',1],[930,206,'24시','#ffd23a']]];
+function nfxSign(s){const key=s.join('|');if(NFX.big[key])return NFX.big[key];const[,,txt,col,vert]=s;
+  const t=document.createElement('canvas'),g=t.getContext('2d');g.font='9px Galmuri9, monospace';
+  const ch=[...txt],cw=ch.map(c=>Math.ceil(g.measureText(c).width));const S=2;
+  const tw=vert?Math.max(...cw)*S:cw.reduce((a,b)=>a+b,0)*S+(ch.length-1)*2,th=vert?ch.length*10*S+(ch.length-1)*1:10*S;
+  const pad=4,w=tw+pad*2,h=th+pad*2;
+  // 글자 한 벌 (작게 그린 뒤 2배로 키워 픽셀 느낌)
+  const sm=document.createElement('canvas');sm.width=Math.ceil(w/S)+2;sm.height=Math.ceil(h/S)+2;const q=sm.getContext('2d');q.font='9px Galmuri9, monospace';q.textBaseline='top';q.fillStyle='#fff';
+  if(vert){let y=0;for(let i=0;i<ch.length;i++){q.fillText(ch[i],Math.round((tw/S-cw[i])/2),y);y+=10+0.5}}else{let x=0;for(let i=0;i<ch.length;i++){q.fillText(ch[i],x,0);x+=cw[i]+1}}
+  const mk=(fill)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+    const tc=document.createElement('canvas');tc.width=sm.width;tc.height=sm.height;const y=tc.getContext('2d');y.drawImage(sm,0,0);y.globalCompositeOperation='source-in';y.fillStyle=fill;y.fillRect(0,0,tc.width,tc.height);
+    x.drawImage(tc,0,0,tc.width,tc.height,pad,pad,tc.width*S,tc.height*S);return c};
+  const colT=mk(col),core=mk('#ffffff');
+  // 간판 본체: 어두운 판 + 색 테두리 관 + 색 글자 + 흰 심지
+  const b=document.createElement('canvas');b.width=w+4;b.height=h+4;const x=b.getContext('2d');x.imageSmoothingEnabled=false;
+  x.fillStyle='#120818';x.fillRect(1,1,w+2,h+2);x.fillStyle=col;x.fillRect(0,0,w+4,1);x.fillRect(0,h+3,w+4,1);x.fillRect(0,0,1,h+4);x.fillRect(w+3,0,1,h+4);
+  x.globalAlpha=0.55;x.fillStyle='#ffffff';x.fillRect(1,1,w+2,1);x.globalAlpha=1;
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])x.drawImage(colT,2+dx,2+dy);x.globalAlpha=0.9;x.drawImage(core,2,2);x.globalAlpha=1;
+  // 번짐 (부드러운 빛)
+  const G=document.createElement('canvas');G.width=w+60;G.height=h+60;const gg=G.getContext('2d');gg.shadowColor=col;gg.shadowBlur=14;gg.drawImage(b,30,30);gg.shadowBlur=26;gg.globalAlpha=0.7;gg.drawImage(b,30,30);
+  const R=document.createElement('canvas');R.width=w+60;R.height=h+60;const rr=R.getContext('2d');rr.shadowColor=col;rr.shadowBlur=10;rr.shadowOffsetX=5000;rr.drawImage(b,30-5000,30);rr.shadowBlur=4;rr.globalAlpha=0.6;rr.drawImage(b,30-5000,30);
+  return NFX.big[key]={b,G,R,w:w+4,h:h+4,col,ph:Math.random()*9}}
+// 바탕 그림 색 보정: 간판 같은 밝고 진한 색은 살리고 나머지는 어둡고 푸르게
+function nfxGrade(k,im){if(NFX.grd[k])return NFX.grd[k];if(!im.complete||!im.width)return null;
+  const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);let d;try{d=g.getImageData(0,0,c.width,c.height)}catch(e){return NFX.grd[k]=im}
+  const a=d.data;for(let i=0;i<a.length;i+=4){const r=a[i],gr=a[i+1],b=a[i+2],mx=Math.max(r,gr,b),mn=Math.min(r,gr,b),s=mx?(mx-mn)/mx:0;
+    const lit=s>0.42&&mx>150?1:s>0.3&&mx>120?0.5:0;
+    const kr=0.62+0.5*lit,kg=0.55+0.5*lit,kb=0.8+0.35*lit;a[i]=Math.min(255,r*kr+10*(1-lit));a[i+1]=Math.min(255,gr*kg+3*(1-lit));a[i+2]=Math.min(255,b*kb+26*(1-lit))}
+  g.putImageData(d,0,0);return NFX.grd[k]=c}
+function nfxSigns(ox,oy,t,glow){const L=NBIG[NEON.map];if(!L)return;const M=NMAP[NEON.map];
+  for(const s of L){const S=nfxSign(s);const x=Math.round(s[0]-S.w/2-ox),y=Math.round(s[1]-S.h/2-oy);if(x>W+40||x+S.w<-40)continue;
+    const fl=0.85+0.15*Math.sin(t*3+S.ph)-(Math.sin(t*17+S.ph*3)>0.985?0.5:0);
+    if(!glow){if(y<H+40&&y+S.h>-40){ctx.globalAlpha=Math.max(0.55,fl);ctx.drawImage(S.b,x,y);ctx.globalAlpha=1}}
+    else{ctx.globalAlpha=0.75*fl;ctx.drawImage(S.G,x-30,y-30);
+      // 젖은 길에 비친 간판 (뒤집어서 아래로, 일렁임)
+      const ry=M.road[0]+(M.road[0]-s[1])*0.55,top=Math.round(ry-oy);if(top<H+10&&top+S.G.height>-10){ctx.globalAlpha=0.5*fl;for(let j=0;j<S.R.height;j+=3){const wob=Math.sin(t*2.4+j*0.25+S.ph)*2.2;ctx.drawImage(S.R,0,S.R.height-j-3,S.R.width,3,Math.round(x-30+wob),top+j,S.R.width,3)}}}}
+  ctx.globalAlpha=1}
+// 그림에 원래 있는 간판을 더 밝게: 간판 빛만 뽑아 넓게 번지게 (한 번 만들어 둠)
+function nfxBloomImg(k){const key=k+'_bl';if(NFX.grd[key])return NFX.grd[key];const G=NEON.img[k+'_glow'];if(!G||!G.complete||!G.width)return null;
+  const s=document.createElement('canvas');s.width=240;s.height=135;const g=s.getContext('2d');g.imageSmoothingEnabled=true;g.filter='blur(3px)';g.drawImage(G,0,0,240,135);g.filter='none';g.globalCompositeOperation='lighter';g.globalAlpha=0.6;g.drawImage(G,0,0,240,135);return NFX.grd[key]=s}
+function nfxBloom(ox,oy,t){const k=nTh().img[NEON.map],B=nfxBloomImg(k),G=NEON.img[k+'_glow'];ctx.save();ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=true;
+  const fl=1+Math.sin(t*2.1)*0.06+(Math.sin(t*19)>0.985?-0.25:0);
+  if(G&&G.complete){ctx.globalAlpha=0*fl}
+  if(B){ctx.globalAlpha=0.3*fl;ctx.drawImage(B,-ox,-oy,960,540)}
+  ctx.imageSmoothingEnabled=false;ctx.restore()}
+// 흰 테두리: 캐릭터를 하얀 실루엣으로 상하좌우 1칸씩 그린 뒤 본체를 그린다
+function nfxSil(img){if(!img||!img.width)return img;let s=NFX.sil.get(img);if(s)return s;s=document.createElement('canvas');s.width=img.width;s.height=img.height;const g=s.getContext('2d');g.drawImage(img,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#ffffff';g.fillRect(0,0,s.width,s.height);NFX.sil.set(img,s);return s}
+function nfxOutline(fn){const od=ctx.drawImage,of=ctx.fillRect,ofi=ctx.fill,os=ctx.stroke,ot=ctx.fillText,oa=ctx.globalAlpha;
+  ctx.drawImage=function(img,...a){return od.call(ctx,nfxSil(img),...a)};ctx.fillRect=ctx.fill=ctx.stroke=ctx.fillText=function(){};
+  try{for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){ctx.save();ctx.translate(dx,dy);try{fn()}catch(e){}ctx.restore()}}
+  finally{ctx.drawImage=od;ctx.fillRect=of;ctx.fill=ofi;ctx.stroke=os;ctx.fillText=ot;ctx.globalAlpha=oa}}
+// 그리기 연결: 바탕을 보정본으로 바꿔 그리고, 큰 간판·번짐·테두리 추가
+{const _dn=drawNeon;drawNeon=function(){if(!nfxOn())return _dn.apply(this,arguments);
+  const I=NEON.img,k=nTh().img[NEON.map],orig=I[k],gr=nfxGrade(k,orig);const t=performance.now()/1000;
+  const odI=ctx.drawImage;let ox=0,oy=0;
+  // 바탕 그림을 그리는 순간 보정본으로 바꾸고, 바로 뒤에 큰 간판을 그림
+  ctx.drawImage=function(img,...a){if(img===orig&&gr&&a.length===2){odI.call(ctx,gr,...a);ox=-a[0];oy=-a[1];ctx.drawImage=odI;return}return odI.call(ctx,img,...a)};
+  const _dm=drawMon,_dh=drawHero;
+  drawMon=function(m,o1,o2){if(!m.dead)nfxOutline(()=>_dm(m,o1,o2));return _dm(m,o1,o2)};
+  drawHero=function(o1,o2){if(hero.state!=='dead')nfxOutline(()=>_dh(o1,o2));return _dh(o1,o2)};
+  let r;try{r=_dn.apply(this,arguments)}finally{ctx.drawImage=odI;drawMon=_dm;drawHero=_dh}
+  try{nfxBloom(Math.round(camX),Math.round(camY),t)}catch(e){}
+  return r}}
+// 카메라: 싸우는 동안 위쪽 가게·간판이 더 보이게 주인공을 화면 아래쪽에 둔다
+NFX.cy=null;{const _dnC=drawNeon;drawNeon=function(){try{if(nfxOn()&&H<540){const ty=clamp(hero.y-H*0.72,0,540-H);if(NFX.cy==null||Math.abs(NFX.cy-ty)>200)NFX.cy=ty;NFX.cy+=(ty-NFX.cy)*0.1;camY=NFX.cy}else NFX.cy=null}catch(e){}return _dnC.apply(this,arguments)}}
+
+/* ---------- 고대 유적(옛 그림) 지역 빼기: 숲 · 지하 묘지 · 네온 밤거리 3개만 ---------- */
+{const i=ZONES.findIndex(z=>z.sc==='ruins');if(i>=0)ZONES.splice(i,1)}
+// 예전 저장: 유적 스테이지(41~60)는 그대로 네온, 네온(61~80)은 20칸 당겨서 네온(41~60)으로
+function zMig3(){if(!P||P.zv3)return;try{const D=stD();const fx=s=>s>60?s-20:s;D.s=fx(D.s||1);D.best=fx(D.best||1);if(P.zsel!=null&&P.zsel>=2)P.zsel=2;const mx=ZONES.length*ZS;if(D.s>mx)D.s=mx;if(D.best>mx)D.best=mx}catch(e){}P.zv3=1}
+{const _stz=start;start=function(){const r=_stz.apply(this,arguments);try{zMig3()}catch(e){}return r}}
+setInterval(()=>{try{zMig3()}catch(e){}},1000);
 
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
