@@ -5677,6 +5677,66 @@ const _rCashG=renderCash;renderCash=function(){_rCashG();try{if(!cashUI||cashTab
  d.innerHTML=`<b style="font-size:13px">골드 상자</b><div style="font-size:11px;color:#7a5a60;margin-bottom:4px">보석으로 골드 사기 · 진행할수록 많이 준다</div>`+GOLDBOX.map((g,i)=>`<div class="cpk"><div class="ci"><img src="${($('goldI')&&$('goldI').src)||''}"></div><div class="ct"><b>골드 ${fmt(goldBoxV(g.m))}</b><span>${i?'5배 상자 · 10% 할인':'오프라인 3시간치'}</span></div><div class="btnTxt ${(P.gem||0)>=g.gem?'g':'off'}" data-cgb="${i}">보석 ${g.gem}</div></div>`).join('');c.appendChild(d)}catch(e){}};
 const _isClickG=idleShopClick;idleShopClick=function(t){if(cashUI){const e=t.closest&&t.closest('[data-cgb]');if(e){const g=GOLDBOX[+e.dataset.cgb];if((P.gem||0)<g.gem){err('보석이 부족하다');return true}P.gem-=g.gem;const v=goldBoxV(g.m);P.gold+=v;toast('골드 +'+fmt(v),'#ffd66b');try{SFXp('quest')}catch(x){}save();renderCash();return true}}return _isClickG(t)};
 /*spendhelp-end*/
+/* ---------- 처음 시작 안내 (환영 창 + 화살표 안내) ---------- */
+(function(){
+  const st=document.createElement('style');st.textContent=`
+#tutW{position:fixed;inset:0;z-index:60;background:rgba(20,10,18,.72);display:none;align-items:center;justify-content:center}
+#tutW .tb{width:min(330px,88vw);background:#f2e3c4;border:4px solid #22131c;box-shadow:0 0 0 2px #7a4a2a inset,6px 6px 0 rgba(0,0,0,.35);font-family:Galmuri11,monospace;color:#3d2433}
+#tutW .th{background:#3d2433;color:#ffd66b;font-size:18px;text-align:center;padding:8px 0 6px;border-bottom:4px solid #22131c;text-shadow:2px 2px 0 #22131c}
+#tutW .ts{font-size:12px;text-align:center;padding:8px 10px 2px;color:#6a3a2a}
+#tutW .tr{display:flex;gap:8px;align-items:center;margin:6px 10px;background:#e8d2a8;border:2px solid #22131c;padding:5px 6px}
+#tutW .tr img{width:30px;height:30px;image-rendering:pixelated;flex:none}
+#tutW .tr b{display:block;font-size:13px;color:#22131c}#tutW .tr span{font-size:11px;color:#5a3a2a}
+#tutW .go{margin:10px auto 12px;width:150px;text-align:center;background:#a8402a;color:#fff3dc;border:3px solid #22131c;box-shadow:inset 0 3px 0 #e06a40;font-size:15px;padding:7px 0;cursor:pointer}
+#tutA{position:fixed;z-index:55;pointer-events:none;display:none;width:0;height:0}
+#tutA i{position:absolute;left:-9px;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;animation:tutBob .6s steps(3) infinite alternate;filter:drop-shadow(2px 2px 0 #22131c)}
+#tutA.dn i{top:-16px;border-top:14px solid #ffd66b}#tutA.up i{top:2px;border-bottom:14px solid #ffd66b}
+#tutA.up i{animation-name:tutBob2}
+#tutA s{position:absolute;left:0;transform:translateX(-50%);white-space:nowrap;text-decoration:none;background:#3d2433;color:#fff3dc;border:2px solid #22131c;font:12px Galmuri11,monospace;padding:3px 8px;box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+#tutA.dn s{bottom:20px}#tutA.up s{top:20px}
+#tutA s em{font-style:normal;color:#ffd66b}
+#tutR{position:fixed;z-index:54;pointer-events:none;display:none;border:3px solid #ffd66b;box-shadow:0 0 0 2px #22131c,0 0 10px #ffd66b;animation:tutFl .5s steps(2) infinite alternate}
+@keyframes tutBob{from{transform:translateY(-4px)}to{transform:translateY(2px)}}
+@keyframes tutBob2{from{transform:translateY(4px)}to{transform:translateY(-2px)}}
+@keyframes tutFl{from{opacity:1}to{opacity:.45}}`;document.head.appendChild(st);
+  const w=document.createElement('div');w.id='tutW';document.body.appendChild(w);
+  const a=document.createElement('div');a.id='tutA';a.innerHTML='<i></i><s></s>';document.body.appendChild(a);
+  const r=document.createElement('div');r.id='tutR';document.body.appendChild(r);
+})();
+function tutIc(n){try{return iconsReady()?ICNU(n):''}catch(e){return''}}
+function tutWelcome(){const w=document.getElementById('tutW');
+  w.innerHTML=`<div class="tb"><div class="th">검의 숲</div><div class="ts">몬스터를 잡고 보스를 깨며 숲 깊은 곳까지 간다</div>
+  <div class="tr"><img src="${tutIc(139)}"><div><b>사냥</b><span>자동으로 싸운다 · 20마리 잡으면 보스 등장</span></div></div>
+  <div class="tr"><img src="${tutIc(237)}"><div><b>보스 잡고 다음 스테이지</b><span>20스테이지마다 강한 지역 보스</span></div></div>
+  <div class="tr"><img src="${tutIc(307)}"><div><b>막히면 강해지기</b><span>성장 · 장비 소환 · 대장간 합성</span></div></div>
+  <div class="tr"><img src="${tutIc(121)}"><div><b>무기마다 스킬 4개</b><span>새 무기를 뽑으면 스킬도 바뀐다</span></div></div>
+  <div class="go" id="tutGo">모험 시작</div></div>`;
+  w.style.display='flex';try{hideJoy()}catch(e){}
+  document.getElementById('tutGo').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();w.style.display='none';try{audioOn&&audioOn()}catch(_){}P.tut=2;P.tutT=0;dirty&&dirty();save&&save()})}
+/* 단계: 2 몬스터 20마리 · 3 보스 소환 · 4 성장 · 5 소환 · 9 끝 */
+const TUT={
+  2:{el:'stgBar',t:()=>'몬스터를 잡아라 <em>'+Math.min(stD().k,ST_NEED)+'/'+ST_NEED+'</em> · 자동으로 싸운다',ok:()=>stD().k>=ST_NEED||sboss||stD().best>1,dn:0},
+  3:{el:'stgBoss',t:()=>'<em>보스 소환</em>을 눌러라',ok:()=>sboss||stD().best>1,dn:0},
+  4:{el:'[data-im="grow"]',t:()=>'<em>성장</em> · 골드로 공격력·체력 올리기',ok:()=>P.tutG,dn:1,wait:()=>stD().best>1&&!sboss},
+  5:{el:'[data-im="sum"]',t:()=>'<em>소환</em> · 보석으로 무기·장비 뽑기',ok:()=>P.tutS,dn:1,wait:()=>P.lv>=4}};
+function tutEl(q){return q[0]==='['?document.querySelector(q):document.getElementById(q)}
+function tutTick(){const a=document.getElementById('tutA'),r=document.getElementById('tutR');const hide=()=>{a.style.display='none';r.style.display='none'};
+  try{if(!P||!P.tut||P.tut<2||P.tut>=9){hide();return}const S=TUT[P.tut];if(!S){P.tut=9;hide();return}
+    if(S.ok()){P.tut++;if(P.tut===6){P.tut=9;toast('막히면 성장 · 소환 · 대장간 합성으로 강해진다','#ffd66b')}dirty&&dirty();save&&save();hide();return}
+    if(S.wait&&!S.wait()){hide();return}
+    if(shopOpen||document.getElementById('tutW').style.display==='flex'||scene!=='field'){hide();return}
+    let e=tutEl(S.el),txt=S.t(),dn=S.dn;
+    if(cleanOn()){e=document.getElementById('bClean');txt='<em>눈 버튼</em>을 눌러 메뉴 보기';dn=0}
+    if(!e){hide();return}const b=e.getBoundingClientRect();if(b.width<2){hide();return}
+    // 아래 방향: 화살표가 대상 위에서 아래를 가리킴(dn=1), 위 방향: 대상 아래에서 위를 가리킴
+    a.className=dn?'dn':'up';a.style.display='block';a.style.left=(b.left+b.width/2)+'px';a.style.top=(dn?b.top-4:b.bottom+4)+'px';
+    const s=a.querySelector('s');if(s.innerHTML!==txt)s.innerHTML=txt;
+    const sw=s.offsetWidth,cx=b.left+b.width/2,vw=innerWidth;let off=0;if(cx-sw/2<4)off=4-(cx-sw/2);if(cx+sw/2>vw-4)off=(vw-4)-(cx+sw/2);s.style.marginLeft=off+'px';
+    r.style.display='block';r.style.left=(b.left-4)+'px';r.style.top=(b.top-4)+'px';r.style.width=(b.width+2)+'px';r.style.height=(b.height+2)+'px'}catch(err){hide()}}
+setInterval(tutTick,120);
+{const _og=openGrow;openGrow=function(){if(P)P.tutG=1;return _og.apply(this,arguments)};
+ const _os=openSum;openSum=function(){if(P&&P.lv>=4)P.tutS=1;return _os.apply(this,arguments)};
+ const _st=start;start=function(job){const res=_st.apply(this,arguments);if(job&&P){P.tut=1;cleanSet(0);setTimeout(tutWelcome,400)}return res}}
 
 /* ================= 온라인: 로그인 · 클라우드 저장 · 순위표 (Supabase) ================= */
 /* 서버 정보: Supabase 프로젝트 URL과 anon(public) 키를 넣으면 온라인으로 바뀐다. 비어 있으면 지금처럼 혼자 하는 게임. */
