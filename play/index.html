@@ -5,6 +5,81 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>검의 숲</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/app48.png">
+<link rel="apple-touch-icon" href="assets/app180.png">
+<meta name="theme-color" content="#0e2a12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="검의 숲">
+<style>
+#pwaO{position:fixed;inset:0;z-index:99999;background:#0b1a0e url(assets/app512.png) center/cover;display:flex;align-items:center;justify-content:center;font-family:'Galmuri11','Galmuri9',monospace;touch-action:auto}
+#pwaO:before{content:'';position:absolute;inset:0;background:rgba(10,8,14,.72)}
+#pwaO .bx,#pwaI .bx{position:relative;width:min(380px,90vw);max-height:92vh;overflow:auto;background:#f2e3c4;border:4px solid #22131c;box-shadow:0 0 0 2px #7a4a2a inset,6px 6px 0 rgba(0,0,0,.4);color:#3d2433;padding:14px 14px 12px;text-align:center}
+#pwaO h2,#pwaI h2{font-size:17px;margin:4px 0 8px;color:#3d2433}
+#pwaO p,#pwaI p{font-size:12px;line-height:1.6;margin:6px 0;color:#5a3a40}
+#pwaO .st,#pwaI .st{text-align:left;background:#e6d2ac;border:2px solid #b89060;padding:8px 10px;margin:8px 0;font-size:12px;line-height:1.75;color:#3d2433}
+#pwaO .st b,#pwaI .st b{color:#a0302a}
+.pwaB{display:block;width:100%;margin:8px 0 0;padding:10px 0;font:inherit;font-size:14px;color:#fff3dc;background:#3a7a2a;border:3px solid #22131c;box-shadow:0 -3px 0 rgba(0,0,0,.25) inset;cursor:pointer}
+.pwaB.y{background:#c08a2a}.pwaB.g{background:#6a5a60;font-size:12px;padding:7px 0}
+#pwaO img.ic,#pwaI img.ic{width:72px;height:72px;border:3px solid #22131c;image-rendering:pixelated}
+#pwaI{position:fixed;inset:0;z-index:99998;background:rgba(10,8,14,.6);display:flex;align-items:center;justify-content:center;font-family:'Galmuri11','Galmuri9',monospace;touch-action:auto}
+.pwaSh{display:inline-block;width:14px;height:16px;vertical-align:-3px;margin:0 2px}
+</style>
+<script>
+(function(){
+  var H=location.hostname, Q=location.search;
+  var LIVE=/swordforest\.pages\.dev$/.test(H)||/pwatest=1/.test(Q);
+  if(!LIVE)return;
+  var ua=navigator.userAgent||'';
+  var isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var isAnd=/Android/i.test(ua);
+  var inApp=/Instagram|Barcelona|FBAN|FBAV|FB_IAB|FBIOS|KAKAOTALK|NAVER\(inapp|Line\/|DaumApps|Twitter|TikTok|musical_ly|BytedanceWebview|everytimeApp|Snapchat|; wv\)/i.test(ua)||/inapptest=1/.test(Q);
+  var app=(/KAKAOTALK/i.test(ua)?'카카오톡':/Instagram/i.test(ua)?'인스타그램':/Barcelona/i.test(ua)?'스레드':/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)?'페이스북':/NAVER/i.test(ua)?'네이버':/Line\//i.test(ua)?'라인':/TikTok|musical_ly|Bytedance/i.test(ua)?'틱톡':'이 앱');
+  var url=location.origin+location.pathname;
+  var standalone=window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)||navigator.standalone;
+  window.__SF_INAPP=inApp;
+  var SH='<svg class="pwaSh" viewBox="0 0 14 16"><path d="M7 1v9M3.5 4.5L7 1l3.5 3.5M2 7v8h10V7" fill="none" stroke="#2a6ad8" stroke-width="2"/></svg>';
+  function copy(){try{navigator.clipboard.writeText(url).then(function(){alert('주소 복사 완료 · 크롬/사파리 주소창에 붙여넣기')},fb)}catch(e){fb()}function fb(){var t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove();alert('주소 복사 완료 · 크롬/사파리 주소창에 붙여넣기')}}
+  function openOut(){
+    if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url);return}
+    if(isAnd){location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';return}
+    copy()}
+  function inAppUI(){
+    var d=document.createElement('div');d.id='pwaO';
+    var how=isIOS?('<div class="st">1. <b>오른쪽 위 ···</b> (또는 아래 ···)<br>2. <b>"외부 브라우저에서 열기"</b> / <b>"Safari로 열기"</b><br>3. 사파리에서 바로 시작</div><p>메뉴가 없으면 <b>주소 복사</b> → 사파리 주소창에 붙여넣기</p>')
+      :('<div class="st"><b>크롬으로 열기</b> → 바로 이동<br>안 되면 <b>오른쪽 위 ⋮ / ···</b> → <b>"다른 브라우저로 열기"</b> / <b>"Chrome으로 열기"</b></div>');
+    d.innerHTML='<div class="bx"><img class="ic" src="assets/app192.png"><h2>'+app+'에선 플레이 불가</h2><p>앱 안 브라우저는 저장 오류 · 화면 멈춤 위험<br><b>크롬 · 사파리</b>로 열어서 플레이</p>'+how+
+      (isIOS?'':'<button class="pwaB" id="pwaGo">크롬으로 열기</button>')+'<button class="pwaB y" id="pwaCp">주소 복사</button></div>';
+    document.body.appendChild(d);
+    var g=document.getElementById('pwaGo');if(g)g.onclick=openOut;document.getElementById('pwaCp').onclick=copy;
+    d.addEventListener('pointerdown',function(e){e.stopPropagation()},true);d.addEventListener('touchstart',function(e){e.stopPropagation()},{capture:true,passive:true});
+  }
+  var BIP=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();BIP=e});
+  function installUI(force){
+    if(standalone||document.getElementById('pwaI'))return;
+    try{if(!force&&+localStorage.getItem('sf_pwa_later')>Date.now())return}catch(e){}
+    var d=document.createElement('div');d.id='pwaI';
+    var body=isIOS?('<div class="st">1. 사파리 아래 <b>공유 버튼</b> '+SH+'<br>2. <b>"홈 화면에 추가"</b><br>3. 홈 화면 <b>검의 숲</b> 아이콘으로 실행</div>')
+      :(BIP?'<p>버튼 한 번으로 바로 설치</p>':'<div class="st">1. 크롬 <b>오른쪽 위 ⋮</b><br>2. <b>"앱 설치"</b> / <b>"홈 화면에 추가"</b><br>3. 홈 화면 <b>검의 숲</b> 아이콘으로 실행</div>');
+    d.innerHTML='<div class="bx"><img class="ic" src="assets/app192.png"><h2>검의 숲 설치하기</h2><p>웹 게임도 <b>앱처럼 설치</b> 가능<br>전체 화면 · 아이콘 한 번에 바로 시작</p>'+body+
+      (BIP?'<button class="pwaB" id="pwaIn">설치하기</button>':'')+'<button class="pwaB g" id="pwaLt">나중에</button></div>';
+    document.body.appendChild(d);
+    var b=document.getElementById('pwaIn');if(b)b.onclick=function(){BIP.prompt();BIP.userChoice.then(function(){BIP=null;d.remove()})};
+    document.getElementById('pwaLt').onclick=function(){try{localStorage.setItem('sf_pwa_later',Date.now()+3*864e5)}catch(e){}d.remove()};
+    d.addEventListener('pointerdown',function(e){e.stopPropagation()},true);d.addEventListener('touchstart',function(e){e.stopPropagation()},{capture:true,passive:true});
+  }
+  window.sfInstall=function(){installUI(true)};
+  window.addEventListener('appinstalled',function(){var d=document.getElementById('pwaI');if(d)d.remove()});
+  if('serviceWorker' in navigator&&location.protocol==='https:'&&!inApp){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+  document.addEventListener('DOMContentLoaded',function(){
+    if(inApp){inAppUI();return}
+    setTimeout(function(){installUI(false)},9000);
+  });
+})();
+</script>
+
 <meta name="claude:search" content="직접 조종하는 2D 픽셀 판타지 액션 RPG. 전사·검사·마법사·궁수·도적 중 직업을 골라 숲을 탐험하고, 실시간으로 몬스터와 싸우고, 장비를 모으고, 마을 NPC의 퀘스트를 수행한다. 가로 화면에 조이스틱과 공격·회피·점프·스킬 버튼이 있다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
 <style>
