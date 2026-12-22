@@ -7220,6 +7220,17 @@ function zCardShow(i){try{const z=ZONES[i];if(!z)return;const a=i*ZS+1,b=(i+1)*Z
   document.body.appendChild(el);void el.offsetWidth;el.classList.add('on');ZCMUTE=performance.now()+1600;setTimeout(()=>{try{el.remove()}catch(e){}},1400)}catch(e){}}
 {const _bnZ=banner;banner=function(t,s){if(performance.now()<ZCMUTE)return;return _bnZ.apply(this,arguments)}}
 {const _ztZ=zTravel;zTravel=function(i){const k0=NEON.th+'|'+scene,m0=ZCMUTE;ZCMUTE=performance.now()+1600;let r;try{r=_ztZ.apply(this,arguments)}finally{ZCMUTE=m0}try{if(NEON.on&&NEON.th+'|'+scene!==k0&&ZONES[i]&&ZONES[i].th===NEON.th)zCardShow(i)}catch(e){}return r}}
+/* ---------- 버그: 타격 효과를 그린 뒤 투명도가 남아 한강 맵이 어두워지던 것 ---------- */
+{const _dfA=drawFx;drawFx=function(){ctx.save();try{return _dfA.apply(this,arguments)}finally{ctx.restore()}}}
+/* ---------- 장비 그림 48종 = 사용자가 준 그림 (geart/prep.py → assets/gear_sheet.png) ---------- */
+/* 지우지 말 것: 2026-12-19 에 한 번 통째로 빠져서 무료 아이콘으로 바뀐 적 있음 */
+const GEARU={};
+(function(){const S=['helm','armor','gloves','boots','ring','neck'],C=96;const st=document.createElement('style');st.textContent='img[src$="#g"]{image-rendering:auto!important}';document.head.appendChild(st);
+  const im=new Image();im.onload=()=>{S.forEach((sl,r)=>{for(let i=0;i<8;i++){const ic=BTIC[sl][i];
+      const mk=z=>{const c=document.createElement('canvas');c.width=c.height=z;const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,i*C,r*C,C,C,0,0,z,z);return c};
+      const u=mk(C).toDataURL('image/png')+'#g';GEARU[ic]=u;ICNUC[ic]=u;ICNC[ic]=mk(32);ICNC[ic+'s']=mk(16);try{delete ARC[ic]}catch(e){}}});try{uiDirty=true}catch(e){}};
+  im.src='assets/gear_sheet.png'})();
+{const _iuG=iconUrl;iconUrl=function(it){if(it&&it.kind==='eq'&&it.slot!=='weapon'&&!it.set&&!it.uq){const ic=it.bt!=null&&BTIC[it.slot]?BTIC[it.slot][it.bt]:it.aic;if(GEARU[ic])return GEARU[ic]}return _iuG.apply(this,arguments)}}
 /* ---------- 스테이지 난이도 (빨리 깨지지 않게): 몬스터 레벨 4~30 은 레벨마다 체력 ×1.10 · 공격력 ×1.05 더, 30 넘으면 ×1.02 · ×1.015, 10스테이지마다 보스 체력 ×1.8 ---------- */
 const STB={hk:1.10,ak:1.05,wall:1.8,from:4,mid:30,hk2:1.02,ak2:1.015};
 function stbMul(lv,k){if(lv<=STB.from)return 1;const k2=k===STB.hk?STB.hk2:STB.ak2;return Math.pow(k,Math.min(lv,STB.mid)-STB.from)*(lv>STB.mid?Math.pow(k2,lv-STB.mid):1)}
