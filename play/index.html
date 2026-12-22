@@ -7231,6 +7231,9 @@ const GEARU={};
       const u=mk(C).toDataURL('image/png')+'#g';GEARU[ic]=u;ICNUC[ic]=u;ICNC[ic]=mk(32);ICNC[ic+'s']=mk(16);try{delete ARC[ic]}catch(e){}}});try{uiDirty=true}catch(e){}};
   im.src='assets/gear_sheet.png'})();
 {const _iuG=iconUrl;iconUrl=function(it){if(it&&it.kind==='eq'&&it.slot!=='weapon'&&!it.set&&!it.uq){const ic=it.bt!=null&&BTIC[it.slot]?BTIC[it.slot][it.bt]:it.aic;if(GEARU[ic])return GEARU[ic]}return _iuG.apply(this,arguments)}}
+// 모양이 겹치던 9종 → 새 그림 · 새 이름 (등급·능력치 그대로). 가진 장비 이름도 한 번 바꿔 준다 (강화는 이름이 같은 것끼리라 꼭 필요)
+{const N={armor:{6:'사자왕 갑옷'},gloves:{3:'수정 마력 팔찌',5:'천사 날개 장갑',6:'사자왕 건틀릿'},boots:{4:'털가죽 부츠',6:'사자왕 철화',7:'용비늘 장화'},ring:{1:'매듭 반지',3:'얼음꽃 반지'}};for(const sl in N)for(const i in N[sl])BT[sl][i].n=N[sl][i];
+ const _mgG=eqNameMig;eqNameMig=function(){if(P&&P._nmFix&&!P._nm9){P._nmFix=0}if(P)P._nm9=1;return _mgG.apply(this,arguments)}}
 /* ---------- 스테이지 난이도 (빨리 깨지지 않게): 몬스터 레벨 4~30 은 레벨마다 체력 ×1.10 · 공격력 ×1.05 더, 30 넘으면 ×1.02 · ×1.015, 10스테이지마다 보스 체력 ×1.8 ---------- */
 const STB={hk:1.10,ak:1.05,wall:1.8,from:4,mid:30,hk2:1.02,ak2:1.015};
 function stbMul(lv,k){if(lv<=STB.from)return 1;const k2=k===STB.hk?STB.hk2:STB.ak2;return Math.pow(k,Math.min(lv,STB.mid)-STB.from)*(lv>STB.mid?Math.pow(k2,lv-STB.mid):1)}
