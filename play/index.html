@@ -7198,6 +7198,28 @@ const ADOOR={arm:false};
 {const _upAD=update;update=function(dt){_upAD(dt);try{if(!P||scene!=='field'||hero.state==='dead'||dlgOpen||menuOpen||shopOpen)return;const t=findInteract();
   if(!t||t.l!=='들어가기'||t.k==='dent'){ADOOR.arm=true;return}
   const mv=hero.state==='move'||hero.state==='run'||hero.state==='walk';if(ADOOR.arm&&mv){ADOOR.arm=false;intTarget=t;interact()}}catch(e){}}}
+/* ---------- 지역 들어갈 때 가운데 지역 카드 (1.3초): 스테이지 범위 · 지역 이름 · 한 줄 설명 ---------- */
+(function(){const st=document.createElement('style');st.textContent=`
+#zCard{position:fixed;left:0;right:0;top:20%;z-index:60;pointer-events:none;display:flex;flex-direction:column;align-items:center;font-family:'Galmuri11','Galmuri9',monospace;opacity:0}
+#zCard .bd{position:absolute;left:0;right:0;top:-14px;bottom:-14px;background:linear-gradient(90deg,rgba(8,6,16,0) 0%,rgba(8,6,16,.72) 22%,rgba(8,6,16,.72) 78%,rgba(8,6,16,0) 100%)}
+#zCard .rg{position:relative;color:#e8d6a0;font-size:13px;letter-spacing:3px;text-shadow:0 1px 0 #000,0 0 6px rgba(0,0,0,.8)}
+#zCard .nm{position:relative;display:flex;align-items:center;gap:14px;margin:4px 0 3px}
+#zCard .nm b{font-size:30px;font-weight:normal;color:#ffe9a8;background:linear-gradient(#fff6d0,#ffd36a 55%,#e0962e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 #3a2208) drop-shadow(0 0 1px #000)}
+#zCard .ln{width:0;height:2px;background:linear-gradient(90deg,rgba(255,211,106,0),#ffd36a);position:relative}
+#zCard .ln.r{background:linear-gradient(90deg,#ffd36a,rgba(255,211,106,0))}
+#zCard .ln:after{content:'';position:absolute;top:-3px;width:6px;height:6px;background:#ffd36a;transform:rotate(45deg)}
+#zCard .ln.l:after{right:-3px}#zCard .ln.r:after{left:-3px}
+#zCard .sb{position:relative;color:#cdbfe6;font-size:12px;text-shadow:0 1px 0 #000}
+#zCard.on{animation:zcA 1.3s ease-out forwards}#zCard.on .ln{animation:zcL 1.3s ease-out forwards}#zCard.on .nm b{animation:zcN 1.3s ease-out forwards}
+@keyframes zcA{0%{opacity:0}15%{opacity:1}75%{opacity:1}100%{opacity:0}}
+@keyframes zcL{0%{width:0}30%{width:90px}100%{width:110px}}
+@keyframes zcN{0%{transform:scale(1.25);letter-spacing:10px}20%{transform:scale(1);letter-spacing:2px}100%{transform:scale(1);letter-spacing:3px}}`;document.head.appendChild(st)})();
+let ZCMUTE=0;
+function zCardShow(i){try{const z=ZONES[i];if(!z)return;const a=i*ZS+1,b=(i+1)*ZS;let el=document.getElementById('zCard');if(el)el.remove();el=document.createElement('div');el.id='zCard';
+  const sub=(NTH[z.th]&&NTH[z.th].sub)||'';el.innerHTML=`<div class="bd"></div><div class="rg">${stName(a)} ~ ${stName(b)}</div><div class="nm"><i class="ln l"></i><b>${z.n}</b><i class="ln r"></i></div>${sub?`<div class="sb">${sub}</div>`:''}`;
+  document.body.appendChild(el);void el.offsetWidth;el.classList.add('on');ZCMUTE=performance.now()+1600;setTimeout(()=>{try{el.remove()}catch(e){}},1400)}catch(e){}}
+{const _bnZ=banner;banner=function(t,s){if(performance.now()<ZCMUTE)return;return _bnZ.apply(this,arguments)}}
+{const _ztZ=zTravel;zTravel=function(i){const k0=NEON.th+'|'+scene,m0=ZCMUTE;ZCMUTE=performance.now()+1600;let r;try{r=_ztZ.apply(this,arguments)}finally{ZCMUTE=m0}try{if(NEON.on&&NEON.th+'|'+scene!==k0&&ZONES[i]&&ZONES[i].th===NEON.th)zCardShow(i)}catch(e){}return r}}
 /* ---------- 스테이지 난이도 (빨리 깨지지 않게): 몬스터 레벨 4~30 은 레벨마다 체력 ×1.10 · 공격력 ×1.05 더, 30 넘으면 ×1.02 · ×1.015, 10스테이지마다 보스 체력 ×1.8 ---------- */
 const STB={hk:1.10,ak:1.05,wall:1.8,from:4,mid:30,hk2:1.02,ak2:1.015};
 function stbMul(lv,k){if(lv<=STB.from)return 1;const k2=k===STB.hk?STB.hk2:STB.ak2;return Math.pow(k,Math.min(lv,STB.mid)-STB.from)*(lv>STB.mid?Math.pow(k2,lv-STB.mid):1)}
