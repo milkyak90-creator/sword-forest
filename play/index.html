@@ -6466,6 +6466,96 @@ function drawSigns(){if(!NEON.on||scene!=='field')return;const L=(NSIGN[NEON.th]
 {const _dnS=drawNeon;drawNeon=function(){const r=_dnS.apply(this,arguments);try{drawSigns()}catch(e){}return r}}
 /* 사냥터 첫 맵 왼쪽 끝 → 마을 (자동사냥 끈 상태에서 걸어갈 때만) */
 {const _upS=update;update=function(dt){_upS(dt);try{if(P&&NEON.on&&scene==='field'&&NEON.th!=='village'&&NEON.map===0&&hero.x<=10&&!sboss&&!stD().auto)enterVillage()}catch(e){}}}
+/* ---------- 신규 무기: 마법 일렉 기타 (공격할 때마다 노래가 이어짐 · 고유 스킬 4개) ---------- */
+WT.guitar={n:'마법 일렉 기타',job:'mage',ic:960,held:1,atk:1.05,d:'칠 때마다 노래가 다음 부분으로 이어진다'};
+WIMG.guitar=["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADDUlEQVR4Xu2ZwWsTQRTGo/UUvElBRDyo0ATEf0GEEEUFxb+gBw9tLxXrwZOU9mrFeIg99JCzZ5U2eNCDh168KHQDrWhbaKEaECQ3jeTNfpZ9zXN2t7ubTef9oAybhiUz3zffe7NbKDjC+VNnu70/Pt3jjsxf5NhRXwCovnHtKU31wsoDGr/82Ka5qwOOigP67e8eUJ4DJ6gDht0BXPkDis9VzRQfNzUD+jG0DoDySPNut0s1fvpqmeZZOzMXmC9Pf+B8BpwYtgzgyldL50j5ndV5moq32zF7/ZOp9wBO4TjvgKHLACgOSqeLAeWb3ibNiTtFQh0gLk1OgJIXR41WK2vfaMSeHx9fouuoymsV8MmtA6S0x55//s6j345MWN/7Q1OS0l4zQCB3DrApjzoPsPfj4nwVyE0nKCnfaNwjcaW0PyzOO2DgGSDVeZzqsOfj1nkbzjtgYBnAlYfCO6vzdLpLW3ntBLPqBKWntejY0Mkl3eGFxfkMSK0KQPmpsbcBMeqtCl1vfN+ikac9iNvbR8V5ByReBSTlAc71/BleWnXehvMOSCwDJOWbbf/NjM9hn+EljfMOSDwDAJQvFer00aPGRxpxqkPK81Mg7xuiPuGJivMOCJ0BUkcHeL0HMx/GTL0vv6bRK0zRCGe82psIiHZp5H7g+vPvZ3SdlhOcd4A1A2x1XWKzvW7+9dM4gCvP4cpnhTpAWmmb8jOLRtmFiVbgFv+U9ylfNu/rq0VTDcIqn/beB+qAuHuNK7+0fcdX+gmNzc7DwHVYslJeHeAT2wGcKlN+7e4ifWV6+deB7/b42vZohOIgrXovoRnAV8aW/sU3Jv07N0z6I/Vr10/6tzLKc2ovb9JHtysLAeWzVpyjDhA3hwCUB/vK/5+8KQ/UAVw37Ml6q0JvaKRT3n7HZ/b+i9krNE7Ovue3zDXqgKjy8F4fSMqj3ucV5x1gfSLE+wLJARxJ+ax7fRvqANsKATjh1mj/Ts/mgLwpr32AT2gHcCcA7gj+lBcMuueX0AwQlyYkWb/JSRrnHaC4zl+PQXAxAqovagAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACD0lEQVR4XtWVP0tCYRTGj9YkbSE0REMFXiH6CjWIRQVFY3ODOVRkH0BqzcjFHBqcnStIWhqC2oMULEKkAklqcas3nvdyLu+9Xeveq1fpARH89zvnOc85EvVB48Ojog9YXYCLtaLgIgK9qETt+GHu0EBOXOz4jwecu0bnovpucsBXcedCCLE5q+kFKPb7KobHtTHxfLMn8MxuqGDfMgAgQNpIiMqvLSqVawEU8PhW941ppBxwiDvn9PtquQpBAZg5XmPr28G7ZgfbCyDbDsH6nnbeF9t55rCdw9eTcwsIA3vWOe+yuudOA2enoJuAAJqMXBIeEFaNAwcnqo0vcrvnjgtgOGsyHKSX233jyHiBQ45WRIWXmnH5xW5dOMcOyJ1uxkmjHBUK67JzdM37b3fnncjWAesK8cyh1HWEtqJnVKakLOa0kZCvTw1sy+e7zyNXORi0Vmmdtapas0r0ETHgLIZ7kWkEVngqHzF+U8KJKDodlZ3bwd12D/2agUyiIj90Ul/RM9DapXjowLZRL/A/C2ABCvj9at4Ef2qWJdgr3FSA1f7QuW4/rM/OD5ng2eKiAcfhcXt8VLUdQWtBtx9wq5ZjmY66ti0AXeQqMdObHLzj9IyXgDtSWwcYDm2kr4wfw9y7qR+HiLOgFsBS4Z0Ez3YELLtRWNUtONT2z4jP8VJYXz0+uVAnqXctr38y/0bffyFUGSREELsAAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACfklEQVR4Xo1TXUhTYRh+vnPOdG7OXEf3E+hyoKM51/xB0qATRVG6oBv7A7vwQkNLUFuIBbKLLrqoCJRuIiqEoiD7sbySGqYZpKhogWgUyzRHw1Cz2na++E7bsOzH5+a7ON/z873vcwjWDgKAAuAApDbZ9t1cVtFHwhr5nCRJXMAQ4Ph+ctWTt8dd6di9ztPVploLn1Ao7gwn27w1I7cP11NP/qF7APj/CXCEEFgskrokx9l8+Uz1p4NFljEIQiMALaU0JrwadtgTol/VGiRWV251fDhevmXIZjDVFJrdGp6wUSjzWAVCEVfWltjzr7S3VA/X7XX26bmUZpYoKqwcvw+RKcoERHAYXKehlg0OM3HNTr8lHd1TPS6pqA0+n+ADZHZvpbXiypMEGI1G7QHbqYcNOZ30oqd2qa68+JkI1XlJkpKjhF/ezRIo+yUgHCiS0+QNTdm6UneS9elyv+9xxPd6sU9My5rxj/rZxFlC1oU4hFZQ0qUvSjHpizuMevM2MZybkGHaLCc5l9RDfSpi1bypNXEFya/o9UQA5wpRqBrEYCimoMTJNmbWV2Xcv+TIzqUD/udkfOYJdLwOIvLhXxiGP+R7MCn3VgaDJxYBL0sQT8GeoLYllu3XivrIOGap4ctHXnKm4p28Hd1jdxdGv926MBmcOAsgDHhjdY7j5x55WcOFNLwwPYeqI1ayq2BHaGxqhL6cv9Y+GZzwSmhlt1aRlTUSkK8v5m80ZgZKetNlu9Az8D0cWfqseh+YI6qIZkGCJARwhxmF/1jbClQofbamWcrcloa5oxs7aKl4bN61fmenTbTpgFZG/ntlo4j9FOl55k0thiwYV7j9k/wD3+3HaWCTKOgAAAAASUVORK5CYII="];
+(function(){const[a,b,c]=WIMG.guitar,ic=960;const mk=(src,sz,fn)=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=sz;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,0,0,sz,sz);fn(cv);try{uiDirty=true}catch(e){}};im.src=src};
+  mk(b,32,cv=>{ICNC[ic]=cv});mk(c,16,cv=>{ICNC[ic+'s']=cv});ICNUC[ic]=a;try{hwImg('guitar')}catch(e){}})();
+try{HCAT.guitar='magic';HWT.guitar=[.42,1.05,1]}catch(e){}try{RANGED_W.add('guitar')}catch(e){}try{WIMP.guitar='magic'}catch(e){}
+WCOMBO.guitar=[{d:0.42,hit:0.4,mul:0.95,a0:-60,a1:0},{d:0.42,hit:0.4,mul:0.95,a0:-60,a1:0},{d:0.5,hit:0.4,mul:1.3,a0:-60,a1:0}];
+WCOMBO_D.guitar='멜로디 샷 · 분홍 음파를 쏜다. 칠 때마다 노래가 다음 부분으로 이어진다';
+WSK.guitar=['파워 코드',18,6,'거대한 음파 한 발로 적 하나를 아주 강하게 친다'];
+NSK.w_guitar={n:'파워 코드',mp:18,cd:6,dur:0.7,wt:'guitar',ar:'gt',o:{c:'#ff70d0'},d:'거대한 음파 한 발로 적 하나를 아주 강하게 친다 (마법 일렉 기타 스킬)'};
+NSK.w2_guitar={n:'울림 충격파',mp:22,cd:9,dur:0.85,wt:'guitar',ar:'gt',o:{c:'#c070ff'},d:'기타를 두 번 크게 울려 주변 적을 원형 충격파로 밀쳐낸다 (마법 일렉 기타 스킬)'};
+NSK.w3_guitar={n:'음표 난사',mp:24,cd:10,dur:0.9,wt:'guitar',ar:'gt',o:{c:'#70e0ff'},d:'빠른 연주로 사방에 음표 음파 열여섯 발을 쏜다 (마법 일렉 기타 스킬)'};
+NSK.w4_guitar={n:'앙코르 피날레',mp:40,cd:30,dur:2.3,wt:'guitar',ar:'gt',o:{c:'#ffd0ff'},ult:0,d:'궁극기 · 거대한 음악 에너지로 넓은 범위를 네 번 울리고 마지막에 폭발시킨다 (마법 일렉 기타 스킬)'};
+WSET.guitar=['w_guitar','w2_guitar','w3_guitar','w4_guitar'];
+try{const Z=ZONES.find(z=>z.th==='neon');if(Z&&!Z.wts.includes('guitar'))Z.wts.push('guitar')}catch(e){}
+/* ===== 소리 ===== */
+const GT={b:{},pos:0,src:null,g:null,startAt:0,startOff:0,endAt:0,beat:60/140,lastBeat:-1,lastPlay:-9,flash:0,ult:null};
+function gtLoad(){if(!AC||GT.loaded)return;GT.loaded=1;for(const k of['gt_song','gt_s1','gt_s2','gt_s3','gt_s4','gt_hit0','gt_hit1','gt_hit2','gt_hit3','gt_hit4'])fetch('assets/sfx/hq/'+k+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>AC.decodeAudioData(b,res,rej))).then(buf=>{GT.b[k]=buf}).catch(()=>{})}
+function gtSet(){const S=(P&&P.set)||{};return{mus:(S.gtMus==null?80:S.gtMus)/100,sfx:(S.gtSfx==null?80:S.gtSfx)/100}}
+function gtMuted(){return !AC||(P&&P.muted)}
+/* 일반 공격: 노래를 이어서 재생 (멈춘 곳부터 · 처음으로 돌아가지 않음) */
+function gtSongPlay(){if(gtMuted())return;gtLoad();const B=GT.b.gt_song;if(!B)return;const now=AC.currentTime,v=0.55*gtSet().mus;if(v<=0)return;
+  if(GT.src&&now<GT.endAt){GT.pos=GT.startOff+(now-GT.startAt);try{GT.g.gain.cancelScheduledValues(now);GT.g.gain.setValueAtTime(GT.g.gain.value,now);GT.g.gain.linearRampToValueAtTime(0,now+0.012);GT.src.stop(now+0.02)}catch(e){}}
+  else if(GT.src){GT.pos=GT.startOff+(GT.endAt-GT.startAt)}
+  if(GT.pos>=B.duration)GT.pos-=B.duration;const MAXD=GT.beat*2,dur=Math.min(MAXD,B.duration-GT.pos);
+  const s=AC.createBufferSource();s.buffer=B;const g=AC.createGain();g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(v,now+0.012);g.gain.setValueAtTime(v,now+dur-0.07);g.gain.linearRampToValueAtTime(0,now+dur);s.connect(g);g.connect(master);s.start(now,GT.pos,dur+0.02);
+  GT.src=s;GT.g=g;GT.startAt=now;GT.startOff=GT.pos;GT.endAt=now+dur;GT.lastPlay=performance.now()/1000}
+function gtPlaying(){return AC&&GT.src&&AC.currentTime<GT.endAt}
+function gtSfx(k,vol){if(gtMuted()||(P&&P.set&&P.set.sfx===0))return;gtLoad();const B=GT.b[k];if(!B)return;const v=(vol||1)*gtSet().sfx;if(v<=0)return;const s=AC.createBufferSource();s.buffer=B;const g=AC.createGain();g.gain.value=v*0.6;s.connect(g);g.connect(master);s.start()}
+{const _aoG=audioOn;audioOn=function(){const r=_aoG.apply(this,arguments);try{gtLoad()}catch(e){}return r}}
+/* 기타를 칠 때 다른 브금은 작게 */
+try{const _ntG=naTick;naTick=function(dt){const r=_ntG.apply(this,arguments);try{if(NA.on&&NA.mus&&performance.now()/1000-GT.lastPlay<1.6)NA.mus.gain.setTargetAtTime(0.12,AC.currentTime,0.08)}catch(e){}return r}}catch(e){}
+try{const _mtG=musicTick;musicTick=function(){if(performance.now()/1000-GT.lastPlay<1.6)return;return _mtG.apply(this,arguments)}}catch(e){}
+/* ===== 이펙트 ===== */
+let GTP=[],GTR=[],GTL=[],GTN=[];
+const GTC=['#ff70d0','#c070ff','#ffd0ff','#70e0ff'];
+function gtNote(x,y,o){GTN.push(Object.assign({x,y,vx:rand(-20,20),vy:rand(-50,-25),t:0,l:rand(0.6,1.0),c:GTC[Math.floor(Math.random()*4)],s:Math.random()<0.3?2:1},o||{}))}
+function gtRing(x,y,r1,c,l,w){GTR.push({x,y,r1,c,l:l||0.4,t:0,w:w||2})}
+function gtBolt(x1,y1,x2,y2,c){GTL.push({x1,y1,x2,y2,t:0,l:0.22,c:c||'#ffe0ff',sd:Math.random()*999})}
+function gtWave(o){GTP.push(Object.assign({t:0,hs:new Set(),hits:0},o))}
+function gtHitFx(x,y,big){for(let i=0;i<(big?10:4);i++)gtNote(x+rand(-6,6),y+rand(-6,4));gtRing(x,y,big?34:14,big?'#ffd0ff':'#ff70d0',big?0.45:0.25,big?3:2);for(let i=0;i<6;i++)fx.push({k:'p',x,y,vx:rand(-60,60),vy:rand(-60,20),t:0,l:0.3,c:GTC[i%4]})}
+function gtTick(dt){GT.flash=Math.max(0,GT.flash-dt*2.5);
+  for(const p of GTP){p.t+=dt;if(p.home){const m=nearest(p.x,p.y,180);if(m){const a=Math.atan2(mcy(m)-p.y,m.x-p.x),sp=Math.hypot(p.vx,p.vy),ca=Math.atan2(p.vy,p.vx);let da=a-ca;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;const na=ca+Math.max(-dt*8,Math.min(dt*8,da));p.vx=Math.cos(na)*sp;p.vy=Math.sin(na)*sp}}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;if(Math.random()<dt*(p.kind==='orb'?40:12))gtNote(p.x-p.vx*0.04+rand(-3,3),p.y+rand(-3,3),{vy:rand(-30,-10),l:0.5});
+    for(const m of mons){if(m.dead||p.dead||p.hs.has(m))continue;if(Math.hypot(m.x-p.x,mcy(m)-p.y)<p.r+(typeof bodyR==='function'?bodyR(m):6)){p.hs.add(m);p.hits++;
+      if(p.sk)wHit(m,p.mul,{kb:p.kb||3,fx:p.x-p.vx*0.05,fy:p.y-p.vy*0.05},p.sk);else hitMon(m,p.mul,{kb:p.kb||2.5,fx:p.x-p.vx*0.05,fy:p.y-p.vy*0.05});
+      if(p.kind==='orb'){gtHitFx(p.x,p.y,true);for(let i=0;i<4;i++){const a=i*1.57+rand(-0.4,0.4);gtBolt(p.x,p.y,p.x+Math.cos(a)*rand(26,40),p.y+Math.sin(a)*rand(18,28))}gtRing(p.x,p.y,60,'#ffffff',0.5,3);try{shake=Math.max(shake||0,0.35);hitstop=Math.max(hitstop,0.08)}catch(e){}gtSfx('gt_hit'+Math.floor(Math.random()*5),1.2);p.dead=1}
+      else{gtHitFx(p.x,p.y,false);gtSfx('gt_hit'+Math.floor(Math.random()*5),0.5);if(p.hits>=(p.pierce||1))p.dead=1}}}
+    if(!p.dead&&typeof projBlocked==='function'&&scene!=='field'&&projBlocked(p.x,p.y+4))p.dead=1;if(p.t>=p.l)p.dead=1}
+  GTP=GTP.filter(p=>!p.dead);for(const r of GTR)r.t+=dt;GTR=GTR.filter(r=>r.t<r.l);for(const b of GTL)b.t+=dt;GTL=GTL.filter(b=>b.t<b.l);
+  for(const n of GTN){n.t+=dt;n.x+=n.vx*dt+Math.sin(n.t*8+n.l*9)*0.3;n.y+=n.vy*dt}GTN=GTN.filter(n=>n.t<n.l);if(GTN.length>160)GTN.splice(0,GTN.length-160);
+  // 노래 박자에 맞춰 음표가 튄다
+  if(gtPlaying()){const pos=GT.startOff+(AC.currentTime-GT.startAt),bi=Math.floor(pos/GT.beat);if(bi!==GT.lastBeat){GT.lastBeat=bi;if(curWT()==='guitar'){for(let i=0;i<(bi%4===0?3:1);i++)gtNote(hero.x+(Math.random()<0.5?-1:1)*rand(10,18),hero.y-12+rand(-4,4),{vx:0,vy:rand(-40,-25),l:0.7});gtRing(hero.x,hero.y-10,bi%4===0?22:14,bi%4===0?'#ffd0ff':'#ff70d0',0.3,1)}}}
+  if(GT.ult)gtUltTick(dt)}
+{const _upG=update;update=function(dt){_upG(dt);try{gtTick(dt)}catch(e){}}}
+function gtNoteShape(x,y,s){ctx.fillRect(x,y,3*s,2*s);ctx.fillRect(x+2*s,y-5*s,s,5*s);ctx.fillRect(x+3*s,y-5*s,s,s);ctx.fillRect(x+4*s,y-4*s,s,s)}
+function gtDrawNote(x,y,c,s){x=Math.round(x);y=Math.round(y);ctx.fillStyle='rgba(40,16,40,.75)';gtNoteShape(x-1,y,s);gtNoteShape(x+1,y,s);gtNoteShape(x,y+1,s);ctx.fillStyle=c;gtNoteShape(x,y,s)}
+function gtDraw(ox,oy){const t=performance.now()/1000;ctx.save();
+  if(GT.ult){const u=GT.ult,x=hero.x-ox,y=hero.y-oy;const pr=0.5+0.5*Math.sin(t*12);ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(x,y-10,4,x,y-10,70+pr*10);g.addColorStop(0,'rgba(255,120,220,.35)');g.addColorStop(0.6,'rgba(170,80,255,.15)');g.addColorStop(1,'rgba(170,80,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-10,80+pr*10,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(255,210,255,.5)';ctx.lineWidth=1;for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(x,y-2,30+i*9+Math.sin(t*6+i)*2,(30+i*9)*0.35,0,0,7);ctx.stroke()}ctx.globalCompositeOperation='source-over'}
+  for(const r of GTR){const p=r.t/r.l,rr=r.r1*(0.2+0.8*(1-Math.pow(1-p,3)));ctx.globalAlpha=Math.max(0,1-p);ctx.strokeStyle=r.c;ctx.lineWidth=r.w;ctx.beginPath();ctx.ellipse(r.x-ox,r.y-oy,rr,rr*0.5,0,0,7);ctx.stroke();ctx.globalAlpha=Math.max(0,0.5-p*0.5);ctx.lineWidth=1;ctx.strokeStyle='#ffffff';ctx.beginPath();ctx.ellipse(r.x-ox,r.y-oy,rr*0.85,rr*0.42,0,0,7);ctx.stroke()}
+  ctx.globalAlpha=1;
+  for(const p of GTP){const x=p.x-ox,y=p.y-oy,a=Math.atan2(p.vy,p.vx);
+    if(p.kind==='wave'){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalCompositeOperation='lighter';for(let i=0;i<3;i++){const s=1+p.t*2.2,r=(5+i*3.5)*s;ctx.strokeStyle=['#ff70d0','#c070ff','#ffd0ff'][i];ctx.globalAlpha=0.9-i*0.22;ctx.lineWidth=2;ctx.beginPath();ctx.arc(-i*3,0,r,-0.9,0.9);ctx.stroke()}ctx.restore()}
+    else if(p.kind==='orb'){ctx.save();ctx.globalCompositeOperation='lighter';const r=10+2*Math.sin(t*30);const g=ctx.createRadialGradient(x,y,1,x,y,r*2);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(0.35,'rgba(255,112,208,.8)');g.addColorStop(1,'rgba(160,80,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*2,0,7);ctx.fill();ctx.strokeStyle='#ffd0ff';ctx.lineWidth=1.5;for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(x,y,r+4+i*4+((t*40)%4),a-1,a+1);ctx.stroke()}ctx.restore()}
+    else if(p.kind==='note'){ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(x,y,0,x,y,9);g.addColorStop(0,p.c+'cc');g.addColorStop(1,p.c+'00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();ctx.restore();gtDrawNote(x-3,y+2,p.c,2)}}
+  for(const b of GTL){const p=b.t/b.l;ctx.globalAlpha=1-p;ctx.strokeStyle=b.c;ctx.lineWidth=2;ctx.beginPath();let px=b.x1-ox,py=b.y1-oy;ctx.moveTo(px,py);const n=6;for(let i=1;i<=n;i++){const q=i/n,j=i<n?((Math.sin(b.sd+i*12.9)*43758)%1)*8-4:0;ctx.lineTo(b.x1+(b.x2-b.x1)*q-ox+j,b.y1+(b.y2-b.y1)*q-oy+j*0.6)}ctx.stroke();ctx.lineWidth=1;ctx.strokeStyle='#ffffff';ctx.stroke()}
+  ctx.globalAlpha=1;for(const n of GTN){ctx.globalAlpha=Math.max(0,1-n.t/n.l);gtDrawNote(n.x-ox,n.y-oy,n.c,n.s)}
+  ctx.globalAlpha=1;ctx.restore();
+  if(GT.flash>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,200,255,'+(GT.flash*0.45).toFixed(3)+')';ctx.fillRect(0,0,W,H);ctx.restore()}}
+{const _dfG=drawFx;drawFx=function(ox,oy){const r=_dfG.apply(this,arguments);try{gtDraw(ox,oy)}catch(e){}return r}}
+/* ===== 일반 공격: 멜로디 샷 ===== */
+{const _dbG=doBasicHit;doBasicHit=function(c){if(curWT()!=='guitar')return _dbG.apply(this,arguments);try{mcSwing()}catch(e){}
+  const ax=hero.ax||hero.face||1,ay=hero.ay||0;gtWave({kind:'wave',x:hero.x+ax*10,y:hero.y-10+ay*4,vx:ax*210,vy:ay*210,l:0.75,r:9,mul:(c&&c.mul)||1,pierce:2,kb:2.5});
+  gtSongPlay();for(let i=0;i<2;i++)gtNote(hero.x+ax*14+rand(-4,4),hero.y-10+rand(-3,3));gtRing(hero.x+ax*8,hero.y-10,12,'#ff70d0',0.22,1)}}
+/* ===== 스킬 4개 ===== */
+function gtUltTick(dt){const u=GT.ult;u.t+=dt;if(Math.random()<dt*25)gtNote(hero.x+rand(-40,40),hero.y+rand(-10,10),{vy:rand(-70,-40),l:1.0,s:2});if(u.t>2.6)GT.ult=null}
+function gtSkill(a,p,dt){const k=a.k,at=(th,fn)=>{a.done=a.done||{};if(p>=th&&!a.done[th]){a.done[th]=1;fn()}};const hx=hero.x,hy=hero.y,ax=hero.ax||hero.face||1,ay=hero.ay||0;
+  const ring=(r,mul,kb)=>{for(const m of mons)if(!m.dead&&Math.hypot(m.x-hx,(m.y-hy)*1.25)<r)wHit(m,mul,{kb:kb||4},k)};
+  if(k==='w_guitar'){at(0,()=>{gtSfx('gt_s1');for(let i=0;i<6;i++)gtNote(hx+rand(-8,8),hy-16)});at(0.4,()=>{const m=nearest(hx,hy,200);let vx=ax,vy=ay;if(m){const d=Math.hypot(m.x-hx,mcy(m)-hy+10)||1;vx=(m.x-hx)/d;vy=(mcy(m)-hy+10)/d}gtWave({kind:'orb',x:hx+vx*12,y:hy-10,vx:vx*260,vy:vy*260,l:1.1,r:12,mul:5.2,sk:k,home:1,kb:9});gtRing(hx+ax*10,hy-10,26,'#ffffff',0.3,2);try{shake=Math.max(shake||0,0.15)}catch(e){}})}
+  else if(k==='w2_guitar'){at(0,()=>gtSfx('gt_s2'));const blast=(big)=>{ring(big?86:72,big?2.0:1.5,big?8:6);gtRing(hx,hy-4,big?92:76,'#c070ff',0.5,3);gtRing(hx,hy-4,big?70:56,'#ff70d0',0.4,2);for(let i=0;i<14;i++){const an=i/14*6.283;gtNote(hx+Math.cos(an)*20,hy-8+Math.sin(an)*10,{vx:Math.cos(an)*90,vy:Math.sin(an)*45-20,l:0.6})}try{shake=Math.max(shake||0,big?0.3:0.2)}catch(e){}};at(0.25,()=>blast(false));at(0.62,()=>blast(true))}
+  else if(k==='w3_guitar'){at(0,()=>gtSfx('gt_s3'));const vol=(off)=>{for(let i=0;i<8;i++){const an=i/8*6.283+off;gtWave({kind:'note',x:hx+Math.cos(an)*8,y:hy-10+Math.sin(an)*5,vx:Math.cos(an)*200,vy:Math.sin(an)*140,l:0.9,r:8,mul:1.15,sk:k,pierce:3,kb:3,c:GTC[i%4]})}gtRing(hx,hy-8,30,'#70e0ff',0.3,2)};at(0.2,()=>vol(0));at(0.55,()=>vol(0.39))}
+  else if(k==='w4_guitar'){at(0,()=>{gtSfx('gt_s4',1.1);GT.ult={t:0};hero.iframes=Math.max(hero.iframes||0,2.5);GT.flash=0.6;gtRing(hx,hy-6,60,'#ffd0ff',0.5,3)});
+    const beat=(i)=>{ring(130,1.3,3);gtRing(hx,hy-6,140,i%2?'#ff70d0':'#c070ff',0.55,3);GT.flash=Math.max(GT.flash,0.35);const L=mons.filter(m=>!m.dead&&Math.hypot(m.x-hx,m.y-hy)<170).sort(()=>Math.random()-0.5).slice(0,5);for(const m of L){gtBolt(m.x+rand(-6,6),mcy(m)-70,m.x,mcy(m));gtBolt(m.x,mcy(m)-70,m.x+rand(-4,4),mcy(m));wHit(m,1.2,{kb:2,stun:0.3},k);gtHitFx(m.x,mcy(m),false)}try{shake=Math.max(shake||0,0.25)}catch(e){}};
+    at(0.15,()=>beat(0));at(0.3,()=>beat(1));at(0.45,()=>beat(2));at(0.6,()=>beat(3));
+    at(0.88,()=>{ring(175,4.5,12);GT.flash=1;gtRing(hx,hy-6,190,'#ffffff',0.7,4);gtRing(hx,hy-6,150,'#ff70d0',0.6,3);gtRing(hx,hy-6,110,'#c070ff',0.5,3);for(let i=0;i<30;i++)gtNote(hx+rand(-60,60),hy+rand(-30,20),{vy:rand(-90,-40),l:1.2,s:2});for(let i=0;i<8;i++){const an=i/8*6.283;gtBolt(hx,hy-10,hx+Math.cos(an)*90,hy-10+Math.sin(an)*50)}try{shake=Math.max(shake||0,0.6);hitstop=Math.max(hitstop,0.12)}catch(e){}})}}
+{const _nsG=nSkill;nSkill=function(a,p,dt){if(a&&a.k&&/_guitar$/.test(a.k)){try{gtSkill(a,p,dt)}catch(e){console.log(e)}return}return _nsG.apply(this,arguments)}}
+/* ===== 설정: 기타 노래 · 기타 효과음 음량 ===== */
+{const _stG=setTabHTML;setTabHTML=function(){const h=_stG.apply(this,arguments);const g=gtSet();return h+`<div class="card" style="margin-top:6px"><div class="setrow"><span>기타 노래 음량</span><span style="display:flex;align-items:center;gap:6px"><input type="range" min="0" max="100" step="5" value="${Math.round(g.mus*100)}" data-gtv="gtMus" style="width:120px"><b data-gtl="gtMus">${Math.round(g.mus*100)}</b></span></div><div class="setrow"><span>기타 스킬 효과음 음량</span><span style="display:flex;align-items:center;gap:6px"><input type="range" min="0" max="100" step="5" value="${Math.round(g.sfx*100)}" data-gtv="gtSfx" style="width:120px"><b data-gtl="gtSfx">${Math.round(g.sfx*100)}</b></span></div><div style="font-size:11px;color:#7a5a60">마법 일렉 기타를 들었을 때 공격하면 나오는 노래와 스킬 소리 크기</div></div>`}}
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.gtv)return;const S=setD();S[t.dataset.gtv]=+t.value;const l=document.querySelector('[data-gtl="'+t.dataset.gtv+'"]');if(l)l.textContent=t.value;try{save()}catch(_){}},true);
 /* ---------- HD 마을 사람 대화 얼굴 ---------- */
 const VFACE={};for(const k of['chief','smith','inn','store','merchant','lumi','guard','hunter'])VFACE[k]='assets/vf_'+k+'.png';
 function vfKey(n){if(!n)return null;if(VFACE[n.id])return n.id;try{if(n===INNK)return'inn';if(n===SMITH)return'smith';if(n===STOREK)return'store'}catch(e){}return null}
@@ -7234,6 +7324,7 @@ const GEARU={};
 // 모양이 겹치던 9종 → 새 그림 · 새 이름 (등급·능력치 그대로). 가진 장비 이름도 한 번 바꿔 준다 (강화는 이름이 같은 것끼리라 꼭 필요)
 {const N={armor:{6:'사자왕 갑옷'},gloves:{3:'수정 마력 팔찌',5:'천사 날개 장갑',6:'사자왕 건틀릿'},boots:{4:'털가죽 부츠',6:'사자왕 철화',7:'용비늘 장화'},ring:{1:'매듭 반지',3:'얼음꽃 반지'}};for(const sl in N)for(const i in N[sl])BT[sl][i].n=N[sl][i];
  const _mgG=eqNameMig;eqNameMig=function(){if(P&&P._nmFix&&!P._nm9){P._nmFix=0}if(P)P._nm9=1;return _mgG.apply(this,arguments)}}
+
 /* ---------- 스테이지 난이도 (빨리 깨지지 않게): 몬스터 레벨 4~30 은 레벨마다 체력 ×1.10 · 공격력 ×1.05 더, 30 넘으면 ×1.02 · ×1.015, 10스테이지마다 보스 체력 ×1.8 ---------- */
 const STB={hk:1.10,ak:1.05,wall:1.8,from:4,mid:30,hk2:1.02,ak2:1.015};
 function stbMul(lv,k){if(lv<=STB.from)return 1;const k2=k===STB.hk?STB.hk2:STB.ak2;return Math.pow(k,Math.min(lv,STB.mid)-STB.from)*(lv>STB.mid?Math.pow(k2,lv-STB.mid):1)}
@@ -7421,16 +7512,18 @@ const st=document.createElement('style');st.textContent=`
 #wpP .gd{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:4px;padding:6px}
 #wpP .c{background:#e8d2a8;border:2px solid #22131c;display:flex;flex-direction:column;align-items:center;padding:4px 2px;cursor:pointer;font-size:11px;color:#3d2433;text-align:center}
 #wpP .c.on{background:#ffd66b;box-shadow:inset 0 0 0 2px #a8402a}
-#wpP .c img{width:34px;height:34px;image-rendering:pixelated}`;document.head.appendChild(st);
-const WS=['sword','axe','hammer','club','halberd','lsword','bsword','rsword','fsword','gsword','ssword','dagger','knife','claw','knuck','whip','bow','xbow','sling','staff','crook','trident','tome'];
+#wpP .c img{width:34px;height:34px;image-rendering:pixelated}
+#wpP .gsr{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px 6px 0;font-size:12px;color:#3d2433}
+#wpP .gs{padding:6px 9px;background:#3d2433;color:#ffd66b;border:2px solid #22131c;text-align:center;cursor:pointer;font-size:12px}`;document.head.appendChild(st);
+const WS=['sword','axe','hammer','club','halberd','lsword','bsword','rsword','fsword','gsword','ssword','dagger','knife','claw','knuck','whip','bow','xbow','sling','staff','crook','trident','tome','guitar'];
 function mk(k){if(k==='sword'||WGRADE[k]==null)return makeItem('weapon',4,Math.max(P.lv,20),P.job);const it=makeItem0('weapon',WGRADE[k],Math.max(P.lv,20),P.job);applyWT(it,k);return it}
 function ic(it){try{const c=itemIcon16(it);return c.toDataURL?c.toDataURL():c.src}catch(e){return''}}
 const b=document.createElement('div');b.id='wpB';b.innerHTML='<img style="visibility:hidden"><span>무기</span>';document.body.appendChild(b);
 const p=document.createElement('div');p.id='wpP';document.body.appendChild(p);
 function cur(){const w=P.eq&&P.eq.weapon;return w&&(w.wt||'sword')}
-function render(){const ks=WS.filter(k=>k==='sword'||(typeof WT!=='undefined'&&WT[k]));p.innerHTML='<div class="pn"><div class="hd"><span>무기 바꾸기 · '+ks.length+'종</span><span class="x">X</span></div><div class="gd">'+ks.map(k=>{const it=mk(k);return '<div class="c'+(cur()===k?' on':'')+'" data-k="'+k+'"><img src="'+ic(it)+'"><span>'+(k==='sword'?'기본 검':WT[k].n)+'</span></div>'}).join('')+'</div></div>'}
+function render(){const ks=WS.filter(k=>k==='sword'||(typeof WT!=='undefined'&&WT[k]));p.innerHTML='<div class="pn"><div class="hd"><span>무기 바꾸기 · '+ks.length+'종</span><span class="x">X</span></div>'+(()=>{const g=[['1','천옷'],['2','가죽'],['3','사슬'],['4','마법사'],['5','그림자'],['6','판금'],['7','사자왕'],['8','용비늘']].filter(r=>typeof wearHas==='function'&&wearHas(r[0]));return g.length?'<div class="gsr"><span>세트 받기</span>'+g.map(r=>'<div class="gs" data-gs="'+r[0]+'">'+r[1]+'</div>').join('')+'</div>':''})()+'<div class="gd">'+ks.map(k=>{const it=mk(k);return '<div class="c'+(cur()===k?' on':'')+'" data-k="'+k+'"><img src="'+ic(it)+'"><span>'+(k==='sword'?'기본 검':WT[k].n)+'</span></div>'}).join('')+'</div></div>'}
 b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(typeof P==='undefined'||!P)return;render();p.style.display='flex';p._t=performance.now();try{hideJoy()}catch(_){}});
-p.addEventListener('pointerdown',e=>{e.stopPropagation()});p.addEventListener('click',e=>{e.stopPropagation();if(performance.now()-(p._t||0)<400)return;const c=e.target.closest('.c');if(c){const k=c.dataset.k;P.eq.weapon=mk(k);if(P.lv<20){P.lv=20}try{dirty()}catch(_){}try{SKCD={}}catch(_){}try{uiDirty=true}catch(_){}toast((k==='sword'?(P.job==='archer'?'기본 활':'기본 검'):WT[k].n)+' 장착','#ffd66b');p.style.display='none';updB();return}if(e.target.closest('.x')||e.target===p)p.style.display='none'});
+p.addEventListener('pointerdown',e=>{e.stopPropagation()});p.addEventListener('click',e=>{e.stopPropagation();if(performance.now()-(p._t||0)<400)return;const gs=e.target.closest('[data-gs]');if(gs){const sn=gs.dataset.gs;let n=0;for(const sl of ['helm','armor','gloves','boots']){const bt=+Object.keys(WEAR_SET[sl]).find(k=>WEAR_SET[sl][k]===sn),gr=BTG[sl][bt];let it=null;for(let q=0;q<300;q++){const t=makeItem(sl,gr,Math.max(P.lv,20),P.job);if(t&&t.bt===bt&&!t.uq&&!t.set){it=t;break}}if(it&&addInv(it))n++}if(n)toast(gs.textContent+' 세트 '+n+'개 가방 지급','#ffd66b');try{uiDirty=true}catch(_){}p.style.display='none';return}const c=e.target.closest('.c');if(c){const k=c.dataset.k;P.eq.weapon=mk(k);if(P.lv<20){P.lv=20}try{dirty()}catch(_){}try{SKCD={}}catch(_){}try{uiDirty=true}catch(_){}toast((k==='sword'?(P.job==='archer'?'기본 활':'기본 검'):WT[k].n)+' 장착','#ffd66b');p.style.display='none';updB();return}if(e.target.closest('.x')||e.target===p)p.style.display='none'});
 function updB(){try{const w=P.eq.weapon;const u=ic(w);if(u){const im=b.querySelector('img');im.src=u;im.style.visibility='visible'}}catch(e){}}
 setInterval(()=>{if(typeof P!=='undefined'&&P)updB()},700)})();
 </script><script>
